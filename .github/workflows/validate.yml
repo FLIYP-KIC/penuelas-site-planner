@@ -20,4 +20,5 @@ jobs:
       - run: python scripts/build.py
       - run: python -m unittest discover -s tests -p 'test_*.py' -v
       - run: node tests/validate-viewer.cjs
+      - run: node --test tests/*.test.cjs
       - run: python scripts/audit_geometry.py --output reports/geometry

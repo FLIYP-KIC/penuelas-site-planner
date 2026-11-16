@@ -9,6 +9,8 @@ const W=META.W, D=META.D, dx=W/(COLS-1), dz=D/(ROWS-1);
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b0e11);
 const camera=new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 1, 8000);
 const renderer=new THREE.WebGLRenderer({antialias:true});
+const MAX_PIXEL_RATIO=2; // sharp on Retina screens without quadrupling the work on 3x phones
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, MAX_PIXEL_RATIO));
 renderer.setSize(innerWidth, innerHeight); document.getElementById('app').appendChild(renderer.domElement);
 const controls=new THREE.OrbitControls(camera, renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x334433,0.9));
@@ -57,24 +59,71 @@ function view(name){
   if(name==='aerial'){ camera.position.set(site.x, 950, site.z+420); controls.target.set(site.x,0,site.z); }
   if(name==='entrance'){ camera.position.set(240, 40, 760); controls.target.set(60,30,-260); }
   if(name==='street'){ camera.position.set(190.7+26, (91.45-EMIN)*1.5+4, -183.8+150); controls.target.set(190.7,(91.45-EMIN)*1.5+7,-183.8-260); }
-  if(name==='utilities'){ const c=document.getElementById('layUtil'); if(c && !c.checked){ c.checked=true; c.dispatchEvent(new Event('change')); } camera.position.set(site.x, 950, site.z+420); controls.target.set(site.x,0,site.z); }
   controls.update();
 }
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ 
   if(b.dataset.v==='orbit'){ controls.autoRotate=!controls.autoRotate; controls.autoRotateSpeed=0.7; return; }
+  if(b.dataset.v==='utilities'){ pressTerrainButton('elevation'); if(terrain.elevation) view('aerial'); return; }
   view(b.dataset.v);
 });
-let ovlOn=false;
+let terrain={satellite:true, overlay:false, elevation:false};
 const LOTS=@@FILE:src/data/lots.json@@;
 const LOTSP=LOTS.map(function(L){ return L.poly.map(function(pr){ return {lat:pr[0], lon:pr[1]}; }); });
 const lotGroup=new THREE.Group(); scene.add(lotGroup);
 const exEl=document.getElementById('ex');
-function seatLotObj(o,v){ const pa=o.geometry.getAttribute('position'); const ll=o.userData.ll; for(let k=0;k<pa.count;k++){ pa.setY(k,(elevAt(ll[k][0],ll[k][1])-EMIN)*v+3); } pa.needsUpdate=true; }
+function seatLotObj(o,v){ const pa=o.geometry.getAttribute('position'); const ll=o.userData.ll; for(let k=0;k<pa.count;k++){ pa.setY(k,(elevAt(ll[k][0],ll[k][1])-EMIN)*v+3); } pa.needsUpdate=true; o.geometry.computeBoundingSphere(); }
+/* Lot outlines are flat ribbons held at a fixed width in screen pixels. WebGL lines are always one
+   device pixel wide, which all but disappears on a high-density screen. A darker casing under each
+   outline keeps it readable over both vegetation and pale roofs. */
+const PHASE_COLOR={1:'#7dd3fc', 2:'#e9bd78'};
+const LOT_LINE_STEP_M=4, LOT_LINE_WIDTH_PX=1.8, LOT_CASING_WIDTH_PX=4.2, LOT_CASING_COLOR=0x07120e, LOT_CASING_OPACITY=0.55;
+/* A ribbon on the ground narrows on screen when seen nearly edge-on. It is widened to compensate, up to this
+   factor, so low views such as Entrance keep visible outlines without ribbons swallowing whole lots. */
+const LOT_LINE_MAX_WIDEN=6;
+const lotLineViewport={value:innerHeight};
+const LOT_LINE_VERTEX=[
+  'attribute vec2 offsetDir; uniform float widthPx; uniform float viewportHeight; uniform float maxWiden;',
+  'void main(){',
+  '  vec4 world=modelMatrix*vec4(position,1.0);',
+  '  vec4 clip=projectionMatrix*viewMatrix*world;',
+  '  float metresPerPixel=2.0*max(clip.w,0.0)/(projectionMatrix[1][1]*viewportHeight);',
+  '  vec3 across=vec3(offsetDir.x,0.0,offsetDir.y);',
+  '  float alongView=dot(normalize(across),normalize(world.xyz-cameraPosition));',
+  '  float widen=min(1.0/max(sqrt(max(1.0-alongView*alongView,0.0)),0.0001),maxWiden);',
+  '  gl_Position=projectionMatrix*viewMatrix*vec4(world.xyz+across*(0.5*widthPx*metresPerPixel*widen),1.0);',
+  '}'].join('\n');
+const LOT_LINE_FRAGMENT='uniform vec3 color; uniform float opacity; void main(){ gl_FragColor=vec4(color,opacity); }';
+function lotLineMaterial(color,opacity,widthPx){
+  return new THREE.ShaderMaterial({uniforms:{color:{value:new THREE.Color(color)}, opacity:{value:opacity}, widthPx:{value:widthPx}, viewportHeight:lotLineViewport, maxWiden:{value:LOT_LINE_MAX_WIDEN}}, vertexShader:LOT_LINE_VERTEX, fragmentShader:LOT_LINE_FRAGMENT, transparent:true, depthWrite:false, side:THREE.DoubleSide});
+}
+function lotOutline(pts,ll){
+  const ring=densifyRing(pts.map(function(p,i){ return [p.x,p.z,ll[i][0],ll[i][1]]; }), LOT_LINE_STEP_M);
+  const offsets=ringMiterOffsets(ring);
+  const position=[], offsetDir=[], index=[], vll=[];
+  ring.forEach(function(p,i){
+    [1,-1].forEach(function(side){ position.push(p[0],0,p[1]); offsetDir.push(offsets[i][0]*side,offsets[i][1]*side); vll.push([p[2],p[3]]); });
+    const a=i*2, b=((i+1)%ring.length)*2; index.push(a,a+1,b,b,a+1,b+1);
+  });
+  const ribbon=new THREE.BufferGeometry();
+  ribbon.setAttribute('position', new THREE.Float32BufferAttribute(position,3));
+  ribbon.setAttribute('offsetDir', new THREE.Float32BufferAttribute(offsetDir,2));
+  ribbon.setIndex(index);
+  const outline=new THREE.Mesh(ribbon, lotLineMaterial(0xffffff,1,LOT_LINE_WIDTH_PX));
+  const casing=new THREE.Mesh(ribbon, lotLineMaterial(LOT_CASING_COLOR,LOT_CASING_OPACITY,LOT_CASING_WIDTH_PX));
+  casing.renderOrder=1; outline.renderOrder=2; outline.add(casing);
+  outline.userData.ll=vll; outline.userData.kind='outline'; outline.userData.casing=casing;
+  return outline;
+}
+function styleLotObject(o,color,opacity){
+  if(o.userData.kind!=='outline'){ o.material.color.set(color); o.material.transparent=true; o.material.opacity=opacity; return; }
+  o.material.uniforms.color.value.set(color); o.material.uniforms.opacity.value=opacity;
+  o.userData.casing.material.uniforms.opacity.value=LOT_CASING_OPACITY*opacity;
+}
 LOTS.forEach(function(L){
   const ll=L.poly.map(function(pr){ return [pr[1],pr[0]]; });
   const pts=ll.map(function(q){ const xz=lonLatToXZ(q[0],q[1]); return new THREE.Vector3(xz[0],0,xz[1]); });
-  const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0x39ff6a}));
-  line.userData.ll=ll; line.userData.phase=L.phase; lotGroup.add(line);
+  const line=lotOutline(pts,ll);
+  line.userData.phase=L.phase; line.userData.lot=L.lot; lotGroup.add(line);
   const clon=ll.reduce(function(s,q){return s+q[0];},0)/ll.length, clat=ll.reduce(function(s,q){return s+q[1];},0)/ll.length;
   const cxz=lonLatToXZ(clon,clat);
   const verts=[]; const vll=[];
@@ -82,10 +131,10 @@ LOTS.forEach(function(L){
   triangles.forEach(face=>face.forEach(k=>{verts.push(pts[k].x,0,pts[k].z);vll.push(ll[k]);}));
   const tri=new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute(verts,3));
   const fill=new THREE.Mesh(tri, new THREE.MeshBasicMaterial({color:0x39ff6a, transparent:true, opacity:0.10, side:THREE.DoubleSide, depthWrite:false}));
-  fill.userData.ll=vll; fill.userData.phase=L.phase; lotGroup.add(fill);
+  fill.userData.ll=vll; fill.userData.phase=L.phase; fill.userData.lot=L.lot; lotGroup.add(fill);
   const cv=document.createElement('canvas'); cv.width=128; cv.height=64; const c2=cv.getContext('2d'); c2.font='bold 44px sans-serif'; c2.textAlign='center'; c2.fillStyle='#ffe600'; c2.strokeStyle='rgba(0,0,0,0.85)'; c2.lineWidth=8; c2.strokeText(L.lot,64,46); c2.fillText(L.lot,64,46);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv), transparent:true, depthTest:false}));
-  sp.scale.set(26,13,1); sp.position.set(cxz[0],0,cxz[1]); sp.userData.lon=clon; sp.userData.lat=clat; sp.userData.phase=L.phase; lotGroup.add(sp);
+  sp.scale.set(26,13,1); sp.position.set(cxz[0],0,cxz[1]); sp.userData.lon=clon; sp.userData.lat=clat; sp.userData.phase=L.phase; sp.userData.lot=L.lot; lotGroup.add(sp);
 });
 function seatLots(){ const v=parseFloat(exEl.value); lotGroup.children.forEach(function(o){ if(o.isSprite){ o.position.y=(elevAt(o.userData.lon,o.userData.lat)-EMIN)*v+9; } else { seatLotObj(o,v); } }); }
 seatLots();
@@ -161,15 +210,21 @@ document.getElementById('sum').onclick=function(){
   +'<tr><td><b>Total</b></td><td></td><td></td><td><b>'+mfmt(M.totS)+'</b></td><td><b>'+mfmt(M.totC)+'</b></td><td><b>'+mfmt(M.totS-M.totC)+'</b></td><td></td></tr></table>'
   +'<div style="margin-top:4px"><b>Phase-block peak cash: '+mfmt(M.peak)+'</b> (phase-block model: phase costs land before sales; the workbook monthly loan models peak lower).</div>'
   +'<h2>All lots (178)</h2><table><tr><th>Lot</th><th>Ph</th><th>Block</th><th>Area m²</th><th>Sq ft</th><th>Cuerdas</th><th>Pad EL. m</th><th>Cut m³</th><th>Fill m³</th></tr>'+rows+'</table>'
-  +'<div class="note">Sources &amp; limits: terrain USGS 3DEP 1 m LiDAR DEM; parcel boundary exact from the 2013 survey table (sheet 2). Lot polygons: 200–207 placed from owner-supplied corner pins (±~2 m); 181–199 traced from the drawn plan lines (±~3 m); 1–151 (Phase 2) traced from the same plan placement (±~3–5 m, ±5–10 m far NW; a few curve-corner overlaps up to ~73 m²; wedge lots 33/47/53/67/68/75 drawn smaller than the real lots) — not survey-grade; areas shown are the plan table values. Money: Phase 1 per the Oct 2025 one-pager ($250K basis); Phase 2 per its cash-flow workbook. Cut/fill are DEM screening estimates, not a grading plan.</div>'
+  +'<div class="note">Sources &amp; limits: terrain USGS 3DEP 1 m LiDAR DEM; parcel boundary transcribed from the 2013 survey table (sheet 2), not independently certified. Lot polygons: 200–207 placed from owner-supplied corner pins (±~2 m); 181–199 traced from the drawn plan lines (±~3 m); 1–151 (Phase 2) traced from the same plan placement (±~3–5 m, ±5–10 m far NW; a few curve-corner overlaps up to ~73 m²; wedge lots 33/47/53/67/68/75 drawn smaller than the real lots) — not survey-grade; areas shown are the plan table values. Geometry audit: '+flaggedLotCount+' of '+LOTS.length+' traced lot outlines differ from their plan-table area by more than '+AREA_FLAG_PCT+'%, so lot positions, home placement and cut/fill stay screening estimates until the boundaries are corrected. Money: Phase 1 per the Oct 2025 one-pager ($250K basis); Phase 2 per its cash-flow workbook. Cut/fill are DEM screening estimates, not a grading plan.</div>'
   +'</body></html>';
   const w=window.open('','_blank'); if(!w){ alert('Popup blocked — allow popups to open the summary.'); return; }
   w.document.write(html); w.document.close(); w.onload=function(){ w.focus(); w.print(); };
 };
 document.getElementById('msr').onclick=function(){ measureMode=!measureMode; this.textContent=measureMode?'Measuring… click 2 points':'Measure two points'; if(!measureMode){ mPts.length=0; mGroup.clear(); mSpheres.length=0; mLine=null; } };
 const matOvl=new THREE.MeshStandardMaterial({map:texOvl, roughness:1, metalness:0});
-document.getElementById('tex').onclick=()=>{ mesh.material = mesh.material===groundMat ? (ovlOn?matOvl:mat) : groundMat; };
-document.getElementById('ovl').onclick=()=>{ ovlOn=!ovlOn; if(mesh.material!==groundMat) mesh.material = ovlOn?matOvl:mat; };
+/* The three terrain buttons share one state; the rules live in nextTerrainState (src/interaction.js). */
+function pressTerrainButton(button){
+  terrain=nextTerrainState(terrain, button);
+  mesh.material={elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat}[terrainSurface(terrain)];
+  document.getElementById('layUtil').checked=terrain.elevation;
+}
+document.getElementById('tex').onclick=()=>pressTerrainButton('satellite');
+document.getElementById('ovl').onclick=()=>pressTerrainButton('overlay');
 const ex=document.getElementById('ex');
 ex.oninput=()=>{ const v=parseFloat(ex.value); document.getElementById('exv').textContent=v;
   mesh.scale.y=v;
@@ -178,7 +233,11 @@ ex.oninput=()=>{ const v=parseFloat(ex.value); document.getElementById('exv').te
 };
 view('aerial');
 const ray=new THREE.Raycaster(), mouse=new THREE.Vector2();
+let pressedAt=null;
+renderer.domElement.addEventListener('pointerdown', e=>{ pressedAt={x:e.clientX, y:e.clientY}; });
 renderer.domElement.addEventListener('click', e=>{
+  const pressed=pressedAt; pressedAt=null;
+  if(!isClickGesture(pressed, {x:e.clientX, y:e.clientY})) return;
   mouse.x=(e.clientX/innerWidth)*2-1; mouse.y=-(e.clientY/innerHeight)*2+1;
   ray.setFromCamera(mouse, camera);
   const hit=ray.intersectObject(mesh)[0]; if(!hit) return;
@@ -205,7 +264,7 @@ renderer.domElement.addEventListener('click', e=>{
   }
   document.getElementById('readout').textContent=msg;
 });
-addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); lotLineViewport.value=innerHeight; });
 
 function lonLatToXZ(lon,lat){ return [ (lon-META.minlon)/(META.maxlon-META.minlon)*W - W/2, (META.maxlat-lat)/(META.maxlat-META.minlat)*D - D/2 ]; }
 function elevAt(lon,lat){ const c=Math.max(0,Math.min(COLS-1,Math.round((lon-META.minlon)/(META.maxlon-META.minlon)*(COLS-1)))); const r=Math.max(0,Math.min(ROWS-1,Math.round((META.maxlat-lat)/(META.maxlat-META.minlat)*(ROWS-1)))); return elev[r*COLS+c]; }
@@ -249,8 +308,8 @@ function addSticker(lon, lat, l1, l2, color, lift){
   let bx=0, by=0; BND.forEach(function(p){ bx+=p.lon; by+=p.lat; }); bx/=BND.length; by/=BND.length;
   let sx=0, sy=0; SCH.forEach(function(p){ sx+=p.lon; sy+=p.lat; }); sx/=SCH.length; sy/=SCH.length;
   addSticker(bx, by+0.0016, 'LAND TODAY', 'Mother parcel · 152,470 m² · 38.79 cuerdas', '#ffd60a', 60);
-  addSticker(c1[0], c1[1], 'PHASE 1 · 27 HOMES', '$6.75M sales · $250K each', '#39ff6a', 52);
-  addSticker(c2[0], c2[1], 'PHASE 2 · 151 HOMES', '$41.5M sales · $275K avg', '#ffa53a', 52);
+  addSticker(c1[0], c1[1], 'PHASE 1 · 27 HOMES', '$6.75M sales · $250K each', PHASE_COLOR[1], 52);
+  addSticker(c2[0], c2[1], 'PHASE 2 · 151 HOMES', '$41.5M sales · $275K avg', PHASE_COLOR[2], 52);
   addSticker(sx, sy, 'ESCUELA', 'Josefa Vélez Bauza', '#64d2ff', 40);
   addSticker(-66.7285, 18.0609, 'PR-132', 'Carr. PR-132 · Km 11.0', '#ffffff', 34);
 })();
@@ -340,10 +399,8 @@ document.getElementById('layLots').addEventListener('change', function(){ applyV
   geo.setAttribute('color', new THREE.BufferAttribute(cols,3));
 })();
 const utilMat=new THREE.MeshStandardMaterial({vertexColors:true, roughness:1, metalness:0});
-let utilOn=false;
 document.getElementById('layUtil').addEventListener('change', function(){
-  utilOn=this.checked;
-  mesh.material = utilOn ? utilMat : (ovlOn ? matOvl : mat);
+  if(this.checked!==terrain.elevation) pressTerrainButton('elevation');
 });
 /* --- scenarios (Downside / Base / Upside on price, like his scenario toggle) --- */
 function setScenario(f){
@@ -382,9 +439,9 @@ applyVis();
   const dataEl=document.getElementById('sourcesBox');
   const btns={site:document.getElementById('tabSite'), money:document.getElementById('tabMoney'), data:document.getElementById('tabData')};
   function ptab(name){
-    siteEls.forEach(function(el){ if(el) el.style.display = name==='site' ? '' : 'none'; });
-    if(moneyEl) moneyEl.style.display = name==='money' ? '' : 'none';
-    if(dataEl) dataEl.style.display = name==='data' ? '' : 'none';
+    siteEls.forEach(function(el){ if(el) el.hidden = name!=='site'; });
+    if(moneyEl) moneyEl.hidden = name!=='money';
+    if(dataEl) dataEl.hidden = name!=='data';
     Object.keys(btns).forEach(function(k){ if(btns[k]) btns[k].classList.toggle('on', k===name); });
   }
   btns.site.onclick=function(){ ptab('site'); };
@@ -401,7 +458,7 @@ window.refreshScenarioLabels=function(){
     const old=stkGroup.children[i];
     const replacement=stickerSprite('PHASE '+i+' · '+mv('m_h'+i)+' HOMES',
       mfmt(mv('m_h'+i)*mv('m_price'+i))+' sales · '+mfmt(mv('m_price'+i))+' each',
-      i===1?'#39ff6a':'#ffa53a');
+      PHASE_COLOR[i]);
     old.material.map.dispose(); old.material.dispose();
     old.material=replacement.material;
   });

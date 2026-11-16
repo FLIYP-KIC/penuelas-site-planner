@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');
 const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-assert.equal(scripts.length,4);
+assert.equal(scripts.length,6);
 scripts.forEach((s,i)=>{try{new vm.Script(s);}catch(e){throw new Error(`Script ${i}: ${e.message}`);}});
 const context={};vm.createContext(context);vm.runInContext(scripts[0],context);
 const T=context.THREE;
@@ -26,4 +26,4 @@ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'src/data/bnd.json'),
 assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'src/data/planinfra.json'),'utf8')),JSON.parse(fs.readFileSync(path.join(root,'infrastructure-review.json'),'utf8')));
 const sheets=JSON.parse(fs.readFileSync(path.join(root,'src/data/plan_sheets.json'),'utf8'));
 assert.equal(sheets.length,30);assert.deepEqual(sheets.map(s=>s.page),Array.from({length:30},(_,i)=>i+1));
-console.log(`PASS: 4 compiled scripts, 178 synchronized lots, ${irregular} irregular triangulations, 30 ordered source sheets`);
+console.log(`PASS: 6 compiled scripts, 178 synchronized lots, ${irregular} irregular triangulations, 30 ordered source sheets`);
