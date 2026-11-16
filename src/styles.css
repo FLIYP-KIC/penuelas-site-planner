@@ -1,0 +1,72 @@
+
+ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0e11;color:#e8e8e8}
+ #app{position:fixed;inset:0} canvas{display:block}
+ #panel{position:absolute;top:12px;left:12px;max-width:360px;background:rgba(12,14,16,.88);border:1px solid #333;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.45}
+ #panel h1{font-size:15px;margin:0 0 4px} #panel h2{font-size:13px;margin:10px 0 4px}
+ #panel table{border-collapse:collapse;font-size:12px} #panel td,#panel th{border:1px solid #444;padding:2px 6px;text-align:right}
+ #panel td:first-child{text-align:left}
+ .row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+ button{background:#1f6feb;color:#fff;border:0;border-radius:6px;padding:6px 10px;font-size:12.5px;cursor:pointer}
+ button.alt{background:#2a2f36}
+ label{font-size:12.5px}
+ #readout{position:absolute;bottom:12px;left:12px;background:rgba(12,14,16,.88);border:1px solid #333;border-radius:8px;padding:8px 12px;font-size:13px}
+ .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+ #panel{max-height:94vh;overflow-y:auto}
+ .mt input{width:88px;background:#1c1f22;color:#eee;border:1px solid #444;border-radius:4px;padding:2px 4px;font-size:12px}
+ .mt td{padding:1px 3px;font-size:12px}
+
+ #tabs{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:2px;background:rgba(12,14,16,.88);border:1px solid #333;border-radius:999px;padding:4px;z-index:5}
+ #tabs button{background:transparent;color:#cfd3d6;border-radius:999px;padding:6px 14px}
+ #tabs button:hover{background:#2a2f36;color:#fff}
+ #layers{position:absolute;top:12px;right:12px;width:198px;background:rgba(12,14,16,.88);border:1px solid #333;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;z-index:5}
+ #layers h3{margin:0 0 4px;font-size:13px}
+ #layers label{display:block;cursor:pointer}
+ .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+ #bottombar{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(880px,94vw);background:rgba(12,14,16,.90);border:1px solid #333;border-radius:12px;padding:8px 16px;display:flex;align-items:center;gap:18px;font-size:13.5px;z-index:5}
+ #bottombar input[type=range]{flex:1}
+ #tlStage{white-space:nowrap;color:#ffd60a;font-weight:600;min-width:104px;text-align:right}
+ #barOut{white-space:nowrap}
+ #readout{bottom:78px}
+ #lotcard{position:absolute;right:12px;top:356px;width:252px;background:rgba(12,14,16,.92);border:1px solid #ffd60a;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;display:none;z-index:6}
+ #lotcard h3{margin:0 0 4px;font-size:14px;color:#ffd60a}
+ #lotcard .x{float:right;background:none;color:#aaa;font-size:15px;padding:0 2px}
+
+ #panel{width:318px;max-width:318px;padding:14px 16px;box-sizing:border-box}
+ #panel h1{font-size:15.5px}
+ .ptabs{display:flex;gap:6px;margin:10px 0 4px}
+ .ptabs button{flex:1;background:#2a2f36;padding:7px 0}
+ .ptabs button.on{background:#1f6feb}
+ details{border-top:1px solid #333;margin-top:10px;padding-top:8px}
+ summary{cursor:pointer;font-weight:600;font-size:13px}
+ #bottombar{display:grid;grid-template-columns:1.15fr 1fr auto;align-items:center;column-gap:20px}
+ #barOut{display:flex;gap:14px;justify-content:space-between;white-space:nowrap}
+ #layers{line-height:1.9;padding:12px 14px;box-sizing:border-box}
+ #readout{width:318px;box-sizing:border-box}
+ #money{border-top:none;margin-top:2px;padding-top:2px}
+
+#bottombar{box-sizing:border-box;max-width:calc(100vw - 24px)}
+#barOut{flex-wrap:wrap;white-space:normal;gap:5px;font-size:12px}
+#tabs{max-width:calc(100vw - 24px)}
+@media(max-width:1100px){
+ #tabs{top:10px;width:calc(100vw - 24px);justify-content:center;box-sizing:border-box}
+ #panel{top:65px;width:280px;max-width:40vw;max-height:calc(100vh - 170px)}
+ #layers{top:65px;width:165px;font-size:11px;padding:8px;line-height:1.5}
+ #readout{bottom:90px;width:280px;max-width:40vw;font-size:11px}
+ #bottombar{grid-template-columns:1fr;gap:5px;padding:8px;bottom:8px}
+ #tlStage{text-align:left;min-width:0}
+ #lotcard{top:auto;bottom:110px;width:210px;max-width:40vw}
+ .mt input{width:65px;max-width:100%;box-sizing:border-box}
+}
+@media(max-width:540px){
+ #panel{width:230px;max-width:58vw;padding:10px;max-height:55vh}
+ #layers{width:120px;font-size:10px}
+ #tabs button{padding:6px;font-size:11px}
+ #readout{max-width:58vw}
+ .mt input{width:52px;font-size:10px}
+}
+
+#toolsRow{display:grid!important;grid-template-columns:1fr 1fr!important}#toolsRow button{margin:0!important}#layers.layersClosed{width:110px}#layers.layersClosed h3,#layers.layersClosed #layerControls{display:none}#layers.layersClosed #toggleLayers{float:none!important;width:100%}body.panelClosed #panel{display:none}
+
+:root{color-scheme:dark}body{font-family:system-ui,-apple-system,sans-serif}button{background:#245c50;border:1px solid #ffffff16;border-radius:7px;min-height:32px;line-height:1.2}button:hover{background:#377766}select{width:100%;background:#172820;color:#eef7f3;border:1px solid #446357;border-radius:6px;padding:8px}p{line-height:1.5;margin:10px 0}#panel,#layers,#readout,#lotcard{background:rgba(14,27,24,.95);border:1px solid #ffffff24;box-shadow:0 8px 32px #0003}#panel{top:70px;left:16px;width:290px;max-width:290px;max-height:calc(100vh - 140px);padding:16px}#panel h1{font-size:17px;line-height:1.4}#tabs{top:14px;width:max-content;max-width:calc(100vw - 24px);background:#10231fee;flex-wrap:wrap;justify-content:center}#tabs button{font-size:12px;padding:6px 12px}#layers{top:70px;right:16px;width:210px;font-size:12px;line-height:1.8;padding:14px}#layers label{font-size:12px}#layers .noteText{font-size:10px;line-height:1.5;margin-top:8px}#readout{bottom:14px;left:16px;width:auto;max-width:calc(100vw - 32px);font-size:11px}#bottombar{display:none}body.moneyMode #bottombar{display:grid}body.moneyMode #readout{display:none}body.moneyMode #panel{max-height:calc(100vh - 180px)}#lotcard{top:auto;right:16px;bottom:55px;width:278px;max-width:278px;max-height:50vh;overflow:auto;box-sizing:border-box;border-color:#8bd5bd}#toolsRow{margin-top:16px}#toolsRow button{font-size:11px}#exBox{display:block;margin-top:14px;font-size:11px}.ptabs button{font-size:12px}.ptabs button.on{background:#397965}.eyebrow{font-size:10px;letter-spacing:1.5px;color:#a1c8bb;margin-top:12px}.reviewActions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.reviewActions button{font-size:11px;padding:8px}.noteText{color:#a4b9b1;font-size:11px}.fieldLabel{display:block;margin:16px 0 6px}.lotStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:11px;color:#b4c8c0}.lotStats strong{display:block;font-size:17px;color:white;margin-top:4px}.flag{color:#ffb4a9;font-size:12px}.auditScroll{max-height:300px;overflow:auto}#auditBody td{padding:5px;font-size:11px}.drawer[hidden]{display:none!important}.drawer{position:fixed;inset:10px;z-index:30;display:flex;flex-direction:column;background:#101d19;border:1px solid #55796a;border-radius:12px;box-shadow:0 16px 70px #0009;overflow:hidden}.drawerHeader{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #395247;flex-wrap:wrap}.drawerHeader h2{font-size:16px;margin:0;flex:1}.drawerHeader select{width:auto;max-width:50vw}.drawerHeader button{background:#344c41}.sheetScroll{overflow:auto;background:#bdc5c0;flex:1;padding:16px}#sheetImage{display:block;width:100%;max-width:none;height:auto;margin:auto}#sheetCaption{font-size:11px;color:#b4c9c0;padding:8px 16px;margin:0}.permitContent{padding:24px;overflow:auto;max-width:1080px;align-self:center}.permitContent h3{font-size:17px;margin:22px 0 8px}.permitContent p{font-size:13px}.permitContent table{width:100%;border-collapse:collapse;font-size:12px}.permitContent th,.permitContent td{border:1px solid #3a5147;padding:10px;text-align:left;vertical-align:top}.permitContent a{color:#9ee0c7}.status{font-size:10px;text-transform:uppercase;color:#e9c78a;letter-spacing:.5px}#ex{width:100px!important}
+@media(max-width:850px){#panel{width:250px;max-width:47vw;left:10px;padding:12px}#layers{width:172px;right:10px;padding:10px}#lotcard{width:235px;right:10px;bottom:48px}#tabs button{padding:5px 8px}.drawerHeader{padding:10px}.permitContent{padding:14px}.permitContent table{font-size:11px}}
+@media(max-width:550px){#panel{top:94px;width:210px;max-width:52vw;max-height:65vh}#layers{top:94px;width:150px;max-width:40vw}#tabs{width:calc(100vw - 20px)}#lotcard{max-width:88vw;width:320px;bottom:42px;max-height:45vh}.permitContent{overflow:auto}.permitContent table{min-width:600px}#readout{font-size:10px}}
