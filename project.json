@@ -1,0 +1,311 @@
+{
+ "cross_phase_flag": "The $350,695 'site infrastructure in place' (equity) appears in BOTH phase workbooks — both Review Notes tabs flag it. Confirm it is not double-counted across phases.",
+ "home_design": {
+  "baths": 2,
+  "beds": 3,
+  "ceiling_ft": 8.0,
+  "construction_system": "TIPS Panel Technology (per one-pager)",
+  "footprint_ft": [
+   25.25,
+   54.5
+  ],
+  "footprint_m": [
+   7.7,
+   16.61
+  ],
+  "footprint_note": "Overall incl. marquesina 25'-3\" x 54'-6\". Enclosed living is L-shaped, ~1,000 sq ft by the plan dimensions; one-pager states 1,200 sq ft (likely counts marquesina/roofed area) — confirm which figure the 3D model should carry.",
+  "model": "Casa Modelo Kahlua (plan PDFs supplied; no 3D file yet)",
+  "plan_set": "Casa Modelo Kahlua, Urb. Sagrado Corazon II — 7 sheets, Sept 2021, Ing. Jose H. Ortiz Pagan",
+  "roof": "Flat, sloped 0.007 per roof plan",
+  "rooms": "Dormitorio principal + 2 dormitorios, cocina w/ island, sala/comedor, laundry, marquesina (2-car), storage",
+  "stories": 1,
+  "placement": {
+   "viewer": "terrain-step5.html (build step 3)",
+   "massing": "Kahlua massing: body 7.70 x 10.52 m, 2.75 m walls, flat roof slab; marquesina 5.51 x 6.10 m roof on posts at the front; total footprint 7.70 x 16.61 m (25'-3\" x 54'-6\")",
+   "rule": "Each home oriented to its lot's street frontage, 3.5 m front setback, pad at DEM median elevation of the footprint. All 27 footprints verified inside the mother parcel; lots 189, 190, 193, 198, 199 and all of 200-207 also fully inside their lot polygons (the rest are anchored to the front edge; some traced lot shapes are smaller than the real lots). Lot 187's home is rotated NE to fit the corner; lot 188's shifted 1.5 m toward the street to stay inside the boundary.",
+   "placements_file": "hidden_files/terrain_work/home_placements.json"
+  }
+ },
+ "lot_plan": {
+  "blocks": {
+   "A": 4,
+   "B": 10,
+   "C": 33,
+   "D": 12,
+   "E": 10,
+   "F": 22,
+   "G": 6,
+   "H": 28,
+   "I": 23,
+   "J": 3,
+   "K": 5,
+   "L": 10,
+   "M": 27,
+   "N": 16,
+   "O": 4,
+   "P": 2
+  },
+  "file": "inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf",
+  "lot_area_range_m2": "approx. 300 to 1,374 per the sheet 3 area tables (full per-lot table digitized in build step 2)",
+  "set": "Planos para la Construccion, Urb. Sagrado Corazon II — 30 sheets, lotification sheet SI101 dated March 2014, scale 1:2000",
+  "sheets_cover": "survey/topography, lotification, grading, streets + profiles, stormwater + retention pond, project entrance, Carr. 132 widening, sanitary, potable water, electrical (primary/secondary/easements)",
+  "total_lots_on_plan": 215,
+  "typical_lot_area_m2": 312.0,
+  "georeference_status": "SOLVED 2026-11-12. Sheet 3 is north-up at the survey plot scale 0.23148 m/px (same as sheet 2). Verified three ways: (1) the N-row front line detected on the sheet slopes 18.49 deg vs the true bearing slope 18.44 deg; (2) lot 207's NW corner computed by ground construction (lot-200 pins + printed bearing/dims) vs by the sheet transform agree to 0.2 m; (3) the constructed N row lands on the graded street/pads visible in the satellite. Lots 200-207 built in ground space from the pins (expect ~+/-2 m); lots 181-199 traced from the sheet under the lot-200-anchored transform (~+/-5 m). Polygons in lots-181-207.json; viewer terrain-step4.html (clickable). This supersedes the earlier free-fit overlay (residuals 8-26 m) in terrain-step3.html. Still not survey-grade: verify against field stakes before building; the lotification DWG would make it exact. Lot polygons CORRECTED 2026-11-12 (v2): the first traced pass (independent quads from number circles) overlapped neighbors and crossed the boundary on the M band and NW corner lots. Rebuilt as shared-edge polygons fitted to the plan lines, then verified computationally (0.5 m raster): zero pairwise overlaps > 6 m2 and every lot inside the survey boundary. Caveat: traced shapes (esp. M band 182-187, 188, 191, 192, 199) are smaller than the plan-table areas — placement approximations; click data shows the exact table areas. Exact shapes still need the DWG or field stakes.",
+  "lots_181_207_file": "lots-181-207.json",
+  "lot200_pins": {
+   "front_left": {
+    "lat": 18.068146,
+    "lon": -66.729768
+   },
+   "front_right": {
+    "lat": 18.068131,
+    "lon": -66.729671
+   },
+   "note": "Supplied by Brent 2026-11-12. Pins measure 10.40 m apart at azimuth 99.3 deg vs the plan's printed 13.00 m frontage at S 71-28-55 E (azimuth 108.52); construction from pin midpoint + printed bearing puts each corner 1.6 m from its pin (symmetric), so the pins are consistent with the plan geometry."
+  },
+  "lots_1_151_file": "lots-1-151.json",
+  "phase2_georeference": "Same sheet-3 placement as the 27 Phase 1 lots (north-up, 0.23148 m/px, anchored on Brent's lot-200 pins). Drift check: the plan's boundary lines track the survey boundary within ~2-5 m on the west and its PR-132 linework sits on the highway within ~2-4 m, so no separate west fit was used. Accuracy: ~+/-3-5 m typical, +/-5-10 m at the far NW shoulder. NOT survey-grade.",
+  "phase2_verification": "All 151 polygons snapped inside the survey boundary (worst snap: lot 47 NW corner 12.3 m, where the drawing pokes past the survey line). Residual overlaps >6 m2 only at curve/jagged corners, max ~73 m2 (27/28). Drawn areas undershoot the plan table on the irregular wedge lots (worst: 33 drawn 526 vs table 1,374.88; 47: 346 vs 720.18; 67: 296 vs 700.23; 68: 328 vs 769.05; 53: 551 vs 949.50; 54: 535 vs 716.80; 15: 286 vs 475.68; 34: 295 vs 516.06; 75: 373 vs 610.37; 55: 378 vs 551.77) - click readout shows the plan-table areas, which are authoritative. Standard row lots match the table within ~10%. A-block drafting quirk: the sheet draws ~15.26 m frontages although the table implies 13.00 m; polygons follow the drawing."
+ },
+ "lots": [],
+ "phases": [
+  {
+   "assumptions_cashflow_sheet": {
+    "equity": 1044595,
+    "interest_rate": 0.085,
+    "line_peak": 3698527,
+    "loan": 4706993.12,
+    "note": "Same workbook, different totals than FEASIBILITY (site/infrastructure $917,695 vs $675,000). Workbook Review Notes put cash-flow profit at $503,595 vs feasibility $910,712.",
+    "total_cost": 5751588.12
+   },
+   "assumptions_feasibility": {
+    "financial_total": 188150,
+    "gross_sales": 6345000,
+    "land_cost": 600000,
+    "net_profit": 910712.31,
+    "pad_site_per_unit": 25000,
+    "paper_lot_soft_per_unit": 12079.17,
+    "profit_split": "70% Developer / 30% Platinum Surfaces",
+    "sale_price": 235000,
+    "total_cost": 5434287.69,
+    "vertical_per_home": 135000
+   },
+   "name": "Phase 1 — east/right side, finish the existing development",
+   "one_pager_variant": {
+    "gross_sales": 6750000,
+    "net_per_home": 38500,
+    "note": "CONFIRMED by Brent 2026-11-12 as the live basis — see assumptions_onepager_primary. Supersedes the workbook's $235,000 feasibility on price.",
+    "sale_price": 250000,
+    "total_cost_per_home": 211500
+   },
+   "phase": 1,
+   "plan_blocks_east": "K-P = lots 152-215 (64 lots) on the plan. Brent confirmed 2026-11-12: the remaining 27 are lots 181-207.",
+   "timeline": "Land closing Dec 2026, dirt Jan 2027, closings Jul-Dec 2027 (4-4-5-5-5-4), close out Dec 2027",
+   "units_built": 24,
+   "units_remaining": 27,
+   "remaining_lots_confirmed": {
+    "range": "181-207",
+    "count": 27,
+    "by_block_per_plan_area_table": {
+     "M": "181-193 (13 lots, 6,460.53 m2)",
+     "O": "194-197 (4 lots, 1,405.31 m2)",
+     "P": "198-199 (2 lots, 968.52 m2)",
+     "N": "200-207 (8 lots, 2,502.74 m2)"
+    },
+    "total_area_m2": 11337.1,
+    "note": "Brent described them as 'M, N, and P lots'. The plan sheet 3 area table assigns 194-197 to Block O; the count only reaches 27 with those 4 included (13+4+2+8), so they are in. East-side lots 152-180 and 208-215 are NOT in this 27-lot deal."
+   },
+   "sale_price_confirmed": {
+    "price": 250000,
+    "basis": "Oct 2025 one-pager — Brent confirmed 2026-11-12 ('250K one pager'). The workbook's $235,000 is superseded."
+   },
+   "assumptions_onepager_primary": {
+    "sale_price": 250000,
+    "gross_sales": 6750000,
+    "developer_deed_closing_per_home": 74000,
+    "developer_total": 1998000,
+    "builder_turnkey_per_home": 125000,
+    "sales_fees_per_home": 12500,
+    "sales_fees_total": 337500,
+    "total_cost": 5710500,
+    "total_cost_per_home": 211500,
+    "net_profit": 1039500,
+    "net_per_home": 38500
+   }
+  },
+  {
+   "assumptions": {
+    "construction_per_unit": 99337.75,
+    "equity": 5253495,
+    "gross_sales": 41525000,
+    "interest_rate": 0.085,
+    "land_cost": 3246500,
+    "land_per_unit": 21500,
+    "line_peak": 6470678,
+    "loan": 20400978.3,
+    "new_site_improvements": 3095500,
+    "sale_price_avg": 275000,
+    "site_in_place": 350695,
+    "total_cost": 25754473.3,
+    "units_construction": 15000000
+   },
+   "flags": "Land is $3,246,500 in the model but the one-pager says the Phase 2 land price is $3,000,000. Construction $99,338/unit vs $135,000/unit in Phase 1 for (presumably) the same Kahlua model. Workbook Review Notes flag profit adding back the $622,875 sales commissions (profit ~$14.9M, not ~$15.5M, if commissions are paid out).",
+   "name": "Phase 2 — west/left side, behind the school",
+   "phase": 2,
+   "plan_blocks_west": "Blocks A-J sum to exactly 151 lots — matches the 151-unit model",
+   "timeline": "Closing Dec 2026, construction Jan 2027 - Jun 2029 (30 months), 151 closings, loan repaid ~Jun 2028",
+   "units": 151,
+   "lots_file": "lots-1-151.json"
+  }
+ ],
+ "project": {
+  "developer_entity_on_plans": "Sagrado Corazon Developers Penuelas, Inc.",
+  "location": {
+   "address": "Carr. PR-132, Km. 11.0, Bo. Coto, Peñuelas, Puerto Rico",
+   "catastro": "",
+   "landmark": "Escuela Superior Josefa Vélez Bauza — 825 Calle Ilusión, Urb. Sagrado Corazón (geocoded 18.06466, -66.72915); its parcel sits in a notch at the mother parcel's south boundary on PR-132",
+   "pin_lat": 18.068161,
+   "pin_lon": -66.730698,
+   "pin_note": "Brent's pin, 2026-11-12: end of the street at the north end of the existing (east/right) development. Google short link YrFd4gSMuX4zkf2u5 resolves to 18.068161, -66.730698.",
+   "pin2_culdesac": {
+    "lat": 18.068673,
+    "lon": -66.729991,
+    "note": "Brent's estimated pin for the NW corner of the Calle No. 12 cul-de-sac, supplied 2026-11-12 (he noted it may not be exact)."
+   }
+  },
+  "name": "Urb. Sagrado Corazón II",
+  "survey": {
+   "control_note": "These three surveyed points are the georeferencing anchors for build step 2 (lot plan -> terrain).",
+   "control_points": [
+    {
+     "east_m": 168157.9616,
+     "elev_m": 91.61,
+     "lat": 18.065091,
+     "lon": -66.734111,
+     "north_m": 225677.2383,
+     "sta": "STA.100"
+    },
+    {
+     "east_m": 168247.0031,
+     "elev_m": 90.29,
+     "lat": 18.064954,
+     "lon": -66.733269,
+     "north_m": 225661.9192,
+     "sta": "STA.101"
+    },
+    {
+     "east_m": 168489.6644,
+     "elev_m": 86.26,
+     "lat": 18.064592,
+     "lon": -66.730977,
+     "north_m": 225621.4053,
+     "sta": "STA.139"
+    }
+   ],
+   "crs": "NAD83 / Puerto Rico & Virgin Islands state plane (EPSG:32161), meters",
+   "mother_parcel_area_m2": 152470.2731,
+   "mother_parcel_cuerdas": 38.7926,
+   "survey_sheet_label": "Survey Plan, Sagrado Corazon II (Phase III), July 2013, Gilberto Rosario Rolon Lic. 15096 — note: plan-set phasing labels (2013/2014) do not match Brent's deal phases (Phase 1 = 27 remaining east lots, Phase 2 = 151 west units)"
+  }
+ },
+ "roads": [],
+ "sources": [
+  "inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf",
+  "inputs/Plano_-_Casa_Modelo_Kahlua.pdf",
+  "inputs/Penuelas_27Lot_OnePager_1.6M_investor.pdf",
+  "inputs/Proposed_Structure_-_27_Units__Dec_2026_land__Dec_2027_close_out.xlsx",
+  "inputs/Cash_Flow_Projection_-_Phase_2_151_units__Dec_2026_start.xlsx",
+  "inputs/location-screenshot.png"
+ ],
+ "terrain": {
+  "dem_source": "USGS 3DEP 1 m DEM via 3DEPElevation ImageServer export, clipped 2026-11-12 (1,200 x 1,400 px, ~1.1 m/px)",
+  "extent_lon": [
+   -66.7385,
+   -66.7265
+  ],
+  "extent_lat": [
+   18.0595,
+   18.0735
+  ],
+  "extent_m": [
+   1270,
+   1550
+  ],
+  "viewer": "files/terrain-step1.html — standalone single file: terrain mesh (300 x 349 grid, ~4.4 m cells) + satellite drape embedded, markers, Aerial/Entrance/Street/Orbit views, exaggeration slider, click-for-elevation",
+  "satellite": "Esri World Imagery mosaic, same extent, embedded in the viewer",
+  "registration_check": "DEM vs 2013 survey control elevations: STA.100 -0.21 m, STA.101 -0.28 m, STA.139 -0.12 m — all within 0.3 m, registration confirmed",
+  "pin_elev_m": 91.45,
+  "full_clip_elev_range_m": [
+   69.2,
+   305.1
+  ],
+  "step2_viewer": "files/terrain-step2.html — step 1 terrain + survey boundary and school parcel overlays (click tests: school parcel / mother parcel)",
+  "step5_viewer": "terrain-step5.html",
+  "step7_viewer": "terrain-step7.html",
+  "step8_viewer": "terrain-step8.html",
+  "step9_viewer": {
+   "file": "terrain-step9.html",
+   "adds": "All 151 Phase 2 lots (1-151, blocks A-J) placed on the terrain with Kahlua massings, pads and cut/fill - 178 lots/homes total. Phase buttons now dim the other phase's lots and hide its homes. Summary/PDF export covers all 178 lots."
+  },
+  "step11_viewer": {
+   "file": "terrain-step11.html",
+   "adds": "Clean-layout pass (2026-11-13, Brent: step 10 was cluttered and all on one page): the left panel is now tabbed like the reference app's separate sheets — Overview (short intro, tools in an even 2-column grid, vertical-exaggeration slider, markers + registration check collapsed in a details), Money (assumptions/phases, incl. scenario buttons), Data (the full accuracy/sources text, collapsed) — one page of the panel visible at a time; duplicated view buttons removed from the panel (top tabs cover them); bottom bar reorganized to an even 3-column grid (Sales | Profit | Peak cash, timeline, stage). Same step-10 features (tabs, Layers, stickers, trees, cars, PAD TEST) and the same verified data; HTML structure rebalanced and verified (div/details counts match, 178 lots, areas exact, JS node --check clean)."
+  },
+  "step10_viewer": {
+   "file": "terrain-step10.html",
+   "adds": "Jarred-matching pass (built 2026-11-13 while ChatGPT was rate-limited, at Brent's direction): top view tabs (Aerial / Entrance / Street level / Utilities / Orbit); Layers panel with Stickers, Cars, Trees, Streets & utilities (LiDAR elevation-ramp terrain), Homes, Lots + legend (Finished pad / Building / Survey / Lot lines / School); floating phase stickers (LAND TODAY mother parcel, PHASE 1 27 HOMES $6.75M, PHASE 2 151 HOMES $41.5M, Escuela, PR-132); ~420 seeded 3D trees kept off lots/school; cars in every 3rd marquesina; bottom bar with live Sales / Profit / Peak cash in plus a timeline scrubber (Today -> Plat recorded -> Pads ready -> Finished) that stages lots/pads/homes; PAD TEST card on lot click (area m2/sf/ac, pad elev m/ft, cut/fill in CY, net balanced/import/export; zoning/flood explicitly marked not in supplied data); Downside/Base/Upside scenario buttons (-10%/base/+10% on price) in the Assumptions panel. Same verified lots/money/terrain as step 9; trees and cars are visual dressing only."
+  }
+ },
+ "survey_boundary": {
+  "source": "Sheet 2 (Survey Plan, Jul 2013) LOT SURVEY DATA table — 63 points with printed NAD83 Lambert northing/easting, transcribed 2026-11-12",
+  "file": "files/survey-boundary.json",
+  "points": 63,
+  "area_check_m2": {
+   "shoelace_from_table": 152470.18,
+   "printed_on_plan": 152470.2731
+  },
+  "note": "Polygon verified by area to 0.1 m2. Includes the school notch (fence points 165-194) and Street #1 (existing development entrance, points 47-60)."
+ },
+ "school_parcel": {
+  "polygon_pts": [
+   37,
+   165,
+   167,
+   170,
+   175,
+   189,
+   194,
+   42
+  ],
+  "centroid_lat": 18.066152,
+  "centroid_lon": -66.732205,
+  "note": "From the survey fence line + PR-132. Corrects the earlier geocoder point (18.06466,-66.72915), which was ~350 m too far east."
+ },
+ "earthwork": {
+  "method": "Per-lot cut/fill from the USGS 1 m DEM, grading each lot polygon to its home pad elevation (DEM median of the footprint). Estimate only — DEM is not a survey and predates some grading.",
+  "totals_m3": {
+   "cut": 1673,
+   "fill": 2376,
+   "net_import": 703
+  },
+  "per_lot_file": "hidden_files/terrain_work/cutfill.json",
+  "viewer": "terrain-step7.html (build step 5) — click a lot for its pad elevation, cut and fill; 'Measure two points' tool for distance / elevation change / slope.",
+  "phase2": {
+   "method": "Same as Phase 1: 1 m DEM cells inside each lot polygon vs the lot's home pad elevation (pad = DEM median over footprint). DEM method verified by exact reproduction of Phase 1 lot 196 (301 cells, fill 741 m3).",
+   "totals_m3": {
+    "cut": 10422,
+    "fill": 9799,
+    "net": "cut 623 (net export)"
+   },
+   "per_lot_files": [
+    "hidden cutfill_west.json + home_placements_west.json in terrain_work"
+   ],
+   "note": "West is ungraded forest on the DEM - rough screening numbers only, not a grading plan."
+  }
+ },
+ "export": {
+  "viewer_buttons": "Screenshot PNG (current 3D view) and Summary / PDF (printable one-pager with site image, live money values, full lot table) in terrain-step8.html.",
+  "summary_pdf": "sagrado-corazon-ii-summary.pdf (Letter, 1 page, preset numbers; regenerated by hidden_files/terrain_work/build_summary_pdf.py)"
+ }
+}

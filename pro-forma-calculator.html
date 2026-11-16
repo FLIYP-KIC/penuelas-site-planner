@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site Plan Pro Forma — MVP Money Engine (F7)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#1a1a1a}
+  h1{font-size:20px} h2{font-size:16px;margin-top:28px}
+  p,li{font-size:14px;line-height:1.5}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border:1px solid #ccc;padding:6px 8px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  input{width:110px;text-align:right;padding:4px}
+  .tot{font-weight:700;background:#f2f2f2}
+  .neg{color:#b00020} .pos{color:#0a6b2e}
+  .note{background:#fff8e1;border:1px solid #e6c200;padding:10px 12px;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>Site Plan Pro Forma — MVP Money Engine</h1>
+<p>Implements spec §7-F7 (<code>mvp-spec-3d-site-plan-tool.md</code>): edit any assumption and all figures recalc live. No numbers are hard-coded; defaults are $0 until Brent enters his real numbers for the development.</p>
+
+<h2>Assumptions — per phase</h2>
+<table id="inputs">
+<thead><tr><th>Input</th><th>Phase 1</th><th>Phase 2</th><th>Phase 3</th></tr></thead>
+<tbody>
+<tr><td>Homes</td><td><input type="number" id="homes1" value="0" min="0"></td><td><input type="number" id="homes2" value="0" min="0"></td><td><input type="number" id="homes3" value="0" min="0"></td></tr>
+<tr><td>Sale price / home ($)</td><td><input type="number" id="price1" value="0" min="0"></td><td><input type="number" id="price2" value="0" min="0"></td><td><input type="number" id="price3" value="0" min="0"></td></tr>
+<tr><td>Land cost, phase share ($)</td><td><input type="number" id="land1" value="0" min="0"></td><td><input type="number" id="land2" value="0" min="0"></td><td><input type="number" id="land3" value="0" min="0"></td></tr>
+<tr><td>Paper lot cost / lot ($)</td><td><input type="number" id="paper1" value="0" min="0"></td><td><input type="number" id="paper2" value="0" min="0"></td><td><input type="number" id="paper3" value="0" min="0"></td></tr>
+<tr><td>Finished pad cost / lot ($)</td><td><input type="number" id="pad1" value="0" min="0"></td><td><input type="number" id="pad2" value="0" min="0"></td><td><input type="number" id="pad3" value="0" min="0"></td></tr>
+<tr><td>Vertical build cost / home ($)</td><td><input type="number" id="vert1" value="0" min="0"></td><td><input type="number" id="vert2" value="0" min="0"></td><td><input type="number" id="vert3" value="0" min="0"></td></tr>
+<tr><td>Soft costs, phase share ($)</td><td><input type="number" id="soft1" value="0" min="0"></td><td><input type="number" id="soft2" value="0" min="0"></td><td><input type="number" id="soft3" value="0" min="0"></td></tr>
+</tbody>
+</table>
+<p><button id="jarred">Load Jarred's Phase 1 headline check</button>
+<button id="brent">Load Brent's Sagrado Corazón II — Phase 1 (27 units) + Phase 2 (151 units)</button>
+<button id="clear">Clear to $0</button></p>
+
+<h2>Results</h2>
+<table id="results">
+<thead><tr><th></th><th>Phase 1</th><th>Phase 2</th><th>Phase 3</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td>Sales</td><td id="s1"></td><td id="s2"></td><td id="s3"></td><td id="st" class="tot"></td></tr>
+<tr><td>Costs</td><td id="c1"></td><td id="c2"></td><td id="c3"></td><td id="ct" class="tot"></td></tr>
+<tr><td>Profit</td><td id="p1"></td><td id="p2"></td><td id="p3"></td><td id="pt" class="tot"></td></tr>
+<tr><td>Margin %</td><td id="m1"></td><td id="m2"></td><td id="m3"></td><td id="mt" class="tot"></td></tr>
+</tbody>
+</table>
+<p><strong>Peak cash in (deepest cumulative negative, phases spent in order, costs before that phase's sales): <span id="peak"></span></strong></p>
+<p id="curve" style="font-size:14px"></p>
+
+<div class="note">
+<h2 style="margin-top:0">Jarred's video — headline check (not his real costs)</h2>
+<p>Reel DfkKydsxHFE Phase 1 pop-up: 12 homes, $5.62M sales, $468K each; total profit $2.10M; peak cash in $3.89M. Click “Load Jarred's Phase 1 headline check” to verify the sales line: 12 × $468,000 = $5,616,000 ≈ $5.62M. ✓</p>
+<p>Implied Phase 1 costs from his totals: $5.62M − $2.10M = $3.52M. The cost split behind that $3.52M is <em>not</em> shown in the video, so the button leaves costs at $0 — do not read the resulting profit as his profit. Open question flagged by this calculator: his peak cash in ($3.89M) is <em>higher</em> than his implied total costs ($3.52M), which the simple one-phase timing above cannot produce. That suggests multi-phase spending before Phase 1 sales, or costs beyond the profit math shown — worth asking him directly (see the draft reply). Do not force the numbers to match.</p>
+<p>Acceptance test from the spec: every output here must reproduce Brent's own spreadsheet/hand math for the same inputs, to the dollar.</p>
+</div>
+
+<div class="note">
+<h2 style="margin-top:0">Brent's project — Urb. Sagrado Corazón II, Peñuelas (inputs received 2026-11-12)</h2>
+<p><strong>Phase 1 preset (27 units — lots 181–207; one-pager basis, confirmed by Brent 2026-11-12):</strong> price $250,000; developer deed/closing allocation $74,000/home = $1,998,000 (loaded in the land field); builder turnkey $125,000/home (vertical field — site prep, slab, utilities &amp; home); sales &amp; fees $12,500/home = $337,500 (soft total). Reproduces the one-pager exactly: sales $6,750,000, costs $5,710,500, profit $1,039,500 ($38,500/home). Superseded workbook variant: FEASIBILITY sheet at $235,000 gives costs $5,434,288 / profit $910,712, and its CASH FLOW sheet totals $5,751,588 with a monthly loan line peak of ≈$3.70M — this calculator's phase-block peak cash in is cruder than those monthly models and will read higher.</p>
+<p><strong>Phase 2 preset (151 units, blocks A–J):</strong> avg price $275,000; land $3,246,500; other soft $26,899.19/unit (paper lot field) + $350,695 site-in-place (soft total); new site $20,500.00/unit (pad field); construction $99,337.75/unit. Reproduces the model exactly: sales $41,525,000, costs $25,754,473, profit $15,770,527. Flags from the files: land is $3,000,000 in the one-pager, not $3,246,500; construction is $135,000/unit in Phase 1 vs $99,338 here; the $350,695 site-in-place figure appears in both phases' workbooks; Phase 2 profit adds back $622,875 of sales commissions. Full intake: <code>inputs-received-2026-11-12.md</code>.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+function num(id){const v=parseFloat($(id).value);return isNaN(v)?0:v;}
+function calc(){
+  let totS=0,totC=0,cum=0,peak=0;const curve=[];
+  for(let i=1;i<=3;i++){
+    const h=num('homes'+i),pr=num('price'+i);
+    const s=h*pr;
+    const c=num('land'+i)+(num('paper'+i)+num('pad'+i)+num('vert'+i))*h+num('soft'+i);
+    const p=s-c;
+    $('s'+i).textContent=fmt(s);$('c'+i).textContent=fmt(c);
+    const pe=$('p'+i);pe.textContent=fmt(p);pe.className=p<0?'neg':'pos';
+    $('m'+i).textContent=s?((p/s*100).toFixed(1)+'%'):'—';
+    totS+=s;totC+=c;
+    cum-=c;peak=Math.min(peak,cum);curve.push('after Phase '+i+' costs: '+fmt(cum));
+    cum+=s;curve.push('after Phase '+i+' sales: '+fmt(cum));
+  }
+  $('st').textContent=fmt(totS);$('ct').textContent=fmt(totC);
+  const pt=$('pt');pt.textContent=fmt(totS-totC);pt.className='tot '+(totS-totC<0?'neg':'pos');
+  $('mt').textContent=totS?(((totS-totC)/totS*100).toFixed(1)+'%'):'—';
+  const pk=$('peak');pk.textContent=fmt(Math.abs(peak));pk.className=peak<0?'neg':'pos';
+  $('curve').textContent='Cash curve (costs, then sales, per phase in order): '+curve.join(' → ');
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+$('jarred').onclick=()=>{$('homes1').value=12;$('price1').value=468000;calc();};
+$('brent').onclick=()=>{
+  const set=(i,h,pr,l,pa,pd,v,s)=>{$('homes'+i).value=h;$('price'+i).value=pr;$('land'+i).value=l;$('paper'+i).value=pa;$('pad'+i).value=pd;$('vert'+i).value=v;$('soft'+i).value=s;};
+  set(1,27,250000,1998000,0,0,125000,337500);
+  set(2,151,275000,3246500,26899.194,20500,99337.7483,350695);
+  set(3,0,0,0,0,0,0,0);
+  calc();
+};
+$('clear').onclick=()=>{document.querySelectorAll('input').forEach(el=>el.value=0);calc();};
+calc();
+</script>
+</body>
+</html>

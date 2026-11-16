@@ -1,0 +1,81 @@
+{
+  "project": "Urb. Sagrado Coraz\u00f3n II, Pe\u00f1uelas",
+  "source": "USGS 3DEP Bare Earth DEM dynamic service (elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage), retrieved 2026-11-12",
+  "bbox_lon_lat": [
+    -66.738,
+    18.062,
+    -66.724,
+    18.073
+  ],
+  "grid_cols_rows": [
+    700,
+    550
+  ],
+  "approx_extent_m": [
+    1475,
+    1221
+  ],
+  "approx_pixel_m": [
+    2.11,
+    2.22
+  ],
+  "frame": {
+    "name": "frame",
+    "min_m": 59.94,
+    "max_m": 264.53,
+    "mean_m": 108.05,
+    "median_m": 96.93
+  },
+  "core_window_lon_lat": [
+    -66.734,
+    18.065,
+    -66.727,
+    18.071
+  ],
+  "core": {
+    "name": "core",
+    "min_m": 70.82,
+    "max_m": 152.09,
+    "mean_m": 97.34,
+    "median_m": 93.47
+  },
+  "pin": {
+    "lat": 18.068161,
+    "lon": -66.730698,
+    "dem_elev_m": 91.48
+  },
+  "control_point_validation": [
+    {
+      "sta": "STA.100",
+      "lat": 18.065091,
+      "lon": -66.734111,
+      "survey_m": 91.61,
+      "dem_m": 91.42,
+      "diff_m": -0.19
+    },
+    {
+      "sta": "STA.101",
+      "lat": 18.064954,
+      "lon": -66.733269,
+      "survey_m": 90.29,
+      "dem_m": 90.08,
+      "diff_m": -0.21
+    },
+    {
+      "sta": "STA.139",
+      "lat": 18.064592,
+      "lon": -66.730977,
+      "survey_m": 86.26,
+      "dem_m": 86.17,
+      "diff_m": -0.09
+    }
+  ],
+  "max_abs_control_diff_m": 0.21,
+  "note": "DEM is the multi-resolution 3DEP bare-earth service (1 m source where available); values are screening-grade, not a survey. Control-point agreement <0.25 m suggests the DEM postdates site grading in the east development; pad elevations from Brent's plan still override it in build step 2.",
+  "files": {
+    "heightmap_16bit_cm": "heightmap.png (uint16, elevation_m = value/100)",
+    "hillshade": "hillshade.png",
+    "satellite": "sat.jpg (Esri World Imagery, same bbox, 700x550)",
+    "viewer": "terrain-viewer.html"
+  }
+}

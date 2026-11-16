@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sagrado Corazón II — Terrain (Build Step 1)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0e1410;color:#eef3ea}
+  #c{display:block;width:100vw;height:100vh}
+  .panel{position:fixed;top:12px;left:12px;background:rgba(10,16,10,.82);border:1px solid #3a4a38;border-radius:10px;padding:12px 14px;max-width:340px}
+  .panel h1{font-size:15px;margin:0 0 4px}
+  .panel p{font-size:12px;line-height:1.5;margin:6px 0;color:#cfe0c8}
+  .panel b{color:#fff}
+  .row{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  button{background:#2c4630;color:#fff;border:1px solid #55704f;border-radius:6px;padding:6px 9px;cursor:pointer;font-size:12px}
+  button:hover{background:#3a5a3e}
+  label{font-size:12px}
+  .legend{position:fixed;bottom:12px;left:12px;background:rgba(10,16,10,.82);border:1px solid #3a4a38;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="panel">
+  <h1>Urb. Sagrado Corazón II — Terrain</h1>
+  <p>Build step 1 (F1): USGS 3DEP bare-earth DEM, satellite-draped. Bbox lon −66.738 to −66.724, lat 18.062 to 18.073 — about 1,475 × 1,221 m, ~2.1 m/pixel. Drag to orbit, scroll to zoom.</p>
+  <p>Pin elevation <b>91.5 m</b>. Frame: 59.9–264.5 m, mean 108.0 m. DEM vs the plan's 2013 survey control points: <b>within 0.21 m</b> at all three points — the terrain checks out.</p>
+  <div class="row">
+    <button id="vAerial">Aerial</button><button id="vOrbit">Orbit</button><button id="vLow">Street level</button>
+    <button id="tSat">Satellite</button><button id="tHill">Hillshade</button>
+  </div>
+  <div class="row"><label>Vertical exaggeration <input id="vex" type="range" min="1" max="3" step="0.25" value="1.5"> <span id="vexv">1.5×</span></label></div>
+  <p>Next: build step 2 — georeference the lot plan (STA.100/101/139) and digitize lots 181–207 + Phase 2 blocks A–J onto this terrain.</p>
+</div>
+<div class="legend">
+  <span class="dot" style="background:#ff5252"></span>Brent's pin — 18.068161, −66.730698, 91.5 m<br>
+  <span class="dot" style="background:#ffd54f"></span>STA.100 — 91.6 m survey / 91.4 m DEM<br>
+  <span class="dot" style="background:#ffd54f"></span>STA.101 — 90.3 m survey / 90.1 m DEM<br>
+  <span class="dot" style="background:#ffd54f"></span>STA.139 — 86.3 m survey / 86.2 m DEM
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+// heightmap8.png: 8-bit, elevation_m = 50 + pixel/255*220. sat.jpg: same bbox, 700x550.
+const W=1475, H=1221, LON0=-66.738, LON1=-66.724, LAT0=18.062, LAT1=18.073;
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x0e1410);
+const camera=new THREE.PerspectiveCamera(50,1,1,10000);
+scene.add(new THREE.AmbientLight(0xffffff,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(-400,600,300); scene.add(sun);
+let mesh, markers=[], vex=1.5, mode='sat';
+function lonLatToXZ(lon,lat){ return [ (lon-LON0)/(LON1-LON0)*W - W/2, (LAT1-lat)/(LAT1-LAT0)*H - H/2 ]; }
+function loadImg(src){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=src; }); }
+function elevAt(data,w,h,lon,lat){
+  const x=Math.round((lon-LON0)/(LON1-LON0)*(w-1)), y=Math.round((LAT1-lat)/(LAT1-LAT0)*(h-1));
+  return 50 + data[(y*w+x)*4]/255*220;
+}
+async function build(){
+  const [hm, sat, hill] = await Promise.all([loadImg('heightmap8.png'), loadImg('sat.jpg'), loadImg('hillshade.png')]);
+  const hc=document.createElement('canvas'); hc.width=700; hc.height=550;
+  const hctx=hc.getContext('2d'); hctx.drawImage(hm,0,0);
+  const hd=hctx.getImageData(0,0,700,550).data;
+  const SEGX=350, SEGY=275;
+  const geo=new THREE.PlaneGeometry(W,H,SEGX,SEGY); geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), z=pos.getZ(i);
+    const gx=Math.round((x+W/2)/W*699), gy=Math.round((z+H/2)/H*549);
+    const e=50 + hd[(gy*700+gx)*4]/255*220;
+    pos.setY(i,(e-90)*vex);
+  }
+  geo.computeVertexNormals();
+  const satTex=new THREE.CanvasTexture(sat); satTex.colorSpace=THREE.SRGBColorSpace;
+  const hillTex=new THREE.CanvasTexture(hill);
+  const mat=new THREE.MeshStandardMaterial({map:satTex, roughness:1, metalness:0});
+  mesh=new THREE.Mesh(geo,mat); mesh.userData={satTex,hillTex}; scene.add(mesh);
+  // markers: pin + 3 control points
+  const pts=[['pin',18.068161,-66.730698,0xff5252,2.2],['STA100',18.065091,-66.734111,0xffd54f,1.6],['STA101',18.064954,-66.733269,0xffd54f,1.6],['STA139',18.064592,-66.730977,0xffd54f,1.6]];
+  for(const [name,lat,lon,color,r] of pts){
+    const [x,z]=lonLatToXZ(lon,lat); const e=elevAt(hd,700,550,lon,lat);
+    const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12), new THREE.MeshBasicMaterial({color}));
+    m.position.set(x,(e-90)*vex+4,z); scene.add(m); markers.push(m);
+  }
+  setView('orbit'); animate();
+}
+function setView(v){
+  if(v==='aerial'){ camera.position.set(0,1400,10); camera.lookAt(0,0,0); }
+  if(v==='orbit'){ camera.position.set(620,520,780); camera.lookAt(0,0,0); }
+  if(v==='low'){ camera.position.set(0,60,620); camera.lookAt(0,10,0); }
+}
+document.getElementById('vAerial').onclick=()=>setView('aerial');
+document.getElementById('vOrbit').onclick=()=>setView('orbit');
+document.getElementById('vLow').onclick=()=>setView('low');
+document.getElementById('tSat').onclick=()=>{ if(mesh) mesh.material.map=mesh.userData.satTex; if(mesh) mesh.material.needsUpdate=true; };
+document.getElementById('tHill').onclick=()=>{ if(mesh) mesh.material.map=mesh.userData.hillTex; if(mesh) mesh.material.needsUpdate=true; };
+document.getElementById('vex').oninput=(e)=>{ vex=parseFloat(e.target.value); document.getElementById('vexv').textContent=vex.toFixed(2).replace(/0$/,'')+'×'; location.reload(); };
+// simple drag-orbit + wheel zoom
+let dragging=false, px=0, py=0, theta=Math.atan2(620,780), phi=0.6, dist=1150;
+function applyCam(){ camera.position.set(dist*Math.sin(phi)*Math.sin(theta), dist*Math.cos(phi), dist*Math.sin(phi)*Math.cos(theta)); camera.lookAt(0,0,0); }
+canvas.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;py=e.clientY;});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{ if(!dragging)return; theta-=(e.clientX-px)*0.005; phi=Math.max(0.08,Math.min(1.45,phi-(e.clientY-py)*0.005)); px=e.clientX;py=e.clientY; applyCam(); });
+canvas.addEventListener('wheel',e=>{ e.preventDefault(); dist=Math.max(200,Math.min(3000,dist*(1+Math.sign(e.deltaY)*0.08))); applyCam(); },{passive:false});
+function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize(); applyCam();
+function animate(){ requestAnimationFrame(animate); renderer.render(scene,camera); }
+build().catch(err=>{ document.querySelector('.panel').insertAdjacentHTML('beforeend','<p style="color:#ff9a9a">Could not load terrain files — open this file from the terrain folder so heightmap8.png / sat.jpg load alongside it. ('+err+')</p>'); });
+</script>
+</body>
+</html>
