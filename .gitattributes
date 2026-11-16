@@ -1,0 +1,10 @@
+terrain-step*.html linguist-generated=true
+vendor/** linguist-vendored=true
+*.jpg binary
+*.png binary
+*.pdf binary
+*.bin binary
+*.xlsx binary
+*.docx binary
+# Preserve inherited source bytes for the Step 13 migration comparison.
+src/viewer.js whitespace=-blank-at-eol

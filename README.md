@@ -1,32 +1,61 @@
 # Peñuelas Site Planner
 
-Private development workspace for Urb. Sagrado Corazón II, Peñuelas, Puerto Rico: 27 remaining east-side lots (181–207) plus 151 west-side lots (1–151).
+Private planning workspace for Urb. Sagrado Corazón II, Peñuelas, Puerto Rico: **178 proposed homes**, comprising 27 remaining east-side lots (181–207) and 151 west-side lots (1–151).
 
-## Run locally
+We are building an interactive 3D site and development planning tool that brings together terrain, lots, planned streets, utility routes, original drawing sheets, permit evidence and editable development economics. Its purpose is to make the project easier to understand, compare scenarios and identify decisions that need better evidence.
+
+## Build and run
+
+The viewer build uses Python's standard library; it requires no npm install or network downloads.
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1
+python3 scripts/build.py
+python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 ```
 
-Open http://127.0.0.1:8765/terrain-step13.html. This is the current reviewed baseline. It includes terrain, existing approximate lot polygons, editable phase economics, approximate street/sewer routes, original drawing-sheet previews and a permit-evidence register.
+Open http://127.0.0.1:8765/. The output is a self-contained HTML viewer plus three linked permit PDFs. Keep the generated `dist/source-docs/` directory alongside `dist/index.html` when sharing the build privately. Generated files are ignored by Git.
+
+To view the preserved baseline directly, serve the repository root and open `/terrain-step13.html`.
 
 ## What is in this repository
 
+- `src/index.html`, `src/styles.css`, `src/viewer.js`, `src/review.js`: editable viewer source. The HTML and JavaScript contain build tokens, so run the build before opening them.
+- `src/data/`: extracted viewer data; `src/build-manifest.json` maps source and binary assets into the standalone build.
+- `assets/embedded/`, `vendor/`: extracted imagery, terrain data and the original bundled Three.js/OrbitControls, with their existing license notices.
 - `terrain-step1.html` through `terrain-step13.html`: preserved implementation history from Muse and continuation work.
-- `project.json`, `lots-*.json`, `survey-boundary.json`: inherited project and geometry sources.
-- `inputs/`, `source-docs/`: original plans, financial workbooks and permit evidence. These contain private project information.
-- `infrastructure-review.json`: approximate route traces and their registration provenance.
-- `docs/`: review, limitations and continuation plans.
-- `build-notes/`: initial continuation scripts and notes; these still refer to the original workspace until the portable-build PR lands.
+- `project.json`, `lots-*.json`, `survey-boundary.json`, `infrastructure-review.json`: inherited project data and traced infrastructure evidence. Changes must be synchronized with the viewer data; validation checks compare lots, parcel coordinates and infrastructure.
+- `inputs/`, `source-docs/`: original drawings, financial workbooks and permit evidence. These contain private project information.
+- `scripts/`, `tests/`, `.github/workflows/`: portable build, geometry audit and automated checks.
+- `docs/`: review, decision records and continuation plans.
+- `build-notes/`: historical continuation scripts. These refer to the earlier workspace; use `scripts/` for the portable workflow.
 
-## Accuracy status
+## Validate and audit
 
-This is a planning and screening tool. Existing lots are not survey-grade. The latest area audit flags 28 of 178 lots above 20% discrepancy. Road widths and buried pipe elevations are not modeled. Permit summaries are historical evidence, not confirmation of current authorization. Monthly financing reconciliation is still pending; phase-block peak cash is distinct from the workbooks' monthly borrowing peaks.
+Python 3.12 and Node 22 are used in CI. Only the geometry audit needs extra Python packages.
 
-See [the current review](docs/Step-13-review-and-next-steps.md) for verified behavior and outstanding work.
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-audit.txt
+.venv/bin/python scripts/build.py
+.venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v
+node tests/validate-viewer.cjs
+.venv/bin/python scripts/audit_geometry.py
+```
+
+The audit writes `reports/geometry/audit.json`, `repair-queue.csv` and `lots-review.geojson`. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
+
+For this source migration, `python3 scripts/build.py --verify-baseline` also proves the output is byte-identical to preserved Step 13. Future intentional viewer changes will differ from that historical baseline; this optional check is not a permanent CI requirement.
+
+## Accuracy and next work
+
+The current audit finds **43 lots needing review**, including 28 with area differences above 20%, 21 overlapping pairs and one lot extending outside the modeled parcel. Those groups overlap. Plan areas and coordinates are inherited and need independent verification. See the [prioritized geometry review](docs/geometry-repair-queue.md).
+
+Streets and sewer routes are approximate traces. Road widths and buried pipe elevations are not modeled. Water, drainage and electrical drawings are available in the sheet reader but their networks are not yet traced. Permit summaries distinguish historical documents from open requirements; they do not establish current authorization. Monthly financing reconciliation is still pending; phase-block peak cash is distinct from the workbooks' monthly borrowing peaks.
+
+The next implementation sequence is documented in [the roadmap](docs/roadmap.md). The [Step 13 review](docs/Step-13-review-and-next-steps.md) contains the detailed source review and limitations.
 
 ## Development workflow
 
-Keep `main` as the baseline. Work in a descriptive branch, commit related changes, and open a PR with the problem, behavior change, validation and remaining uncertainty. Do not merge automatically. Preserve original sources and record provenance for any derived geometry. Do not enable public hosting or change repository visibility without explicit direction.
+Keep `main` as the baseline. Work in a descriptive branch, commit related changes, and open a PR with the problem, behavior change, validation and remaining uncertainty. Preserve original sources and record provenance for derived geometry. PRs remain open for review until merging is requested. Do not enable public hosting or change repository visibility without explicit direction.
 
 Initial baseline imported November 16, 2026. No public license is granted to project documents. Embedded third-party code retains its original license notices.

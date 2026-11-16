@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sagrado Corazón II — Step 13: plans & infrastructure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@@FILE:src/styles.css@@</style></head><body>
+<div id="app"></div><div id="lotcard" aria-live="polite"></div><section id="planDrawer" class="drawer" hidden aria-label="Original drawing sheets"><header class="drawerHeader"><h2>Original drawing set</h2><select id="sheetSelect" aria-label="Drawing sheet"></select><select id="sheetZoom" aria-label="Sheet zoom"><option value="fit">Fit width</option><option value="2592">Full resolution</option><option value="3888">150%</option></select><button id="closeSheet">Back to map</button></header><p id="sheetCaption"></p><div class="sheetScroll"><img id="sheetImage" alt="Original drawing sheet"></div></section>
+<section id="permitDrawer" class="drawer" hidden aria-label="Permits and readiness"><header class="drawerHeader"><h2>Permits &amp; project readiness</h2><button id="closePermits">Back to map</button></header><div class="permitContent"><div class="eyebrow">DOCUMENT REVIEW · NOVEMBER 16, 2026</div><h3>Historical evidence, with open conditions visible</h3><p>This register summarizes the supplied documents. It does not confirm current agency status or that outstanding conditions have been completed. No permit is marked construction-ready solely from a summary letter.</p><table><thead><tr><th>Item</th><th>Evidence supplied</th><th>Action / evidence still needed</th></tr></thead><tbody>
+<tr><td>Development permit<br><span class="status">Reported in 2025 letter</span></td><td>Case 2013-210390-PCU-38703. Letter reports issue September 21, 2016.</td><td>Obtain the actual permit and current status evidence; establish work continuity. Letter's inactivity condition has not been independently verified.</td></tr>
+<tr><td>Phase 2 commencement<br><span class="status">Completion not evidenced</span></td><td>February 7, 2025 letter lists CFSE policy payment, payment for 151 lots and application for Phase 2 PUI.</td><td>Attach receipts, policy and issued PUI when available.</td></tr>
+<tr><td>Phase 1 PUI<br><span class="status">Date reported by memo</span></td><td>April 20, 2025 summary states expiry June 22, 2027.</td><td>Verify against issued document and subsequent amendments; do not infer Phase 2 coverage.</td></tr>
+<tr><td>Phase 2 trees / mitigation<br><span class="status">Open in supplied memo</span></td><td>Summary says Phase 1 inventory completed; Phase 2 inventory not commissioned.</td><td>Obtain Phase 2 inventory and applicable mitigation approval. Viewer trees are decorative and carry no inventory evidence.</td></tr>
+<tr><td>Traffic study<br><span class="status">Waiver not evidenced</span></td><td>Summary says a study was required before Phase 2; a waiver was anticipated following school closure.</td><td>Obtain written waiver or completed study. An anticipated waiver is not an approval.</td></tr>
+<tr><td>Water, power, telecom, municipality<br><span class="status">Historical endorsements reported</span></td><td>Summary lists AAA 2014 / 2016, PREPA 2013, telecom plan/easements, municipal 2014 endorsement and June 2024 support.</td><td>Attach original endorsements, current service conditions and capacity confirmation. Drawn networks do not prove installation.</td></tr>
+<tr><td>Kahlua model approval<br><span class="status">Model approval only</span></td><td>2021-APS-003847; document explicitly distinguishes model approval from construction permission. Gross area 1,462 sf; reinforced concrete/block listed.</td><td>Reconcile TIPS details and project-specific authorization. Separate gross covered area, enclosed living area and carport.</td></tr>
+<tr><td>Lot scope / registration<br><span class="status">Deal scope identified</span></td><td>215 plan lots: 64 east + 151 west. Deal includes 181–207 and 1–151. Memo also cites 248 approved lots.</td><td>Reconcile the 248 figure to the approval record. Model approval lists lot-registration approval as an occupancy condition.</td></tr>
+</tbody></table><h3>Source documents</h3><p><a href="source-docs/permit-summary.pdf" target="_blank" rel="noopener">April 20, 2025 permits summary</a> · <a href="source-docs/engineer-letter.pdf" target="_blank" rel="noopener">February 7, 2025 engineer letter</a> · <a href="source-docs/kahlua-approval.pdf" target="_blank" rel="noopener">Kahlua model approval</a></p><p class="noteText">Source links work from the project folder/local viewer. A standalone HTML copy retains this register but needs the accompanying source-docs folder for linked PDFs.</p></div></section>
+<div id="tabs"><button id="togglePanel">Hide panel</button><button id="planCamera">Top-down</button>
+ <button data-v="aerial">Aerial</button>
+ <button data-v="entrance">Entrance</button>
+ <button data-v="street">Street level</button>
+ <button data-v="utilities">Elevation</button>
+ <button data-v="orbit">Orbit</button>
+</div>
+<div id="layers"><button id="toggleLayers" style="float:right;font-size:10px">Hide layers</button><h3>Map layers</h3><div id="layerControls">
+<label><input type="checkbox" id="reviewRoads" checked> <span style="color:#e2d3b7">━</span> Planned streets</label>
+<label><input type="checkbox" id="reviewSewer"> <span style="color:#f472b6">━</span> Sanitary routes</label>
+<label><input type="checkbox" id="reviewAreas"> <span style="color:#78dac6">━</span> Park / retention</label>
+<label><input type="checkbox" id="layLots" checked> Lot outlines</label>
+<label><input type="checkbox" id="reviewNumbers"> Lot numbers</label>
+<label><input type="checkbox" id="reviewAudit"> Area discrepancy</label>
+<div class="noteText">Audit: green ≤10% · amber 10–20% · red &gt;20% area difference. Location accuracy is separate.</div>
+<details><summary>Buildings &amp; context</summary>
+<label><input type="checkbox" id="layHomes"> Homes</label><label><input type="checkbox" id="layStickers"> Phase labels</label><label><input type="checkbox" id="reviewPins"> Control markers</label><label><input type="checkbox" id="layTrees"> Illustrative trees</label><label><input type="checkbox" id="layCars"> Illustrative cars</label><label><input type="checkbox" id="layUtil"> Terrain elevation</label></details>
+<div class="noteText">Streets: traced route ribbons, not surveyed widths. Sewer: surface projection, not burial depth.</div></div></div>
+<div id="bottombar">
+ <div id="barOut">…</div>
+ <input type="range" id="tl" min="0" max="3" step="1" value="3">
+ <div id="tlStage">Finished</div>
+</div>
+<div id="panel">
+ <h1>Urb. Sagrado Corazón II — Peñuelas</h1>
+ <div class="ptabs"><button id="tabSite" class="on">Overview</button><button id="tabMoney">Money</button><button id="tabData">Data</button></div>
+ <div id="introBox"><div class="eyebrow">SITE REVIEW · 178 PROPOSED HOMES</div><p>Read the development through its original plans.</p><div class="reviewActions"><button data-sheet="3">Lotification</button><button data-sheet="5">Street plan</button><button data-sheet="17">Sewer plan</button><button id="openPermits">Permits &amp; readiness</button></div><label class="fieldLabel" for="lotSelect">Inspect a lot</label><select id="lotSelect"><option value="">Choose lot…</option></select><p class="noteText">Road ribbons and sewer lines are approximate traces. Lot outlines remain under review. Use original sheets for design dimensions.</p><details><summary>More plan sheets</summary><div class="reviewActions"><button data-sheet="4">Grading</button><button data-sheet="12">Stormwater</button><button data-sheet="18">Potable water</button><button data-sheet="26">Primary electrical</button><button data-sheet="27">Secondary electrical</button><button data-sheet="30">Easements</button><button data-sheet="15">Entrance / PR-132</button><button data-sheet="1">All 30 sheets</button></div></details></div>
+ <div class="row" id="toolsRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+  <button id="tex" class="alt">Satellite on/off</button>
+  <button id="ovl" class="alt">Plan overlay on/off</button>
+  <button id="hme" class="alt">Homes on/off</button>
+  <button id="msr" class="alt">Measure two points</button>
+  <button id="shot" class="alt">Screenshot PNG</button>
+  <button id="sum" class="alt">Summary / PDF</button>
+ </div>
+ <label id="exBox">Vertical exaggeration: <span id="exv">1.5</span>× <input type="range" id="ex" min="1" max="3" step="0.25" value="1.5" style="width:130px"></label>
+ <details id="markersBox"><summary>Markers &amp; registration check</summary>
+ <div id="markers" style="margin-top:6px"></div>
+ <div style="margin-top:8px"><b>Registration check — 2013 survey vs DEM</b></div>
+ <table><tr><th>Point</th><th>Survey (m)</th><th>DEM (m)</th><th>Diff</th></tr>
+ <tr><td>STA.100</td><td>91.61</td><td>91.40</td><td>−0.21</td></tr>
+ <tr><td>STA.101</td><td>90.29</td><td>90.01</td><td>−0.28</td></tr>
+ <tr><td>STA.139</td><td>86.26</td><td>86.14</td><td>−0.12</td></tr></table></details>
+ <div id="sourcesBox"><div class="eyebrow">GEOMETRY &amp; EVIDENCE</div><p><b><span id="auditCount">—</span> lots</b> differ from their plan area by more than 20%.</p><p>Areas below are recomputed from the current geographic polygons in EPSG:32161. A matching area does not prove that boundaries are correctly located.</p><details open><summary>Lot area comparison · m²</summary><div class="auditScroll"><table><thead><tr><th>Lot</th><th>Plan</th><th>Drawn</th><th>Δ</th></tr></thead><tbody id="auditBody"></tbody></table></div></details><p class="noteText">Source: sheet 3, lotification, March 2014. Existing traces are retained; complex fills now use polygon triangulation. Survey boundary is transcribed from sheet 2 and is not independently certified here.</p><p class="noteText">Infrastructure fit: five approximate lot-center ties; 5.31 m RMS internal residual. This is not a ground-control validation. Sewer sheet uses a visually estimated translation to sheet 3.</p><p class="noteText">Terrain heights near three survey controls agree within 0.3 m in the inherited build; that alone does not validate horizontal lot registration. Ground model may predate grading.</p><button data-sheet="2">Read original survey</button></div><div id="money" style="margin-top:10px;border-top:1px solid #333;padding-top:8px">
+<b>Money — phases (Assumptions)</b>
+<div style="margin:6px 0">Scenario:
+<button id="scD" class="alt">Downside −10%</button>
+<button id="scB" class="alt">Base</button>
+<button id="scU" class="alt">Upside +10%</button>
+</div>
+<div style="margin:6px 0">
+<button id="ph1" class="alt">Phase 1 · 27 lots</button>
+<button id="ph2" class="alt">Phase 2 · 151 units</button>
+<button id="phA" class="alt">All</button>
+</div>
+<table class="mt">
+<tr><td></td><td><b>Phase 1</b></td><td><b>Phase 2</b></td></tr>
+<tr><td>Homes</td><td><input type="number" id="m_h1" value="27"></td><td><input type="number" id="m_h2" value="151"></td></tr>
+<tr><td>Price / home</td><td><input type="number" id="m_price1" value="250000"></td><td><input type="number" id="m_price2" value="275000"></td></tr>
+<tr><td>Land (phase)</td><td><input type="number" id="m_land1" value="1998000"></td><td><input type="number" id="m_land2" value="3246500"></td></tr>
+<tr><td>Paper lot / lot</td><td><input type="number" id="m_paper1" value="0"></td><td><input type="number" id="m_paper2" value="26899.19"></td></tr>
+<tr><td>Pad / lot</td><td><input type="number" id="m_pad1" value="0"></td><td><input type="number" id="m_pad2" value="20500"></td></tr>
+<tr><td>Vertical / home</td><td><input type="number" id="m_vert1" value="125000"></td><td><input type="number" id="m_vert2" value="99337.75"></td></tr>
+<tr><td>Soft (phase)</td><td><input type="number" id="m_soft1" value="337500"></td><td><input type="number" id="m_soft2" value="350695"></td></tr>
+</table>
+<div id="mOut" style="margin-top:6px"></div>
+<div style="color:#9a9da1;margin-top:4px">Phase 1 = the one-pager basis ($74K/home deed allocation in Land, $125K turnkey in Vertical, $12.5K/home in Soft). Phase 2 = its workbook. Peak cash in spends each phase's costs before its sales, phases in order — cruder than the workbooks' monthly loan models, which peak lower (~$3.70M Phase 1 line). Phase 2's lots (1–151, west behind the school) are placed on the terrain; the Phase buttons dim the other phase's lots and hide its homes.</div>
+</div></div>
+<div id="readout">Click the terrain for elevation…</div>
+<script>@@FILE:vendor/three.min.js@@</script>
+<script>@@FILE:vendor/orbit-controls.js@@</script>
+<script>@@FILE:src/viewer.js@@</script>
+<script>@@FILE:src/review.js@@</script></body></html>
