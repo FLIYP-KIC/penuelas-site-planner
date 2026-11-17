@@ -217,8 +217,9 @@ document.getElementById('sum').onclick=function(){
 };
 document.getElementById('msr').onclick=function(){ measureMode=!measureMode; this.textContent=measureMode?'Measuring… click 2 points':'Measure two points'; if(!measureMode){ mPts.length=0; mGroup.clear(); mSpheres.length=0; mLine=null; } };
 const matOvl=new THREE.MeshStandardMaterial({map:texOvl, roughness:1, metalness:0});
+let terrainMaterialFor = surface => ({elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat})[surface];
 function updateTerrainSurface() {
-  mesh.material={elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat}[terrainSurface(terrain)];
+  mesh.material = terrainMaterialFor(terrainSurface(terrain));
   document.getElementById('layUtil').checked=terrain.elevation;
 }
 /* The three terrain buttons share one state; the rules live in nextTerrainState (src/interaction.js). */

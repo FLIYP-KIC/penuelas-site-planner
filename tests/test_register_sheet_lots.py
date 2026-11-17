@@ -121,12 +121,32 @@ class RegisteredPlanTests(unittest.TestCase):
         original=json.loads((ROOT/'infrastructure-review.json').read_text())['features']
         self.assertEqual(len(original),len(self.result['features']))
         for old,new in zip(original,self.result['features']):
+            if old['name'] == 'Calle 2':
+                self.assertEqual((old['kind'], old['source_page']), (new['kind'], new['source_page']))
+                continue
             self.assertEqual({k:v for k,v in old.items() if k!='coordinates'},{k:v for k,v in new.items() if k!='coordinates'})
             self.assertEqual(len(old['coordinates']),len(new['coordinates']))
-        result=review_streets(self.result['lots'],self.result['features'])
-        self.assertEqual(result['summary'],{'street_length_m':2771.6,'inside_lots_m':79.8,'inside_lots_pct':2.9,'lots_crossed':6})
-        self.assertEqual([r['lot'] for r in result['lots']],[16,17,18,19,20,21])
-        self.assertEqual(self.result['streets_review']['summary'],result['summary'])
+    def test_calle_2_reproduces_the_stations_and_clears_the_lots(self):
+        result = review_streets(self.result['lots'], self.result['features'])
+        summary = self.result['streets_review']
+        self.assertEqual(result['summary'], summary['summary'])
+        self.assertEqual(result['summary']['inside_lots_m'], 0)
+        self.assertEqual(result['lots'], [])
+        route = summary['calle_2']
+        self.assertEqual(route['former_crossed_lots'], [16, 17, 18, 19, 20, 21])
+        self.assertEqual(route['former_centerline_inside_lots_m'], 79.8)
+        self.assertAlmostEqual(route['length_m'], route['printed_length_m'], delta=.05)
+        self.assertAlmostEqual(route['gap_to_calle_1_trace_m'], 5.48, delta=.01)
+
+    def test_review_findings_cover_exactly_the_flagged_lots(self):
+        review = json.loads((ROOT / 'scripts/data/sheet3-lot-review.json').read_text())
+        self.assertEqual(review['source_page'], 3)
+        flagged = {str(lot['lot']) for lot in self.result['lots'] if lot['flags']}
+        self.assertEqual(set(review['lots']), flagged)
+        source_paths = {drawing['seqno'] for drawing in self.drawings}
+        for note in review['lots'].values():
+            self.assertTrue(note['finding'] and note['next'])
+            self.assertLessEqual(set(note['source_paths']), source_paths)
 
 
 if __name__=='__main__':unittest.main()

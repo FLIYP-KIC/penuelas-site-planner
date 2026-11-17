@@ -45,19 +45,32 @@ The three parcel slivers have maximum outside-vertex distances of 0.0520, 0.0659
 
 ## Infrastructure and dependent models
 
-The existing five-lot affine registration is inverted to recover each infrastructure point's sheet position, then the survey-based transformation is applied. This improves layer agreement without inventing route detail. Traced street length inside lots decreases from 785.5 m of 2,696.1 m (29.1%) to 79.8 m of 2,771.6 m (2.9%). The remaining segments cross lots 16–21; the Data tab and those inspectors identify that issue. The differing total length reflects removal of the old affine distortion. Neither road pavement nor right-of-way width has been measured.
+Re-registration originally reduced traced street centerline inside lots from 785.5 m to 79.8 m. All of the remaining conflict came from the previous Calle 2 trace through lots 16–21. The corrected straight centerline follows STA. 0+00 and STA. 0+92.15 as drawn on sheets 3 and 5. Six dash endpoints agree after applying the −188.88 PDF point horizontal translation from sheet 5 to sheet 3. The fitted length is 92.17 m and the total traced centerline inside lots is now 0.0 m in the audit. The end at Calle 1 is 5.48 m from the inherited mapped centerline. This is a trace discrepancy at the planned junction. The Data tab links directly to sheet 5 and shows the remaining junction check.
 
 Sanitary lines retain the inherited approximate translation between sheet 17 and sheet 3. They remain surface-projected traces, with no inferred pipe burial elevations. Water, storm drainage and electrical networks are available as source sheets but are not yet modeled.
 
-Use **Homes** or **Plan overlay** in Overview to switch the map to the original layout and turn on the selected layer. **Return to survey-aligned preview** restores the recovered lots. The original home, car, pad and cut/fill models use the earlier lot traces. The survey-aligned view shows the recovered lots and keeps Summary/PDF in the original layout while export updates are pending. The permit register describes the supplied historical evidence.
+**Plan overlay** now displays the site portion of sheet 3 in the aligned preview with adjustable opacity. **Homes** opens the original layout. Its home, car, pad and cut/fill models use the earlier lot traces. Summary/PDF is available in that layout. **Return to survey-aligned preview** restores the recovered lots.
 
 Map picking now uses the continuous terrain hit coordinate instead of the nearest elevation-grid cell, avoiding clicks shifted roughly a cell into a neighboring lot. Layer controls scroll above an open lot card, the card stays hidden on Money/Data tabs, and selecting a lot on a phone collapses the main panel so it cannot sit behind the inspector.
+
+## Findings from the six flagged lots
+
+The candidate polygons and flags remain pending while these source differences are reconciled. The lot cards and Data tab show the findings, with measured vector references listed in `scripts/data/sheet3-lot-review.json`.
+
+| Lots | What the sheets show | Follow-up |
+|---|---|---|
+| 182 and 183 | The recovered west edge sits inside the heavy line. Native vector sides of 28.62 m and 29.47 m match the printed 28.61 m and 29.46 m respectively. Part of a 2.65 m callout arrow appears in the lot 183 frontage. | Review the west edge as a block (lots 181–184) and separate the annotation from the frontage. |
+| 187, 188 and 193 | Areas agree within 1%. The largest vertex offsets past the transcribed parcel are 5.2 cm, 6.6 cm and 2.4 cm respectively, comparable to the document alignment residuals. | Confirm the shared edges and parcel tie against the survey record. |
+| 197 | The table reads 351.87 m². An idealized right angle with the printed 27.00 m and 13.50 m sides and 3.50 m corner radius implies about 361.87 m². The recovered 358.64 m² outline also follows portions of dimension marks. | Confirm the intended table area and recover the curve without the marks. |
+
+The overlay uses an inverse WGS84-to-EPSG:32161 projection and the same sheet similarity used for the recovered polygons. It is rendered to a transparent 2048 × 2048 texture that shares the terrain UVs. The generator checks each 64-pixel tile midpoint against the direct projection and rejects deviations over 0.03 PDF points. This is a resampling check. The source geometry limits remain as described above. The rendering crops the site and strengthens the drawing ink for visibility.
 
 ## Reproduce and review
 
 ```sh
 python scripts/register_sheet_lots.py --output reports/registered
 python scripts/register_sheet_lots.py --viewer-data src/data/registered_candidates.json
+python scripts/render_aligned_plan.py --check
 python scripts/build.py
 python -m unittest discover -s tests -p 'test_*.py'
 node tests/validate-viewer.cjs

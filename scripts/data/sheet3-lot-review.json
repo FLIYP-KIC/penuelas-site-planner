@@ -1,0 +1,36 @@
+{
+  "source_page": 3,
+  "sheet": "SI101",
+  "lots": {
+    "182": {
+      "finding": "The printed sides read 22.38 m, 20.79 m and 28.61 m, with a 12.38 m curved frontage. The recovered west edge sits inside the heavy printed line. The original 28.61 m side measures 28.62 m end to end, compared with about 28.02 m on the recovered shape.",
+      "next": "Review the shared west edge for lots 181–184 against the source vectors before changing either parcel.",
+      "source_paths": [2191, 2193]
+    },
+    "183": {
+      "finding": "The printed sides read 26.86 m, 29.46 m and 20.79 m. The street edge is labeled 2.65 m and 8.94 m. The recovered west edge sits inside the heavy line, and the frontage trace follows some of the 2.65 m callout arrow. The original 29.46 m side measures 29.47 m end to end.",
+      "next": "Separate the dimension arrow from the frontage and review the west edge with lots 181–184.",
+      "source_paths": [2193, 2194]
+    },
+    "187": {
+      "finding": "The long side is labeled 47.61 m and the curved frontage 15.56 m. The recovered area differs from the table by 0.12 m². The outside strip reaches 5.2 cm at the farthest outside vertex, within the magnitude of the document alignment residuals.",
+      "next": "Confirm the parcel edge with the survey record.",
+      "source_paths": []
+    },
+    "188": {
+      "finding": "The printed 19.31 m divider measures 19.29 m in the source vectors. The outside strip reaches 6.6 cm at the farthest outside vertex, within the magnitude of the document alignment residuals.",
+      "next": "Confirm the parcel edge and shared divider with lot 187.",
+      "source_paths": [2192]
+    },
+    "193": {
+      "finding": "The 39.92 m side measures approximately 39.98 m on the recovered shape. The outer corner follows the dashed parcel line and the street edge follows the cul-de-sac curve. The outside strip reaches 2.4 cm at the farthest outside vertex.",
+      "next": "Confirm the dashed parcel edge and north curve against the survey record.",
+      "source_paths": []
+    },
+    "197": {
+      "finding": "Sheet 3 prints 27.00 m by 13.50 m, street tangents of 10.00 m and 23.50 m, and a 5.50 m corner arc. A right-angle layout with a 3.50 m radius implies about 361.87 m², while the table prints 351.87 m². The 358.64 m² recovered outline also picks up parts of two dimension marks.",
+      "next": "Confirm the intended table area and extract the corner without the dimension marks.",
+      "source_paths": [1710]
+    }
+  }
+}

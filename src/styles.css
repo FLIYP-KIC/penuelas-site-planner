@@ -100,3 +100,6 @@ body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height
 @media(max-width:550px){body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height:calc(100vh - 150px - var(--lotcard-height,45vh))}}
 
 @media(max-width:550px){#readout{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}}
+
+#alignedPlanControls { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+#alignedPlanOpacity { flex: 1; min-width: 0; }

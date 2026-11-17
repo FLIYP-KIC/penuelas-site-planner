@@ -163,6 +163,70 @@ def registered_infrastructure(root, coefficients):
     return features
 
 
+def reviewed_calle_2(root, sheet3_drawings, coefficients):
+    """Follow the station-to-station centerline visible in sheets SI101 and SI103."""
+    import pymupdf
+
+    with pymupdf.open(root / sheet.PLAN_PDF) as document:
+        page = document[4]
+        page.remove_rotation()
+        sheet5_drawings = page.get_drawings()
+
+    def dash(drawings, sequence):
+        path = next(path for path in drawings if path['seqno'] == sequence)
+        item, = path['items']
+        if item[0] != 'l':
+            raise ValueError('Calle 2 centerline reference is no longer a straight dash')
+        return [tuple(point) for point in item[1:]]
+
+    # West station, middle check and east intersection. All six endpoints agree
+    # under the same sheet-5 to sheet-3 translation.
+    references = [(2443, 4205), (2437, 4199), (2431, 4193)]
+    lotification = [dash(sheet3_drawings, ref[0]) for ref in references]
+    streets = [dash(sheet5_drawings, ref[1]) for ref in references]
+    offset = (188.88, 0)
+    for pair3, pair5 in zip(lotification, streets):
+        for p3, p5 in zip(pair3, pair5):
+            if math.dist(p3, (p5[0] - offset[0], p5[1] - offset[1])) > .002:
+                raise ValueError('Calle 2 centerline dashes disagree between source sheets')
+    # Endpoints of STA. 0+00 and STA. 0+92.15. The source station marks are collinear.
+    endpoints = [lotification[0][1], lotification[-1][0]]
+    length = LineString([project_point(point, coefficients) for point in endpoints]).length
+    if abs(length - 92.15) > .15:
+        raise ValueError('Calle 2 centerline length differs from the printed station distance')
+    return {
+        'coordinates': [geographic(point, coefficients) for point in endpoints],
+        'note': 'Centerline from the marked stations on sheets 3 and 5. The Calle 1 trace still needs junction alignment.',
+        'source_reference': {
+            'sheet3_paths': [ref[0] for ref in references],
+            'sheet5_paths': [ref[1] for ref in references],
+            'length_m': round(length, 2),
+            'printed_length_m': 92.15,
+            'sheet5_to_sheet3_offset_pt': [-offset[0], 0],
+        },
+    }
+
+
+def review_registered_streets(lots, features, legacy_calle_2):
+    """Compare the source-backed correction to the same map with the older route."""
+    comparison = [legacy_calle_2 if f['name'] == 'Calle 2' else f for f in features]
+    before = review_streets(lots, comparison)
+    review = review_streets(lots, features)
+    calle_2 = next(f for f in features if f['name'] == 'Calle 2')
+    calle_1 = next(f for f in features if f['name'] == 'Calle 1')
+    east = Point(FROM_GEOGRAPHIC.transform(*calle_2['coordinates'][-1][::-1]))
+    calle_1_line = LineString([FROM_GEOGRAPHIC.transform(lon, lat) for lat, lon in calle_1['coordinates']])
+    review['calle_2'] = {
+        **calle_2['source_reference'],
+        'former_centerline_inside_lots_m': before['summary']['inside_lots_m'],
+        'former_crossed_lots': [lot['lot'] for lot in before['lots']],
+        'gap_to_calle_1_trace_m': round(east.distance(calle_1_line), 2),
+    }
+    review['limitations'] = ('Calle 2 follows the source centerline. Other streets retain manual-trace uncertainty. '
+                             'The mapped gap to Calle 1 is a trace discrepancy. Ribbons are illustrative widths.')
+    return review
+
+
 def build_candidates(root=ROOT):
     reg, config, drawings, boundary = registration(root)
     shapes, edge_count = recover_shapes(root, config, drawings, boundary)
@@ -213,10 +277,12 @@ def build_candidates(root=ROOT):
                'known_parcel_edges_recovered': edge_count, 'candidate_faces_before_label_filter': len(shapes)}
     result = {'registration': reg, 'summary': summary,
               'source_sha256': {name: hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},
-              'limits': 'Document-aligned review candidates. Not field-verified. Homes and earthwork require reassessment. Seven southern survey corners are unlocated on sheet 3. Streets remain manual traces; sewer cross-sheet placement remains approximate.',
+              'limits': 'Document-aligned review candidates. Not field-verified. Homes and earthwork require reassessment. Seven southern survey corners are unlocated on sheet 3. Calle 2 follows drawing centerlines. Other streets and sanitary routes remain approximate.',
               'lots': sorted(candidates, key=lambda c:c['lot']), 'features': registered_infrastructure(root, reg['coefficients'])}
-    result['streets_review'] = review_streets(result['lots'], result['features'])
-    result['streets_review']['limitations'] = 'Both layers use the same survey-based sheet registration. Streets retain manual-trace uncertainty; centerline overlap still needs source review. Ribbons are illustrative widths, not measured pavement or right of way.'
+    calle_2 = next(f for f in result['features'] if f['name'] == 'Calle 2')
+    legacy_calle_2 = dict(calle_2)
+    calle_2.update(reviewed_calle_2(root, drawings, reg['coefficients']))
+    result['streets_review'] = review_registered_streets(result['lots'], result['features'], legacy_calle_2)
     return result, {'source': {'page_bounds_pt':[0,0,2592,1728]}, 'labels': rows, 'candidate_shapes': faces}
 
 

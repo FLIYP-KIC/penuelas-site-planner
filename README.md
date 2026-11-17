@@ -57,9 +57,9 @@ Layout, map interaction and rendering are not covered by the automated checks. T
 
 ## Accuracy and next work
 
-The page now opens with **Survey-aligned preview**: 178 recovered, identified candidate lots registered to documented survey corners. There are 175 area agreements within 1%, three area-review lots (182, 183, 197) and three small parcel-edge slivers (187, 188, 193). No candidate overlap exceeds 1 m². Turn the preview off to compare the inherited geometry and its original audit. Candidate geometry is stored separately; homes, pads, cut/fill, the old plan-image overlay and Summary/PDF are unavailable in preview because they have not been reassessed for the moved boundaries.
+The page now opens with **Survey-aligned preview**: 178 recovered, identified candidate lots registered to documented survey corners. There are 175 area agreements within 1%, three area-review lots (182, 183, 197) and three small parcel-edge slivers (187, 188, 193). No candidate overlap exceeds 1 m². In Overview, **Plan overlay** shows the March 2014 sheet 3 drawing over the aligned map, with an opacity slider. **Homes** opens the original home layout for comparison. The original layout also retains the older plan image and Summary/PDF.
 
-The seven-point fit is checked against 49 held-out survey corners: 4.6 cm RMS **document agreement, not independent field accuracy**. Seven southern corners remain unlocated on the lotification sheet. Streets and sewer traces use the same new registration but retain their tracing uncertainty. Street centerline inside lots falls from 29.1% to 2.9%; lots 16–21 still need route review. See [the registration review](docs/sheet3-registration-review.md) for provenance, limits and the remaining queue.
+The seven-point fit is checked against 49 held-out survey corners: 4.6 cm RMS **document agreement, not independent field accuracy**. Seven southern corners remain unlocated on the lotification sheet. Streets and sewer traces use the same new registration but retain their tracing uncertainty. Calle 2 now follows its marked centerline on sheets 3 and 5. Its former trace crossed lots 16–21 for 79.8 m. The corrected trace clears them, with a remaining 5.48 m discrepancy at the inherited Calle 1 connection. The six lot cards include their drawing review findings. See [the registration review](docs/sheet3-registration-review.md) for provenance and remaining checks.
 
 The inherited-geometry audit finds **43 lots needing review**, including 28 with area differences above 20%, 21 overlapping pairs and one lot extending outside the modeled parcel. Those groups overlap. Plan areas and coordinates are inherited and need independent verification. See the [prioritized geometry review](docs/geometry-repair-queue.md).
 
@@ -95,3 +95,5 @@ python3 scripts/build.py
 ```
 
 Tests fail if checked-in preview data differ from the current source/configuration/scripts, allowing only a 1e-10 absolute tolerance for numeric roundoff across platforms. The generator stops on changed source documents, ambiguous project labels, excessive registration residuals, invalid polygons or material lot overlaps. Source files and inherited home/earthwork data remain preserved.
+
+The checked-in aligned overlay can be refreshed with `.venv/bin/python scripts/render_aligned_plan.py`. CI runs the same script with `--check` to verify the source and texture provenance. The offline viewer build still uses the Python standard library.
