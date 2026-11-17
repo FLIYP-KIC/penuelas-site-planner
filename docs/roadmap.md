@@ -2,6 +2,31 @@
 
 Updated November 17, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
 
+## Remaining work order
+
+This is the active sequence agreed with the owner. Use it for PR scope and handoffs. Mark a task complete only when its listed evidence is recorded here or in the linked review.
+
+1. **Align the plan image and finish lot/street review.** Sheet 3 overlay and Calle 2 are built. Calle 1 at Calle 2 now follows centerline dashes matched on sheets 3 and 5, with a shared intersection vertex. Remaining geometry work covers the west edge of lots 181–184, dimension marks on 183/197, confirmation of lot 197’s table area, and survey ties for 187/188/193. Review outer street bends and all affected shared edges. Acceptance includes lot counts, areas, validity, overlap, containment and printed-dimension comparison. Field verification remains outstanding.
+2. **Rebuild home placement and grading.** Restore the placement and earthwork methods in the repository. Position the Kahlua footprint using reviewed frontage and source setback rules, check driveway access and house/lot containment, then derive pad elevations and cut/fill from the available DEM and grading sheets. Show placement failures and assumptions. Enable Homes on the aligned view after those checks. The new site-cost workbook supports later pricing once scope and quantities are reconciled.
+3. **Complete infrastructure layers.** Validate the sanitary sheet/profile registration and transcribe supported sizes, slopes and inverts. Add storm drainage, potable water, electrical routes and easements from the source sheets. Record planned/existing status where evidenced and keep unknowns visible.
+4. **Close permit and financing gaps in parallel.** Verify current issued documents, Phase 2 commencement conditions and the Kahlua/TIPS building-system question. Reconcile both monthly financial workbooks, including the pending draw assumptions identified in Muse’s handoff. Build the 151-home site estimate from quantities and the new rates, then reconcile it with existing infrastructure/pad budgets. See [site cost intake](site-cost-intake.md).
+5. **Finish presentation.** Add north-up orthographic viewing and a scale bar, simplify layer navigation, update Summary/PDF for the reviewed geometry, and include the reconciled financial outputs. Preserve visible source and accuracy information.
+
+### Alignment with Muse
+
+Reviewed against `mvp-spec-3d-site-plan-tool.md` (November 11, 2026) and sections 5, 6.4 and 9–10 of `Sagrado-Corazon-II-Build-Handoff.html`.
+
+| Muse deliverable | Current build | Work still required |
+|---|---|---|
+| Terrain, georeferenced lots and click inspection | Built and expanded with 178 recovered lots, document control checks and an aligned source overlay | Six lot findings, full dimensional review and independent field checks |
+| Home massing, views and layers | Original massing and comparison view available | Rebuild placements on reviewed geometry, detailed Kahlua model and setbacks/access checks |
+| Live phase economics | Inputs, phase totals and simple scenarios built | Monthly financing reconciliation, per-home cost stack, site estimate integration and timeline |
+| Cut/fill and measuring | Measuring built, inherited earthwork retained in original layout | Rebuild pad/volume calculations for moved lots and verify against grading drawings |
+| Screenshot and summary | Existing screenshot/export behavior | Update aligned Summary/PDF and reconciled figures |
+| Expansion features | Source reader, permit register, route layers and geometry audit added | Flood/wetland/soil screening, zoning-fit checks, detailed utilities and month-by-month staging |
+
+Muse’s original viewer milestones are largely implemented. Its remaining expansion work still applies, and the new geometry review requires the dependent home/earthwork calculations to be reassessed. Layout generation and multi-project support remain later optional work from the handoff. The handoff’s original accuracy statements and money figures are historical inputs to the current review. Its unresolved Phase 2 draw decision and possible double-counted infrastructure equity still require reconciliation.
+
 ## Done
 
 - **Reproducible build and geometry review** (PR 1, merged November 16, 2026). Editable source recovered from the standalone HTML, Step 13 reproduced byte for byte, automatic build and geometry checks, and the 43-lot review queue exported as CSV and GeoJSON.
@@ -47,12 +72,12 @@ Other findings:
 
 ## Current: registered review candidates (PR 5, pending merge)
 
-All 178 project lot candidates are now recovered. Seven documented survey corners establish the sheet registration, with 49 held out for checks. Document agreement is 4.6 cm RMS, not field accuracy. The preview includes the Sheet 3 overlay with adjustable opacity, six lot inspection notes and the corrected Calle 2 centerline. The corrected centerline clears lots 16–21. The remaining junction discrepancy with the inherited Calle 1 trace is 5.48 m. **Homes** opens the original layout for comparison. See the [registration review](sheet3-registration-review.md).
+All 178 project lot candidates are now recovered. Seven documented survey corners establish the sheet registration, with 49 held out for checks. Document agreement is 4.6 cm RMS, not field accuracy. The preview includes the Sheet 3 overlay with adjustable opacity, six lot inspection notes and the corrected Calle 2 centerline. The corrected centerline clears lots 16–21. The Calle 1 junction correction is checked against matched source dashes and the common Calle 2 station. **Homes** opens the original layout for comparison. See the [registration review](sheet3-registration-review.md).
 
 ## Next: dimensional and route review
 
 1. Review the shared west edge of lots 181–184, remove the dimension marks affecting lots 183 and 197, and confirm lot 197’s table area. Verify the parcel-edge strips on lots 187, 188 and 193 against the survey record. Complete the dimension/frontage checks before accepting the recovered geometry.
-2. Check Calle 1 at the Calle 2 intersection using sheet 5. Check frontage curves and road space as connected blocks. Reconcile the sheet 17 sanitary trace separately.
+2. Review the remaining outer street bends after the Calle 1 junction correction. Check frontage curves and road space as connected blocks. Reconcile the sheet 17 sanitary trace separately.
 3. Locate or explicitly carry the seven unlocated southern survey corners, and obtain independent ground/field checks before representing the drawing alignment as verified site position.
 4. Rebuild home placement and the pad/earthwork method in this repository for accepted boundaries. The original calculation scripts remain missing. Report assumptions, DEM resolution and exclusions; do not reuse stale values on moved lots.
 5. Update Summary/PDF for the accepted geometry and home layout.

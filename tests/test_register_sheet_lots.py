@@ -121,7 +121,7 @@ class RegisteredPlanTests(unittest.TestCase):
         original=json.loads((ROOT/'infrastructure-review.json').read_text())['features']
         self.assertEqual(len(original),len(self.result['features']))
         for old,new in zip(original,self.result['features']):
-            if old['name'] == 'Calle 2':
+            if old['name'] in ('Calle 1', 'Calle 2'):
                 self.assertEqual((old['kind'], old['source_page']), (new['kind'], new['source_page']))
                 continue
             self.assertEqual({k:v for k,v in old.items() if k!='coordinates'},{k:v for k,v in new.items() if k!='coordinates'})
@@ -136,7 +136,9 @@ class RegisteredPlanTests(unittest.TestCase):
         self.assertEqual(route['former_crossed_lots'], [16, 17, 18, 19, 20, 21])
         self.assertEqual(route['former_centerline_inside_lots_m'], 79.8)
         self.assertAlmostEqual(route['length_m'], route['printed_length_m'], delta=.05)
-        self.assertAlmostEqual(route['gap_to_calle_1_trace_m'], 5.48, delta=.01)
+        self.assertAlmostEqual(route['gap_to_calle_1_trace_m'], 0, delta=.01)
+        calle1=next(f for f in self.result['features'] if f['name']=='Calle 1')
+        self.assertLess(calle1['source_reference']['junction_source_residual_m'], .10)
 
     def test_review_findings_cover_exactly_the_flagged_lots(self):
         review = json.loads((ROOT / 'scripts/data/sheet3-lot-review.json').read_text())

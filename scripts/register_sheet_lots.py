@@ -196,7 +196,7 @@ def reviewed_calle_2(root, sheet3_drawings, coefficients):
         raise ValueError('Calle 2 centerline length differs from the printed station distance')
     return {
         'coordinates': [geographic(point, coefficients) for point in endpoints],
-        'note': 'Centerline from the marked stations on sheets 3 and 5. The Calle 1 trace still needs junction alignment.',
+        'note': 'Centerline from the marked stations on sheets 3 and 5. Calle 1 shares the marked intersection station.',
         'source_reference': {
             'sheet3_paths': [ref[0] for ref in references],
             'sheet5_paths': [ref[1] for ref in references],
@@ -205,6 +205,41 @@ def reviewed_calle_2(root, sheet3_drawings, coefficients):
             'sheet5_to_sheet3_offset_pt': [-offset[0], 0],
         },
     }
+
+
+def align_calle_1_junction(root, drawings, coefficients, features):
+    """Replace the straight Calle 1 section with source-checked centerline dashes."""
+    import pymupdf
+    paths3 = {p['seqno']: p for p in drawings}
+    with pymupdf.open(root / sheet.PLAN_PDF) as document:
+        page = document[4]
+        page.remove_rotation()
+        paths5 = {p['seqno']: p for p in page.get_drawings()}
+    for number in (2602, 2608, 2612, 2624):
+        a = paths3[number]['items'][0]
+        b = paths5[number + 1762]['items'][0]
+        if a[0] != 'l' or b[0] != 'l':
+            raise ValueError('Calle 1 source centerline changed')
+        for p3, p5 in zip(a[1:], b[1:]):
+            if math.dist(p3, (p5.x - 188.88, p5.y)) > .002:
+                raise ValueError('Calle 1 centerlines disagree between sheets')
+    north = tuple(paths3[2624]['items'][0][-1])
+    south = tuple(paths3[2602]['items'][0][1])
+    route = next(f for f in features if f['name'] == 'Calle 1')
+    junction = next(f for f in features if f['name'] == 'Calle 2')['coordinates'][-1]
+    source_line = LineString([project_point(p, coefficients) for p in (north, south)])
+    point = Point(FROM_GEOGRAPHIC.transform(*junction[::-1]))
+    residual = point.distance(source_line)
+    if residual > .10:
+        raise ValueError('Calle 2 station is too far from the Calle 1 source line')
+    old = list(route['coordinates'])
+    old_line = LineString([FROM_GEOGRAPHIC.transform(lon, lat) for lat, lon in old])
+    former_gap = point.distance(old_line)
+    route['coordinates'] = old[:2] + [geographic(north, coefficients), junction, geographic(south, coefficients)] + old[5:]
+    route['note'] = 'Straight section at Calle 2 follows checked sheet 3 and 5 centerline dashes. Outer bends retain manual tracing.'
+    route['source_reference'] = {'sheet3_paths': [2602,2608,2612,2624], 'sheet5_paths': [4364,4370,4374,4386],
+                                'junction_source_residual_m': round(residual, 4)}
+    return round(former_gap, 2)
 
 
 def review_registered_streets(lots, features, legacy_calle_2):
@@ -282,7 +317,10 @@ def build_candidates(root=ROOT):
     calle_2 = next(f for f in result['features'] if f['name'] == 'Calle 2')
     legacy_calle_2 = dict(calle_2)
     calle_2.update(reviewed_calle_2(root, drawings, reg['coefficients']))
+    former_gap = align_calle_1_junction(root, drawings, reg['coefficients'], result['features'])
     result['streets_review'] = review_registered_streets(result['lots'], result['features'], legacy_calle_2)
+    result['streets_review']['calle_2']['former_gap_to_calle_1_trace_m'] = former_gap
+    result['streets_review']['limitations'] = 'Calle 1 at Calle 2 follows matched centerline dashes. Their common vertex is within 0.10 m of the source line. Outer bends and other routes retain manual-trace uncertainty.'
     return result, {'source': {'page_bounds_pt':[0,0,2592,1728]}, 'labels': rows, 'candidate_shapes': faces}
 
 

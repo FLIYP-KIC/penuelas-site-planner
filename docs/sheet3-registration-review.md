@@ -90,3 +90,7 @@ Local validation passed: 82 Python tests, 35 Node interaction/outline tests, sev
 The review did not validate every camera position, browser, print/export flow or source dimension. The original-layout overlays and return button were verified from Overview at desktop and phone widths. Screenshots and generated deliverables are outside the repository.
 
 Build 15 verification also covered the aligned Sheet 3 overlay and opacity slider, Elevation switching, original Homes comparison, individual lot findings, the street-sheet link, and the 390 px phone layout. GitHub Actions passed the source, overlay, geometry and viewer checks on implementation commit `b865834`.
+
+## Calle 1 junction continuation
+
+The straight section between the southern centerline dashes and the Calle 2 intersection is now drawn through source endpoints checked against sheet 5. References on sheet 3 are 2602, 2608, 2612 and 2624. Their sheet 5 equivalents are 4364, 4370, 4374 and 4386, translated by −188.88 PDF points. Calle 2 uses the same station vertex on Calle 1. The source-line offset is recorded in the generated data. Outer bends remain under review. The six lot findings remain open while the shared edge and annotation extraction are resolved.
