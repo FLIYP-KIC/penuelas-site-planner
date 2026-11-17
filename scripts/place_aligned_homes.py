@@ -63,7 +63,7 @@ def fitted_home(polygon, streets, front_allowance=FRONT_ALLOWANCE):
         return {'status':'unplaced','street':road[0],'reason':'No envelope fits within the searched street orientations and front allowance.'}
     _, point, trial, footprint, offset = best
     return {'status':'placed','street':road[0],'x':point.x,'z':point.y,'angle':trial,
-            'orientation_offset_deg':offset, 'front_allowance_m':front_allowance, 'envelope':list(footprint.exterior.coords)[:-1], 'outside_lot_m2':round(footprint.difference(polygon).area,6)}
+            'orientation_offset_deg':offset, 'front_allowance_m':front_allowance, 'envelope':[list(point) for point in list(footprint.exterior.coords)[:-1]], 'outside_lot_m2':round(footprint.difference(polygon).area,6)}
 
 
 def build(root=ROOT):
