@@ -12,6 +12,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from shapely import set_precision
 from shapely.affinity import scale, translate
 from shapely.geometry import MultiLineString, Point, mapping
 
@@ -103,8 +104,13 @@ def decode_labels(drawings, template_config):
 
 
 def candidate_id(shape):
-    """Geometry-derived identifier, independent of polygon enumeration or ring direction."""
-    return 's3-' + hashlib.sha256(shape.normalize().wkb).hexdigest()[:12]
+    """Stable geometry signature; sub-micron rounding affects only the ID, never the shape.
+
+    GEOS can vary in the last floating-point bits across platforms, especially on curves.
+    A 1e-6 PDF-point hash grid is ~0.35 micrometres at 1:1000, below drawing precision.
+    """
+    signature = set_precision(shape, grid_size=1e-6, mode='pointwise').normalize()
+    return 's3-' + hashlib.sha256(signature.wkb).hexdigest()[:12]
 
 
 def associate_labels(shapes, labels, table):

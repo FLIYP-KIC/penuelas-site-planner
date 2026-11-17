@@ -84,6 +84,13 @@ class AssociationTests(unittest.TestCase):
         _, faces = identify.associate_labels([rectangle()], [], {1: 312})
         self.assertEqual(faces[0]['label_lots'], [])
 
+    def test_candidate_signature_ignores_roundoff_but_detects_geometry_changes(self):
+        one = Polygon([(10,10),(30,10),(30,40),(10,40)])
+        before = one.wkb
+        self.assertEqual(identify.candidate_id(one),identify.candidate_id(translate(one,1e-12,1e-12)))
+        self.assertNotEqual(identify.candidate_id(one),identify.candidate_id(translate(one,1e-4,0)))
+        self.assertEqual(one.wkb,before,'Hash rounding must not change the original polygon')
+
     def test_candidate_ids_survive_reversed_polygon_direction(self):
         one = rectangle()
         self.assertEqual(identify.candidate_id(one), identify.candidate_id(Polygon(list(one.exterior.coords)[::-1])))
