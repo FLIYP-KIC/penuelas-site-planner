@@ -44,7 +44,7 @@ node --test tests/*.test.cjs
 .venv/bin/python scripts/audit_geometry.py
 ```
 
-The audit writes `reports/geometry/audit.json`, `repair-queue.csv` and `lots-review.geojson`. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
+The audit writes `reports/geometry/audit.json`, `repair-queue.csv`, `homes-outside-lot.csv` and `lots-review.geojson`. Besides lot areas, overlaps and parcel containment, it compares each modeled home with its own lot, measures how much traced street centerline runs inside lots, and totals drawn against plan area per phase. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
 
 The source migration was verified byte-identical to preserved Step 13 at commit `75a65d6`. The viewer has changed intentionally since then, so `python3 scripts/build.py --verify-baseline` now reports a difference; it is kept only for checking that historical commit.
 
@@ -54,7 +54,7 @@ Layout, map interaction and rendering are not covered by the automated checks. T
 
 The current audit finds **43 lots needing review**, including 28 with area differences above 20%, 21 overlapping pairs and one lot extending outside the modeled parcel. Those groups overlap. Plan areas and coordinates are inherited and need independent verification. See the [prioritized geometry review](docs/geometry-repair-queue.md).
 
-A review on November 16, 2026 found further disagreements that the audit script does not check yet: 24 of 178 modeled homes extend beyond their own lot, 29% of the traced street centerline runs through lot polygons, and Phase 1 lots are drawn 21% smaller in total than their plan-table areas. The measurements and their limits are in [the roadmap](docs/roadmap.md#findings-from-the-november-16-2026-review).
+The audit also reports disagreements between layers: 24 of 178 modeled homes extend beyond their own lot, 29% of the traced street centerline runs through lot polygons, and Phase 1 lots are drawn 21% smaller in total than their plan-table areas. These show that the layers disagree, not which one is wrong. The measurements and their limits are in [the roadmap](docs/roadmap.md#findings-from-the-november-16-2026-review).
 
 Streets and sewer routes are approximate traces. Road widths and buried pipe elevations are not modeled. Water, drainage and electrical drawings are available in the sheet reader but their networks are not yet traced. Permit summaries distinguish historical documents from open requirements; they do not establish current authorization. Monthly financing reconciliation is still pending; phase-block peak cash is distinct from the workbooks' monthly borrowing peaks.
 

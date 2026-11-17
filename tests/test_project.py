@@ -11,7 +11,18 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 from build import assemble
-from audit_geometry import review, polygon
+from audit_geometry import review, polygon, home_footprint, review_homes, review_streets, area_by_phase, HOME_PARTS, TO_METRES
+from pyproj import Transformer
+
+TO_DEGREES=Transformer.from_crs('EPSG:32161','EPSG:4326',always_xy=True)
+ORIGIN=TO_METRES.transform(-66.7310,18.0670)
+def latlon(east,north):
+    """A [lat, lon] pair the given metres east and north of a point inside the site."""
+    lon,lat=TO_DEGREES.transform(ORIGIN[0]+east,ORIGIN[1]+north);return [lat,lon]
+def square_lot(number,east,north,half):
+    return {'lot':number,'block':'T','area_table_m2':(2*half)**2,'poly':[latlon(east-half,north-half),latlon(east+half,north-half),latlon(east+half,north+half),latlon(east-half,north+half)]}
+def home_at(east,north,angle=0.0):
+    lat,lon=latlon(east,north);return {'lat':lat,'lon':lon,'ang':angle}
 
 class Document(HTMLParser):
     def __init__(self):
@@ -79,5 +90,61 @@ class ProjectTests(unittest.TestCase):
         bad=copy.deepcopy(self.lots);bad[0]['poly']=[[lat+.02,lon] for lat,lon in bad[0]['poly']]
         row=next(r for r in review(bad,self.boundary)['lots'] if r['lot']==181)
         self.assertGreater(row['outside_parcel_m2'],300);self.assertIn('outside_parcel',row['review_reasons'])
+
+# Body 7.70 x 10.52 m plus carport slab 5.91 x 6.50 m, less the 0.20 m strip where the viewer's two boxes overlap.
+FOOTPRINT_M2=7.70*10.52+5.91*6.50-5.91*0.20
+
+class HomeAndStreetTests(unittest.TestCase):
+    def test_footprint_area_is_body_plus_carport(self):
+        self.assertAlmostEqual(home_footprint(18.067,-66.731,0.0).area,FOOTPRINT_M2,places=1)
+    def test_footprint_matches_the_boxes_the_viewer_draws(self):
+        viewer=(ROOT/'src/viewer.js').read_text()
+        boxes={(float(w),float(d),float(z)) for w,d,z in re.findall(r'g\.add\(box\(([\d.]+),[\d.]+,([\d.]+),mat(?:Body|Slab),0,[\d.]+,(-?[\d.]+)\)\)',viewer)}
+        self.assertEqual(boxes,{(w,d,z) for _,w,d,z in HOME_PARTS})
+    def test_unrotated_home_is_long_north_to_south(self):
+        west,south,east,north=home_footprint(18.067,-66.731,0.0).bounds
+        self.assertAlmostEqual(east-west,7.70,places=1);self.assertAlmostEqual(north-south,16.82,places=1)
+    def test_quarter_turn_lays_the_home_east_to_west(self):
+        west,south,east,north=home_footprint(18.067,-66.731,1.5707963).bounds
+        self.assertAlmostEqual(east-west,16.82,places=1);self.assertAlmostEqual(north-south,7.70,places=1)
+    def test_home_inside_its_lot_is_not_flagged(self):
+        result=review_homes([square_lot(1,0,0,30)],{'1':home_at(0,0)})
+        self.assertEqual(result['homes'][0]['outside_lot_m2'],0.0);self.assertEqual(result['summary']['homes_outside_lot'],0)
+    def test_home_placed_off_its_lot_is_flagged_with_the_area_outside(self):
+        result=review_homes([square_lot(1,0,0,30)],{'1':home_at(100,0)})
+        self.assertAlmostEqual(result['homes'][0]['outside_lot_m2'],FOOTPRINT_M2,places=1)
+        self.assertEqual(result['homes'][0]['outside_lot_pct'],100.0);self.assertEqual(result['summary']['homes_outside_lot'],1)
+    def test_two_homes_on_the_same_spot_are_reported_as_overlapping(self):
+        result=review_homes([square_lot(1,0,0,30),square_lot(2,0,0,30)],{'1':home_at(0,0),'2':home_at(2,0)})
+        self.assertEqual([p['lots'] for p in result['overlap_pairs']],[[1,2]]);self.assertEqual(result['summary']['home_overlap_pairs'],1)
+    def test_lot_without_a_home_is_listed_not_ignored(self):
+        result=review_homes([square_lot(1,0,0,30),square_lot(2,100,0,30)],{'1':home_at(0,0)})
+        self.assertEqual(result['summary']['lots_without_home'],[2])
+    def test_street_through_a_lot_reports_the_length_inside(self):
+        street={'kind':'street','name':'Test','coordinates':[latlon(-50,0),latlon(50,0)]}
+        result=review_streets([square_lot(1,0,0,10)],[street])
+        self.assertAlmostEqual(result['summary']['street_length_m'],100,delta=0.2)
+        self.assertAlmostEqual(result['lots'][0]['street_inside_m'],20,delta=0.2);self.assertEqual(result['summary']['lots_crossed'],1)
+    def test_street_beside_a_lot_is_not_reported(self):
+        street={'kind':'street','name':'Test','coordinates':[latlon(-50,40),latlon(50,40)]}
+        result=review_streets([square_lot(1,0,0,10)],[street])
+        self.assertEqual(result['lots'],[]);self.assertEqual(result['summary']['inside_lots_m'],0.0)
+    def test_sewer_and_park_features_are_not_counted_as_streets(self):
+        sewer={'kind':'sewer','name':'Test','coordinates':[latlon(-50,0),latlon(50,0)]}
+        self.assertEqual(review_streets([square_lot(1,0,0,10)],[sewer])['summary']['street_length_m'],0.0)
+    def test_known_home_street_and_area_baseline(self):
+        lots=json.loads((ROOT/'lots-181-207.json').read_text())+json.loads((ROOT/'lots-1-151.json').read_text())
+        homes=review_homes(lots,json.loads((ROOT/'src/data/homes.json').read_text()))
+        streets=review_streets(lots,json.loads((ROOT/'infrastructure-review.json').read_text())['features'])
+        self.assertEqual(homes['summary'],{'homes':178,'homes_outside_lot':24,'home_overlap_pairs':2,'lots_without_home':[]})
+        self.assertEqual(streets['summary'],{'street_length_m':2696.1,'inside_lots_m':785.5,'inside_lots_pct':29.1,'lots_crossed':53})
+        areas=area_by_phase(lots)
+        self.assertEqual((areas['phase1']['difference_pct'],areas['phase2']['difference_pct']),(-21.1,-6.9))
+        self.assertEqual((areas['phase1']['plan_m2'],areas['phase2']['plan_m2']),(11337.1,56095.36))
+    def test_drawn_area_is_compared_with_plan_area_per_phase(self):
+        lots=[square_lot(1,0,0,10),square_lot(181,100,0,10)];lots[1]['area_table_m2']=800
+        result=area_by_phase(lots)
+        self.assertAlmostEqual(result['phase2']['drawn_m2'],400,delta=0.5);self.assertEqual(result['phase1']['plan_m2'],800)
+        self.assertAlmostEqual(result['phase1']['difference_pct'],-50.0,delta=0.2)
 
 if __name__=='__main__':unittest.main()
