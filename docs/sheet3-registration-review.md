@@ -49,7 +49,7 @@ The existing five-lot affine registration is inverted to recover each infrastruc
 
 Sanitary lines retain the inherited approximate translation between sheet 17 and sheet 3. They remain surface-projected traces, with no inferred pipe burial elevations. Water, storm drainage and electrical networks are available as source sheets but are not yet modeled.
 
-Homes, cars, pads and cut/fill have not been regenerated. Preview mode hides homes and disables their controls, the old plan-image overlay and Summary/PDF. Preview lot cards omit stale earthwork estimates. Turning preview off restores access to the inherited presentation with its original caveats. Financial inputs and historical permit evidence are unchanged; no current authorization is inferred.
+Use **Homes** or **Plan overlay** in Overview to switch the map to the original layout and turn on the selected layer. **Return to survey-aligned preview** restores the recovered lots. The original home, car, pad and cut/fill models use the earlier lot traces. The survey-aligned view shows the recovered lots and keeps Summary/PDF in the original layout while export updates are pending. The permit register describes the supplied historical evidence.
 
 Map picking now uses the continuous terrain hit coordinate instead of the nearest elevation-grid cell, avoiding clicks shifted roughly a cell into a neighboring lot. Layer controls scroll above an open lot card, the card stays hidden on Money/Data tabs, and selecting a lot on a phone collapses the main panel so it cannot sit behind the inspector.
 
@@ -74,4 +74,4 @@ Before promotion beyond review: reconcile the six geometry flags, inspect every 
 
 Local validation passed: 80 Python tests, 35 Node interaction/outline tests, seven compiled viewer scripts, inherited source consistency and triangulation of all 178 candidate shapes. Browser checks used the in-app browser at 1440 × 900 and 390 × 844: initial rendering; inherited/preview comparison; lot selection by dropdown and terrain click; area, parcel-edge and street warnings; original sheet access; sanitary toggle; Money/Data card visibility; Downside/Base price updates; phone panel collapse and horizontal overflow. No app console warnings or errors were captured. A stopped local preview server was restarted during the session.
 
-The review did not validate every camera position, browser, print/export flow or source dimension. Preview export and home controls intentionally remain disabled pending recalculation. Screenshots and generated deliverables are outside the repository.
+The review did not validate every camera position, browser, print/export flow or source dimension. The original-layout overlays and return button were verified from Overview at desktop and phone widths. Screenshots and generated deliverables are outside the repository.

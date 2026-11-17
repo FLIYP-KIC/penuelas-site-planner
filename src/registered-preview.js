@@ -4,6 +4,8 @@ const candidateByLot=new Map(REGISTERED_PLAN.lots.map(c=>[c.lot,c]));
 const candidatePolygons=REGISTERED_PLAN.lots.map(c=>({lot:c.lot,points:c.poly.map(([lat,lon])=>({lat,lon}))}));
 const candidateGroup=new THREE.Group();scene.add(candidateGroup);
 const previewSwitch=document.getElementById('reviewRegistered');
+const overviewLayerStatus = document.getElementById('overviewLayerStatus');
+const restoreAlignedPreview = document.getElementById('restoreAlignedPreview');
 const legacyShowLotCard=showLotCard,legacySourcesHTML=document.getElementById('sourcesBox').innerHTML;
 const legacyAuditLegend=document.getElementById('auditLegend').textContent;
 const previewEnabled=()=>previewSwitch.checked;
@@ -68,9 +70,23 @@ function previewDataPanel(){
 }
 function changePreview(){
  const enabled=previewEnabled();
- for(const id of ['hme','layHomes','layCars','sum','ovl']){const el=document.getElementById(id);el.disabled=enabled;el.title=enabled?'Available with inherited traces only; placements and exports have not been updated for the candidates.':'';}
- if(enabled){layerHomes=false;layerCars=false;document.getElementById('layHomes').checked=false;document.getElementById('layCars').checked=false;if(terrain.overlay)pressTerrainButton('overlay');}
- else homeGroup.visible=true;
+ overviewLayerStatus.textContent = enabled
+   ? 'Homes and Plan overlay switch the map to the original layout.'
+   : 'Original layout shown. Home positions and grading use the earlier lot traces.';
+ restoreAlignedPreview.hidden = enabled;
+ for(const id of ['layHomes','layCars','sum']){const el=document.getElementById(id);el.disabled=enabled;el.title=enabled?'Available with inherited traces only; placements and exports have not been updated for the candidates.':'';}
+ if (enabled) {
+   layerHomes = false;
+   layerCars = false;
+   document.getElementById('layHomes').checked = false;
+   document.getElementById('layCars').checked = false;
+   if (terrain.overlay) {
+     terrain = {...terrain, overlay:false};
+     updateTerrainSurface();
+   }
+ } else {
+   homeGroup.visible = true;
+ }
  document.getElementById('previewStatus').textContent=enabled?'178 recovered lots · 6 geometry flags. Homes and grading are pending reassessment. Turn off to compare inherited traces.':'Showing inherited traces, home placement and terrain estimates.';
  document.getElementById('auditLegend').textContent=enabled?'Amber: area or parcel-edge review. Area discrepancy colors agreeing candidates green. Document alignment is not field verification.':legacyAuditLegend;
  const sources=document.getElementById('sourcesBox');sources.innerHTML=enabled?previewDataPanel():legacySourcesHTML;sources.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(Number(b.dataset.sheet)));
@@ -79,6 +95,23 @@ function changePreview(){
  if(window.selectedLotForCard)showLotCard(window.selectedLotForCard);
  document.getElementById('readout').textContent=enabled?'Drawing-aligned review · click a lot to inspect its recovered shape.':'Inherited traces · click the terrain for elevation…';
 }
+// Switch the whole map before drawing an original overlay, so layers from the two layouts never mix.
+for (const id of ['hme', 'ovl']) {
+ const button = document.getElementById(id);
+ const toggleLayer = button.onclick;
+ button.onclick = function () {
+   if (previewEnabled()) {
+     previewSwitch.checked = false;
+     changePreview();
+   }
+   toggleLayer.call(this);
+ };
+}
+restoreAlignedPreview.onclick = () => {
+ previewSwitch.checked = true;
+ changePreview();
+ document.getElementById('ovl').focus();
+};
 previewSwitch.addEventListener('change',changePreview);
 document.addEventListener('change',syncCandidateLots);
 ['tabSite','tabMoney','tabData'].forEach(id=>document.getElementById(id).addEventListener('click',()=>document.body.classList.toggle('dataOrMoney',id!=='tabSite')));

@@ -47,7 +47,7 @@ Other findings:
 
 ## Current: registered review candidates (PR 5, pending merge)
 
-All 178 project lot candidates are now recovered. Seven documented survey corners establish the sheet registration, with 49 held out for checks. Document agreement is 4.6 cm RMS, not field accuracy. The preview defaults on, retains the inherited geometry for comparison, marks six geometry-review lots, and hides stale homes/pads/cut/fill and the old overlay/export. Streets share the new registration; the remaining 79.8 m of centerline crossing lots 16–21 is explicitly flagged. Read [the registration review](sheet3-registration-review.md).
+All 178 project lot candidates are now recovered. Seven documented survey corners establish the sheet registration, with 49 held out for checks. Document agreement is 4.6 cm RMS, not field accuracy. The survey-aligned preview defaults on and marks six lots for geometry review. The Homes and Plan overlay buttons in Overview open the original layout for comparison. A return button restores the survey-aligned preview. Streets share the new registration; the remaining 79.8 m of centerline crossing lots 16–21 is explicitly flagged. Read [the registration review](sheet3-registration-review.md).
 
 ## Next: dimensional and route review
 

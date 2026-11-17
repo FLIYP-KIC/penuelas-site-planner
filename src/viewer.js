@@ -217,11 +217,14 @@ document.getElementById('sum').onclick=function(){
 };
 document.getElementById('msr').onclick=function(){ measureMode=!measureMode; this.textContent=measureMode?'Measuring… click 2 points':'Measure two points'; if(!measureMode){ mPts.length=0; mGroup.clear(); mSpheres.length=0; mLine=null; } };
 const matOvl=new THREE.MeshStandardMaterial({map:texOvl, roughness:1, metalness:0});
+function updateTerrainSurface() {
+  mesh.material={elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat}[terrainSurface(terrain)];
+  document.getElementById('layUtil').checked=terrain.elevation;
+}
 /* The three terrain buttons share one state; the rules live in nextTerrainState (src/interaction.js). */
 function pressTerrainButton(button){
   terrain=nextTerrainState(terrain, button);
-  mesh.material={elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat}[terrainSurface(terrain)];
-  document.getElementById('layUtil').checked=terrain.elevation;
+  updateTerrainSurface();
 }
 document.getElementById('tex').onclick=()=>pressTerrainButton('satellite');
 document.getElementById('ovl').onclick=()=>pressTerrainButton('overlay');
@@ -435,7 +438,7 @@ applyVis();
 
 /* ===== Step 11: panel tabs — Overview / Money / Data, one page at a time ===== */
 (function(){
-  const siteEls=['introBox','toolsRow','exBox','markersBox'].map(function(id){ return document.getElementById(id); });
+  const siteEls=['introBox','toolsRow','overviewLayerMode','exBox','markersBox'].map(function(id){ return document.getElementById(id); });
   const moneyEl=document.getElementById('money');
   const dataEl=document.getElementById('sourcesBox');
   const btns={site:document.getElementById('tabSite'), money:document.getElementById('tabMoney'), data:document.getElementById('tabData')};
