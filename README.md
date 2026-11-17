@@ -47,7 +47,7 @@ node --test tests/*.test.cjs
 
 The audit writes `reports/geometry/audit.json`, `repair-queue.csv`, `homes-outside-lot.csv` and `lots-review.geojson`. Besides lot areas, overlaps and parcel containment, it compares each modeled home with its own lot, measures how much traced street centerline runs inside lots, and totals drawn against plan area per phase. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
 
-`extract_sheet_lots.py` recovers candidate lot shapes from the vector linework of the lotification sheet and writes `reports/sheet3/candidate-shapes.geojson` and `summary.json`. The shapes are in sheet coordinates, with no lot numbers and no ground position, and nothing in the inherited lot files changes. It currently recovers 189 lot-sized shapes, 146 of which match a deal-lot plan-table area within 1%.
+`extract_sheet_lots.py` recovers candidate lot shapes from the vector linework of the lotification sheet and writes `reports/sheet3/candidate-shapes.geojson` and `summary.json`. The shapes are in sheet coordinates, with no lot numbers and no ground position, and nothing in the inherited lot files changes. It currently recovers 188 lot-sized shapes, 145 of which match a deal-lot plan-table area within 1%. That count ignores which lot is which.
 
 The source migration was verified byte-identical to preserved Step 13 at commit `75a65d6`. The viewer has changed intentionally since then, so `python3 scripts/build.py --verify-baseline` now reports a difference; it is kept only for checking that historical commit.
 

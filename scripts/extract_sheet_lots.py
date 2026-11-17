@@ -24,6 +24,7 @@ CURVE_STEPS = 12
 MIN_LINE_PT = 6  # shorter stroked pieces are label circles, arrowheads and ticks
 MIN_THICK_LINE_PT = 8  # shorter filled strips are strokes of printed digits and letters
 MAX_THICK_WIDTH_PT = 1.3  # wider filled shapes are symbols, not heavy lines
+MIN_CENTRELINE_SHARE = 0.9  # a centreline much shorter than its strip means the strip folds back on itself
 GAP_CLOSE_PT = 1.0  # side lines stop short of frontage lines by up to half a line width
 LOT_AREA_RANGE_M2 = (150, 1600)  # plan-table lots run from about 300 to 1,375 m2
 TABLE_TOLERANCE = 0.01
@@ -57,7 +58,8 @@ def centreline(ring: list[Point]) -> LineString | None:
     """The line down the middle of a thin filled strip, or None if the shape is not one.
 
     Heavy lines on the sheet, including lot frontages, are drawn as filled outlines rather than
-    strokes. The two ends of a strip are its two farthest-apart corners, however its caps are drawn.
+    strokes. The two ends of a straight or gently bent strip are its two farthest-apart corners,
+    however its caps are drawn. A strip that folds back on itself breaks that rule and is ignored.
     """
     if len(ring) < 4:
         return None
@@ -80,7 +82,9 @@ def centreline(ring: list[Point]) -> LineString | None:
         q = other_side.interpolate(i / (samples - 1), normalized=True)
         middle.append(((p.x + q.x) / 2, (p.y + q.y) / 2))
     line = LineString(middle)
-    return line if line.length >= MIN_THICK_LINE_PT else None
+    if line.length < MIN_THICK_LINE_PT or line.length < MIN_CENTRELINE_SHARE * half_perimeter:
+        return None
+    return line
 
 
 def extend(line: LineString, distance: float) -> LineString:
@@ -111,21 +115,28 @@ def area_m2(face: Polygon) -> float:
 
 
 def lot_sized(faces: list[Polygon]) -> list[Polygon]:
+    """Faces in the plan-table area range, leaving out any that merely enclose another such face."""
     low, high = LOT_AREA_RANGE_M2
-    return [face for face in faces if low < area_m2(face) < high]
+    sized = [face for face in faces if low < area_m2(face) < high]
+    inner_points = [(face, face.representative_point()) for face in sized]
+    return [face for face in sized
+            if not any(other is not face and other.area < face.area and face.contains(point)
+                       for other, point in inner_points)]
 
 
 def count_table_matches(areas: list[float], table: list[float], tolerance: float = TABLE_TOLERANCE) -> int:
-    """How many areas pair off with a distinct plan-table area within the tolerance.
+    """The most areas that can each pair off with a distinct plan-table area within the tolerance.
 
-    This ignores which lot is which, so it is an upper bound on correctly recovered lots.
+    This ignores which lot is which, so it is an upper bound on lots recovered at the right size.
+    Taking areas in rising order and giving each the smallest table value it fits is optimal here,
+    because a larger table value always has a higher tolerance band.
     """
     remaining = Counter(round(value, 2) for value in table)
     matched = 0
     for area in sorted(areas):
         close = [value for value, left in remaining.items() if left and abs(area - value) <= tolerance * value]
         if close:
-            remaining[min(close, key=lambda value: abs(area - value))] -= 1
+            remaining[min(close)] -= 1
             matched += 1
     return matched
 

@@ -70,6 +70,12 @@ class CentrelineTests(unittest.TestCase):
     def test_short_strip_such_as_a_digit_stroke_is_ignored(self):
         self.assertIsNone(sheet.centreline([(0, 0), (4, 0), (4, 0.5), (0, 0.5)]))
 
+    def test_folded_strip_is_ignored_rather_than_cut_across(self):
+        # A U-shaped band: its farthest-apart corners are not its two ends.
+        outer = [(0, 0), (50, 0), (50, 50), (0, 50)]
+        inner = [(0, 49.5), (49.5, 49.5), (49.5, 0.5), (0, 0.5)]
+        self.assertIsNone(sheet.centreline(outer + inner))
+
     def test_self_crossing_ring_is_ignored_rather_than_guessed(self):
         self.assertIsNone(sheet.centreline([(0, 0), (100, 0.5), (100, 0), (0, 0.5)]))
 
@@ -98,6 +104,12 @@ class FaceTests(unittest.TestCase):
         self.assertEqual(len(with_circle), 1)
         self.assertAlmostEqual(sheet.area_m2(with_circle[0]), 312.0, delta=0.5)
 
+    def test_shape_that_encloses_another_lot_sized_shape_is_not_counted_as_a_lot(self):
+        # A block outline with a single lot drawn inside it must give one lot, not two.
+        block = LineString([(-20, -20), (60, -20), (60, 90), (-20, 90), (-20, -20)])
+        lots = sheet.lot_sized(sheet.candidate_faces(row_of_lots(1, gap=0.4) + [block]))
+        self.assertEqual([round(sheet.area_m2(lot)) for lot in lots], [312])
+
     def test_street_sized_and_sliver_faces_are_not_lots(self):
         sliver = [LineString([(0, 0), (30, 0)]), LineString([(30, 0), (30, 3)]), LineString([(30, 3), (0, 3)]), LineString([(0, 3), (0, 0)])]
         self.assertEqual(sheet.lot_sized(sheet.candidate_faces(sliver, gap=0)), [])
@@ -110,6 +122,10 @@ class TableMatchTests(unittest.TestCase):
     def test_area_two_percent_off_does_not_match(self):
         self.assertEqual(sheet.count_table_matches([305.0], [312.0]), 0)
 
+    def test_matching_finds_the_most_pairs_not_just_the_nearest(self):
+        # 311 is nearest to 312, but must take 308.5 so that 314.5 can still have 312.
+        self.assertEqual(sheet.count_table_matches([311.0, 314.5], [312.0, 308.5]), 2)
+
     def test_each_table_entry_is_matched_once(self):
         self.assertEqual(sheet.count_table_matches([312.0, 312.1, 311.9], [312.0, 312.0]), 2)
 
@@ -118,7 +134,8 @@ class TableMatchTests(unittest.TestCase):
 class RealSheetTests(unittest.TestCase):
     def test_known_recovery_baseline_for_the_lotification_sheet(self):
         summary = sheet.review_sheet(ROOT)['summary']
-        self.assertEqual(summary, {'lot_sized_shapes': 189, 'matching_a_deal_lot_table_area': 146, 'deal_lots': 178})
+        self.assertEqual(summary, {'lot_sized_shapes': 188, 'matching_a_deal_lot_table_area': 145, 'deal_lots': 178},
+                         'Recovery changed. If the code is unchanged, check the installed PyMuPDF version.')
 
 
 if __name__ == '__main__':
