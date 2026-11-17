@@ -156,7 +156,7 @@ LOTS.forEach(function(L){
   g.add(box(8.14,0.28,10.96,matRoof,0,3.06,3.05));
   g.add(box(5.91,0.22,6.50,matSlab,0,2.62,-5.26));
   [[-2.65,-8.21],[2.65,-8.21],[-2.65,-2.31],[2.65,-2.31]].forEach(function(p){ g.add(box(0.18,2.45,0.18,matPost,p[0],1.40,p[1])); });
-  g.userData.pad=H.pad; g.userData.phase=L.phase; homeGroup.add(g);
+  g.userData.pad=H.pad; g.userData.phase=L.phase; g.userData.lot=L.lot; homeGroup.add(g);
 });
 function seatHomes(){ const v=parseFloat(exEl.value); homeGroup.children.forEach(function(g){ g.position.y=(g.userData.pad-EMIN)*v+0.12; }); }
 seatHomes();

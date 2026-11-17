@@ -49,7 +49,7 @@ Re-registration originally reduced traced street centerline inside lots from 785
 
 Sanitary lines retain the inherited approximate translation between sheet 17 and sheet 3. They remain surface-projected traces, with no inferred pipe burial elevations. Water, storm drainage and electrical networks are available as source sheets but are not yet modeled.
 
-**Plan overlay** now displays the site portion of sheet 3 in the aligned preview with adjustable opacity. **Homes** opens the original layout. Its home, car, pad and cut/fill models use the earlier lot traces. Summary/PDF is available in that layout. **Return to survey-aligned preview** restores the recovered lots.
+**Plan overlay** now displays the site portion of sheet 3 in the aligned preview with adjustable opacity. **Homes** now toggles concept massing on the survey-aligned lots. The original layout remains available using the preview switch. Its home, car, pad and cut/fill models use the earlier lot traces. Summary/PDF is available in that layout. **Return to survey-aligned preview** restores the recovered lots.
 
 Map picking now uses the continuous terrain hit coordinate instead of the nearest elevation-grid cell, avoiding clicks shifted roughly a cell into a neighboring lot. Layer controls scroll above an open lot card, the card stays hidden on Money/Data tabs, and selecting a lot on a phone collapses the main panel so it cannot sit behind the inspector.
 
@@ -94,3 +94,5 @@ Build 15 verification also covered the aligned Sheet 3 overlay and opacity slide
 ## Calle 1 junction continuation
 
 The straight section between the southern centerline dashes and the Calle 2 intersection is now drawn through source endpoints checked against sheet 5. References on sheet 3 are 2602, 2608, 2612 and 2624. Their sheet 5 equivalents are 4364, 4370, 4374 and 4386, translated by −188.88 PDF points. Calle 2 uses the same station vertex on Calle 1. The source-line offset is recorded in the generated data. Outer bends remain under review. The six lot findings remain open while the shared edge and annotation extraction are resolved.
+
+The subsequent [aligned home review](aligned-home-review.md) records 178 contained conceptual placements, thirty orientation reviews and the inherited 3.5 m front allowance. Design grading and the six lot findings remain pending.
