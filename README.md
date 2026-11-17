@@ -20,6 +20,7 @@ To view the preserved baseline directly, serve the repository root and open `/te
 ## What is in this repository
 
 - `src/index.html`, `src/styles.css`, `src/viewer.js`, `src/review.js`: editable viewer source. The HTML and JavaScript contain build tokens, so run the build before opening them.
+- `src/outline.js`, `src/interaction.js`: small helpers with no browser dependencies (outline geometry, click-versus-drag, lot-number visibility). They are unit-tested in Node.
 - `src/data/`: extracted viewer data; `src/build-manifest.json` maps source and binary assets into the standalone build.
 - `assets/embedded/`, `vendor/`: extracted imagery, terrain data and the original bundled Three.js/OrbitControls, with their existing license notices.
 - `terrain-step1.html` through `terrain-step13.html`: preserved implementation history from Muse and continuation work.
@@ -39,16 +40,21 @@ python3 -m venv .venv
 .venv/bin/python scripts/build.py
 .venv/bin/python -m unittest discover -s tests -p 'test_*.py' -v
 node tests/validate-viewer.cjs
+node --test tests/*.test.cjs
 .venv/bin/python scripts/audit_geometry.py
 ```
 
 The audit writes `reports/geometry/audit.json`, `repair-queue.csv` and `lots-review.geojson`. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
 
-For this source migration, `python3 scripts/build.py --verify-baseline` also proves the output is byte-identical to preserved Step 13. Future intentional viewer changes will differ from that historical baseline; this optional check is not a permanent CI requirement.
+The source migration was verified byte-identical to preserved Step 13 at commit `75a65d6`. The viewer has changed intentionally since then, so `python3 scripts/build.py --verify-baseline` now reports a difference; it is kept only for checking that historical commit.
+
+Layout, map interaction and rendering are not covered by the automated checks. They are verified by hand in a browser at 1440, 1024, 768 and 375 px wide; record what was checked in each PR.
 
 ## Accuracy and next work
 
 The current audit finds **43 lots needing review**, including 28 with area differences above 20%, 21 overlapping pairs and one lot extending outside the modeled parcel. Those groups overlap. Plan areas and coordinates are inherited and need independent verification. See the [prioritized geometry review](docs/geometry-repair-queue.md).
+
+A review on November 16, 2026 found further disagreements that the audit script does not check yet: 24 of 178 modeled homes extend beyond their own lot, 29% of the traced street centerline runs through lot polygons, and Phase 1 lots are drawn 21% smaller in total than their plan-table areas. The measurements and their limits are in [the roadmap](docs/roadmap.md#findings-from-the-november-16-2026-review).
 
 Streets and sewer routes are approximate traces. Road widths and buried pipe elevations are not modeled. Water, drainage and electrical drawings are available in the sheet reader but their networks are not yet traced. Permit summaries distinguish historical documents from open requirements; they do not establish current authorization. Monthly financing reconciliation is still pending; phase-block peak cash is distinct from the workbooks' monthly borrowing peaks.
 

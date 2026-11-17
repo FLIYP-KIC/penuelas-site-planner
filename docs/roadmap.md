@@ -1,31 +1,67 @@
 # Development roadmap
 
-Updated November 16, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings.
+Updated November 16, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
 
-## First upgrade PR: reproducible build and geometry review
+## Done
 
-- Recover editable source and separate embedded assets from the large standalone HTML.
-- Reproduce the reviewed Step 13 exactly before changing its presentation.
-- Add automatic build, script, triangulation, source-consistency and geometry checks.
-- Export the 43-lot review queue as CSV and the full lot set as GeoJSON.
-- Preserve the existing plans, permits, workbooks and historical builds in the private repository.
+- **Reproducible build and geometry review** (PR 1, merged November 16, 2026). Editable source recovered from the standalone HTML, Step 13 reproduced byte for byte, automatic build and geometry checks, and the 43-lot review queue exported as CSV and GeoJSON.
+- **Presentation fixes** (PR 2). No geometry, routes or financial figures changed.
+  - Dragging to rotate the map no longer selects a lot or changes the readout when the mouse is released.
+  - The tool buttons no longer appear on the Money and Data tabs.
+  - The Money table fits its panel and shows full values at desktop, tablet and phone widths.
+  - The map renders at the screen's own resolution (capped at 2x) instead of 1x.
+  - Lot outlines are constant-width with a dark casing, fills are stronger, and Phase 1 is blue so it reads against vegetation. Area-discrepancy colors are now legible.
+  - Lot numbers are lot-sized and appear only when the camera is within 280 m; the selected lot's number is always shown.
+  - Satellite, Plan overlay, Homes, Measure, Elevation and Orbit buttons show whether they are on. Elevation is a toggle.
+  - On phones the map starts uncovered, with both panels collapsed.
+  - The Summary/PDF note states the audit count and no longer calls the parcel boundary exact.
 
-## Next: resolve lot placement and shared boundaries
+## Findings from the November 16, 2026 review
 
-1. Verify printed lot numbers, areas and dimensions on the original lotification sheet, starting with lots 187, 33, 67, 68 and 47. Also investigate overlap clusters 27–34 and 64–85.
-2. Establish independently sourced registration controls. Existing traced lot centers cannot independently validate the same lot positions. Engineer-issued CAD or surveyed control coordinates would support stronger alignment; until then, label proposed traces as candidates.
-3. Store candidate corrected polygons separately with source page, revision, control points and residuals. Do not scale lots solely to match area or clip them into the parcel.
-4. Review shared edges, frontage and road space as a connected block. Validate areas, overlap, containment, dimensions and lot count before promoting changes.
-5. Reposition homes and recalculate related earthwork only after corrected lot geometry is accepted.
+These were measured once with ad-hoc scripts against the inherited data. They are screening results, not survey findings, and they are **not yet reproduced by `scripts/audit_geometry.py`**; adding them to the audit is the first step of the next phase.
+
+| Check | Result |
+|---|---|
+| Parcel boundary area, recomputed from the survey coordinates | 152,482 m² against 152,470 m² printed (0.01%) |
+| Plan-table areas, summed by phase | 11,337.10 m² and 56,095.36 m²; both match the stated totals |
+| Drawn lot area by phase | Phase 1: 8,946 m², 21.1% under plan. Phase 2: 52,239 m², 6.9% under plan |
+| Homes extending beyond their own lot by more than 0.5 m² | 24 of 178. Lots 194–197 have about 57% of the house outside |
+| Homes overlapping another home | 3 pairs: 56/59, 67/68, 186/187 |
+| Traced street centerline running inside lot polygons | 785 m of 2,696 m (29%), crossing 53 lots |
+| Lots drawn as plain four-corner shapes | 164 of 178 |
+
+The home footprint used is the one the viewer models: a 7.70 × 10.52 m body plus a 5.91 × 6.50 m carport slab.
+
+Other findings:
+
+- **No CAD is available.** The owner confirmed this on November 16, 2026, so the engineer's PDF is the best geometry source on hand.
+- **Sheet 3 of the PDF is true vector linework**, with printed dimensions on lot edges and bearings on streets. A first attempt to build closed lot polygons from it recovered only 5 lot-sized shapes: 780 of 1,796 long line ends stop more than about 1 m short of the next line. Recovering lots from the vectors needs purpose-built gap closing and has not been shown to work yet.
+- **Cut, fill, pad elevations and home positions cannot be regenerated.** `project.json` points to scripts under `hidden_files/terrain_work/` that are not in the repository. These values will be stale once lot boundaries move.
+- **The terrain is displayed on a 300 × 349 grid** (about 4.3 m cells) with nearest-cell lookup, although the source DEM is 1 m.
+- **Imagery is about 1 m per pixel** across a 1.27 × 1.55 km frame, so it blurs at lot level.
+- **The bottom bar on the Money tab headlines the phase-block peak** ($24.7M at default inputs). That figure is not a loan or equity requirement, and it is far above the monthly loan peaks the handoff reports for the workbooks (about $6.0–6.5M for Phase 2). The workbooks have not been reconciled in this review.
+
+## Next: lot accuracy
+
+1. Add the home-in-lot and street-through-lot checks above to `scripts/audit_geometry.py`, with tests, so the findings are reproducible and tracked.
+2. Recover lot boundaries from the sheet 3 vectors. Close line-end gaps deliberately, build polygons, and match each to a lot number.
+3. Register sheet 3 to the 63 surveyed boundary points, which carry printed coordinates, if the same corners can be identified on the sheet. Record the control points and residuals. Existing traced lot centers cannot validate the same lot positions.
+4. Validate every candidate lot against its printed area and edge dimensions. Store candidates separately with source page, control points and residuals. Do not scale lots solely to match area or clip them into the parcel.
+5. Review shared edges, frontage and road space as a connected block, starting with lots 187, 33, 67, 68 and 47 and overlap clusters 27–34 and 64–85. Validate areas, overlap, containment, dimensions and lot count before promoting changes.
+6. Reposition homes and recalculate earthwork only after corrected lot geometry is accepted. This needs the earthwork method rebuilt inside the repository.
 
 Acceptance: every changed polygon has provenance, topology checks and a visual source comparison. Any remaining location uncertainty is visible to the user.
 
-## Then: infrastructure and readability
+## Then: presentation mode, infrastructure and readability
 
-- Refine the existing street and sanitary sewer traces against the corrected registration, keeping centerlines separate from measured pavement or right-of-way widths.
+- Guided views for site overview, each phase, infrastructure and economics, with an uncluttered default and a stable legend.
+- A true north-up plan view with a north arrow and scale bar. The current top-down view uses a perspective camera.
+- Sharper imagery for the site itself, and the Kahlua home modeled from its shop drawings in place of the box massing.
+- Shareable links to a lot or view, and a direct link from a selected feature to its source sheet.
+- Refine the street and sanitary sewer traces against the corrected registration, keeping centerlines separate from measured pavement or right-of-way widths.
 - Add storm drainage, water and electrical features only where the supplied drawings support them. Capture sizes, structures and elevations with page references when legible; leave unknowns explicit.
-- Add task-oriented views for site overview, lot review, infrastructure and approvals. Show dense labels at closer zoom or on selection, with a stable legend and an uncluttered default view.
-- Provide a direct link from a selected feature to its source sheet and detail. Reconcile any legacy summary/PDF export with the current evidence and accuracy labels.
+- Reconcile the Summary/PDF export with the current evidence and accuracy labels.
+- Browser-level automated tests for the interactions that are checked by hand today.
 
 Acceptance: layers can be reviewed independently; each added feature has an identifiable source, and approximate routes are visibly differentiated from verified geometry.
 

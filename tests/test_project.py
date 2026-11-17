@@ -1,6 +1,7 @@
 
 import copy
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -14,10 +15,11 @@ from audit_geometry import review, polygon
 
 class Document(HTMLParser):
     def __init__(self):
-        super().__init__();self.ids=[];self.scripts=0
+        super().__init__();self.ids=[];self.scripts=0;self.pressable=set()
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs)
         if 'id' in attrs:self.ids.append(attrs['id'])
+        if 'aria-pressed' in attrs:self.pressable.add(attrs.get('id') or attrs.get('data-v'))
         if tag=='script':self.scripts+=1
 
 class ProjectTests(unittest.TestCase):
@@ -29,9 +31,22 @@ class ProjectTests(unittest.TestCase):
         html=assemble();self.assertNotIn('@@FILE:',html);self.assertNotIn('@@BASE64:',html)
         doc=Document();doc.feed(html)
         self.assertEqual(len(doc.ids),len(set(doc.ids)),'Duplicate DOM IDs')
-        self.assertEqual(doc.scripts,4)
+        self.assertEqual(doc.scripts,6)
+        self.assertLess(html.index('function ringMiterOffsets'),html.index('const META='),'Helpers must load before the viewer')
+        self.assertLess(html.index('function isClickGesture'),html.index('const META='),'Helpers must load before the viewer')
         for key in ['lotcard','reviewRoads','reviewSewer','permitDrawer','sheetImage','auditBody','togglePanel']:
             self.assertIn(key,doc.ids)
+    def test_tab_panes_can_be_hidden(self):
+        html=assemble()
+        self.assertIsNone(re.search(r'#toolsRow\{[^}]*display:[^;}]*!important',html),'An !important display rule keeps the tools row visible on every tab')
+        self.assertTrue('[hidden]{display:none!important}' in html,'Hidden panes need a rule that outranks component display styles')
+    def test_toggle_buttons_expose_pressed_state(self):
+        doc=Document();doc.feed(assemble())
+        self.assertEqual(doc.pressable,{'tex','ovl','hme','msr','orbit','utilities'})
+    def test_viewer_guards_clicks_and_renders_at_device_resolution(self):
+        viewer=assemble().split('const META=')[1]
+        self.assertTrue('isClickGesture(' in viewer,'Map clicks must ignore the end of a drag')
+        self.assertTrue('setPixelRatio(' in viewer,'Renderer must not stay at 1x on high-density screens')
     def test_missing_build_token_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);(p/'src').mkdir();(p/'src/index.html').write_text('@@FILE:missing@@')

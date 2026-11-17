@@ -18,15 +18,15 @@
  <button data-v="aerial">Aerial</button>
  <button data-v="entrance">Entrance</button>
  <button data-v="street">Street level</button>
- <button data-v="utilities">Elevation</button>
- <button data-v="orbit">Orbit</button>
+ <button data-v="utilities" aria-pressed="false">Elevation</button>
+ <button data-v="orbit" aria-pressed="false">Orbit</button>
 </div>
-<div id="layers"><button id="toggleLayers" style="float:right;font-size:10px">Hide layers</button><h3>Map layers</h3><div id="layerControls">
+<div id="layers"><div class="layersHeader"><h3>Map layers</h3><button id="toggleLayers">Hide layers</button></div><div id="layerControls">
 <label><input type="checkbox" id="reviewRoads" checked> <span style="color:#e2d3b7">━</span> Planned streets</label>
 <label><input type="checkbox" id="reviewSewer"> <span style="color:#f472b6">━</span> Sanitary routes</label>
 <label><input type="checkbox" id="reviewAreas"> <span style="color:#78dac6">━</span> Park / retention</label>
 <label><input type="checkbox" id="layLots" checked> Lot outlines</label>
-<label><input type="checkbox" id="reviewNumbers"> Lot numbers</label>
+<label><input type="checkbox" id="reviewNumbers"> Lot numbers <span class="noteText">· zoom in to read</span></label>
 <label><input type="checkbox" id="reviewAudit"> Area discrepancy</label>
 <div class="noteText">Audit: green ≤10% · amber 10–20% · red &gt;20% area difference. Location accuracy is separate.</div>
 <details><summary>Buildings &amp; context</summary>
@@ -41,11 +41,11 @@
  <h1>Urb. Sagrado Corazón II — Peñuelas</h1>
  <div class="ptabs"><button id="tabSite" class="on">Overview</button><button id="tabMoney">Money</button><button id="tabData">Data</button></div>
  <div id="introBox"><div class="eyebrow">SITE REVIEW · 178 PROPOSED HOMES</div><p>Read the development through its original plans.</p><div class="reviewActions"><button data-sheet="3">Lotification</button><button data-sheet="5">Street plan</button><button data-sheet="17">Sewer plan</button><button id="openPermits">Permits &amp; readiness</button></div><label class="fieldLabel" for="lotSelect">Inspect a lot</label><select id="lotSelect"><option value="">Choose lot…</option></select><p class="noteText">Road ribbons and sewer lines are approximate traces. Lot outlines remain under review. Use original sheets for design dimensions.</p><details><summary>More plan sheets</summary><div class="reviewActions"><button data-sheet="4">Grading</button><button data-sheet="12">Stormwater</button><button data-sheet="18">Potable water</button><button data-sheet="26">Primary electrical</button><button data-sheet="27">Secondary electrical</button><button data-sheet="30">Easements</button><button data-sheet="15">Entrance / PR-132</button><button data-sheet="1">All 30 sheets</button></div></details></div>
- <div class="row" id="toolsRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-  <button id="tex" class="alt">Satellite on/off</button>
-  <button id="ovl" class="alt">Plan overlay on/off</button>
-  <button id="hme" class="alt">Homes on/off</button>
-  <button id="msr" class="alt">Measure two points</button>
+ <div class="row" id="toolsRow">
+  <button id="tex" class="alt" aria-pressed="true">Satellite</button>
+  <button id="ovl" class="alt" aria-pressed="false">Plan overlay</button>
+  <button id="hme" class="alt" aria-pressed="false">Homes</button>
+  <button id="msr" class="alt" aria-pressed="false">Measure two points</button>
   <button id="shot" class="alt">Screenshot PNG</button>
   <button id="sum" class="alt">Summary / PDF</button>
  </div>
@@ -85,5 +85,7 @@
 <div id="readout">Click the terrain for elevation…</div>
 <script>@@FILE:vendor/three.min.js@@</script>
 <script>@@FILE:vendor/orbit-controls.js@@</script>
+<script>@@FILE:src/outline.js@@</script>
+<script>@@FILE:src/interaction.js@@</script>
 <script>@@FILE:src/viewer.js@@</script>
 <script>@@FILE:src/review.js@@</script></body></html>
