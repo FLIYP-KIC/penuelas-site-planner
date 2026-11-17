@@ -5,6 +5,7 @@ Updated November 16, 2026. The project is a private 3D planning and evidence vie
 ## Done
 
 - **Reproducible build and geometry review** (PR 1, merged November 16, 2026). Editable source recovered from the standalone HTML, Step 13 reproduced byte for byte, automatic build and geometry checks, and the 43-lot review queue exported as CSV and GeoJSON.
+- **Layer-agreement checks in the audit** (PR 3). Homes against their lots, street centerlines against lots, and drawn against plan area per phase, with a `homes-outside-lot.csv` export.
 - **Presentation fixes** (PR 2). No geometry, routes or financial figures changed.
   - Dragging to rotate the map no longer selects a lot or changes the readout when the mouse is released.
   - The tool buttons no longer appear on the Money and Data tabs.
@@ -18,24 +19,25 @@ Updated November 16, 2026. The project is a private 3D planning and evidence vie
 
 ## Findings from the November 16, 2026 review
 
-These were measured once with ad-hoc scripts against the inherited data. They are screening results, not survey findings, and they are **not yet reproduced by `scripts/audit_geometry.py`**; adding them to the audit is the first step of the next phase.
+These are screening results against the inherited data, not survey findings. The home, street and phase-area rows are reproduced by `scripts/audit_geometry.py` and pinned by tests (PR 3), so any change to them needs review. They show that layers disagree, not which layer is wrong.
 
 | Check | Result |
 |---|---|
 | Parcel boundary area, recomputed from the survey coordinates | 152,482 m² against 152,470 m² printed (0.01%) |
 | Plan-table areas, summed by phase | 11,337.10 m² and 56,095.36 m²; both match the stated totals |
 | Drawn lot area by phase | Phase 1: 8,946 m², 21.1% under plan. Phase 2: 52,239 m², 6.9% under plan |
-| Homes extending beyond their own lot by more than 0.5 m² | 24 of 178. Lots 194–197 have about 57% of the house outside |
-| Homes overlapping another home | 3 pairs: 56/59, 67/68, 186/187 |
+| Homes extending beyond their own lot by more than 1 m² | 24 of 178. Lots 194–197 have about 58% of the house outside |
+| Homes overlapping another home by more than 1 m² | 2 pairs: 56/59 and 67/68 |
 | Traced street centerline running inside lot polygons | 785 m of 2,696 m (29%), crossing 53 lots |
 | Lots drawn as plain four-corner shapes | 164 of 178 |
 
-The home footprint used is the one the viewer models: a 7.70 × 10.52 m body plus a 5.91 × 6.50 m carport slab.
+The home footprint is the one the viewer models: a 7.70 × 10.52 m body plus a 5.91 × 6.50 m carport slab, 118.24 m² together. The 1 m² and 1 m thresholds are reporting filters, not tolerances. The boundary, four-corner and vector-linework rows were measured once by hand and are not in the audit.
 
 Other findings:
 
 - **No CAD is available.** The owner confirmed this on November 16, 2026, so the engineer's PDF is the best geometry source on hand.
-- **Sheet 3 of the PDF is true vector linework**, with printed dimensions on lot edges and bearings on streets. A first attempt to build closed lot polygons from it recovered only 5 lot-sized shapes: 780 of 1,796 long line ends stop more than about 1 m short of the next line. Recovering lots from the vectors needs purpose-built gap closing and has not been shown to work yet.
+- **Sheet 3 of the PDF is true vector linework at 1:1000**, with printed dimensions on lot edges and bearings on streets. Coordinates appear snapped to a 0.24 pt grid, about 8.5 cm on the ground.
+- **Lot shapes can be recovered from it, partly, so far.** Lot side and rear lines are stroked, but frontage lines are drawn as thin filled shapes, which is why a first attempt using stroked lines alone closed only 5 lots. A second exploratory pass that also takes the centerline of those filled shapes produced 82–87 lot-sized shapes, of which 50–54 match a plan-table area within 1%, including 41 of the 70 standard 312 m² lots. The sheet shows 215 lots. This was a one-off experiment, not repository code: it does not yet assign lot numbers, register to ground coordinates, or deal with dimension and label linework that splits or merges the remaining lots.
 - **Cut, fill, pad elevations and home positions cannot be regenerated.** `project.json` points to scripts under `hidden_files/terrain_work/` that are not in the repository. These values will be stale once lot boundaries move.
 - **The terrain is displayed on a 300 × 349 grid** (about 4.3 m cells) with nearest-cell lookup, although the source DEM is 1 m.
 - **Imagery is about 1 m per pixel** across a 1.27 × 1.55 km frame, so it blurs at lot level.
@@ -43,12 +45,11 @@ Other findings:
 
 ## Next: lot accuracy
 
-1. Add the home-in-lot and street-through-lot checks above to `scripts/audit_geometry.py`, with tests, so the findings are reproducible and tracked.
-2. Recover lot boundaries from the sheet 3 vectors. Close line-end gaps deliberately, build polygons, and match each to a lot number.
-3. Register sheet 3 to the 63 surveyed boundary points, which carry printed coordinates, if the same corners can be identified on the sheet. Record the control points and residuals. Existing traced lot centers cannot validate the same lot positions.
-4. Validate every candidate lot against its printed area and edge dimensions. Store candidates separately with source page, control points and residuals. Do not scale lots solely to match area or clip them into the parcel.
-5. Review shared edges, frontage and road space as a connected block, starting with lots 187, 33, 67, 68 and 47 and overlap clusters 27–34 and 64–85. Validate areas, overlap, containment, dimensions and lot count before promoting changes.
-6. Reposition homes and recalculate earthwork only after corrected lot geometry is accepted. This needs the earthwork method rebuilt inside the repository.
+1. Recover lot boundaries from the sheet 3 vectors as tested repository code: stroked lines plus the centerlines of the filled frontage lines, with label and dimension linework filtered out. Build polygons and match each to a lot number.
+2. Register sheet 3 to the 63 surveyed boundary points, which carry printed coordinates, if the same corners can be identified on the sheet. Record the control points and residuals. Existing traced lot centers cannot validate the same lot positions.
+3. Validate every candidate lot against its printed area and edge dimensions. Store candidates separately with source page, control points and residuals. Do not scale lots solely to match area or clip them into the parcel.
+4. Review shared edges, frontage and road space as a connected block, starting with lots 187, 33, 67, 68 and 47 and overlap clusters 27–34 and 64–85. Validate areas, overlap, containment, dimensions and lot count before promoting changes.
+5. Reposition homes and recalculate earthwork only after corrected lot geometry is accepted. This needs the earthwork method rebuilt inside the repository.
 
 Acceptance: every changed polygon has provenance, topology checks and a visual source comparison. Any remaining location uncertainty is visible to the user.
 
