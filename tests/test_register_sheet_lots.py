@@ -1,5 +1,6 @@
 """Guard document registration, geometry recovery and the checked-in preview data."""
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -10,6 +11,34 @@ sys.path.insert(0,str(ROOT/'scripts'))
 import register_sheet_lots as register
 from shapely.geometry import Polygon
 from audit_geometry import review_streets
+
+
+def assert_reproduces(test, saved, rebuilt, path='preview'):
+    """Keep structure/identity exact; allow only cross-platform floating-point roundoff.
+
+    1e-10 degrees is about 0.011 mm, far below the source drawing precision.
+    Hashes, candidate IDs, integer counts and string flags remain exact.
+    """
+    test.assertIs(type(saved),type(rebuilt),path)
+    if isinstance(saved,dict):
+        test.assertEqual(saved.keys(),rebuilt.keys(),path)
+        for key in saved:assert_reproduces(test,saved[key],rebuilt[key],f'{path}.{key}')
+    elif isinstance(saved,list):
+        test.assertEqual(len(saved),len(rebuilt),path)
+        for i,(a,b) in enumerate(zip(saved,rebuilt)):assert_reproduces(test,a,b,f'{path}[{i}]')
+    elif isinstance(saved,float):
+        test.assertTrue(math.isfinite(saved) and math.isfinite(rebuilt),path)
+        test.assertAlmostEqual(saved,rebuilt,delta=1e-10,msg=path)
+    else:test.assertEqual(saved,rebuilt,path)
+
+
+class ReproductionToleranceTests(unittest.TestCase):
+    def test_platform_roundoff_is_allowed(self):
+        assert_reproduces(self,{'poly':[[18.06541839799445,-66.7]]},{'poly':[[18.065418397994453,-66.7]]})
+
+    def test_coordinate_movement_or_identity_change_is_rejected(self):
+        for a,b in [([18.0],[18.00000001]),({'candidate_id':'a'},{'candidate_id':'b'}),({'lot':1},{'lot':2})]:
+            with self.assertRaises(AssertionError):assert_reproduces(self,a,b)
 
 
 class SimilarityTests(unittest.TestCase):
@@ -86,7 +115,7 @@ class RegisteredPlanTests(unittest.TestCase):
         self.assertGreater(by_id[187]['outside_parcel_m2'],1)
 
     def test_viewer_data_matches_reproducible_candidate_build(self):
-        self.assertEqual(json.loads((ROOT/'src/data/registered_candidates.json').read_text()),self.result)
+        assert_reproduces(self,json.loads((ROOT/'src/data/registered_candidates.json').read_text()),self.result)
 
     def test_infrastructure_retains_source_identity_and_uncertainty(self):
         original=json.loads((ROOT/'infrastructure-review.json').read_text())['features']

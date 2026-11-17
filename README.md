@@ -94,4 +94,4 @@ To deliberately refresh the separate checked-in preview after reviewing the outp
 python3 scripts/build.py
 ```
 
-Tests fail if checked-in preview data differ from the current source/configuration/scripts. The generator stops on changed source documents, ambiguous project labels, excessive registration residuals, invalid polygons or material lot overlaps. Source files and inherited home/earthwork data remain preserved.
+Tests fail if checked-in preview data differ from the current source/configuration/scripts, allowing only a 1e-10 absolute tolerance for numeric roundoff across platforms. The generator stops on changed source documents, ambiguous project labels, excessive registration residuals, invalid polygons or material lot overlaps. Source files and inherited home/earthwork data remain preserved.
