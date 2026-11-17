@@ -87,3 +87,16 @@ button[aria-pressed="true"]{background:#397965;border-color:#8bd5bd99}
 body.moneyMode #panel{width:336px;max-width:calc(100vw - 20px)}
 @media(max-width:550px){body.moneyMode #panel{width:auto;right:10px;max-width:none}body.moneyMode #layers{display:none}}
 @media(min-width:1101px){#bottombar{grid-template-columns:auto minmax(140px,1fr) auto}#barOut{flex-wrap:nowrap;white-space:nowrap}}
+
+/* Keep candidate review state explicit and prevent detail cards from covering financial totals. */
+.previewSwitch{font-weight:650;border-bottom:1px solid #446357;padding-bottom:7px;margin-bottom:5px}
+#layers{max-height:calc(100vh - 95px);overflow-y:auto}
+button:disabled{opacity:.45;cursor:not-allowed}
+body.dataOrMoney #lotcard{display:none!important}
+#previewStatus{color:#c6dcd2}
+
+/* Keep the layer panel above an open lot card, with its own scroll area. */
+body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height:calc(100vh - 135px - var(--lotcard-height,50vh))}
+@media(max-width:550px){body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height:calc(100vh - 150px - var(--lotcard-height,45vh))}}
+
+@media(max-width:550px){#readout{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}}

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Sagrado Corazón II — Step 13: plans & infrastructure</title>
+<title>Sagrado Corazón II — survey-aligned plan review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@@FILE:src/styles.css@@</style></head><body>
 <div id="app"></div><div id="lotcard" aria-live="polite"></div><section id="planDrawer" class="drawer" hidden aria-label="Original drawing sheets"><header class="drawerHeader"><h2>Original drawing set</h2><select id="sheetSelect" aria-label="Drawing sheet"></select><select id="sheetZoom" aria-label="Sheet zoom"><option value="fit">Fit width</option><option value="2592">Full resolution</option><option value="3888">150%</option></select><button id="closeSheet">Back to map</button></header><p id="sheetCaption"></p><div class="sheetScroll"><img id="sheetImage" alt="Original drawing sheet"></div></section>
@@ -22,13 +22,14 @@
  <button data-v="orbit" aria-pressed="false">Orbit</button>
 </div>
 <div id="layers"><div class="layersHeader"><h3>Map layers</h3><button id="toggleLayers">Hide layers</button></div><div id="layerControls">
+<label class="previewSwitch"><input type="checkbox" id="reviewRegistered" checked> Survey-aligned preview</label><p id="previewStatus" class="noteText"></p>
 <label><input type="checkbox" id="reviewRoads" checked> <span style="color:#e2d3b7">━</span> Planned streets</label>
 <label><input type="checkbox" id="reviewSewer"> <span style="color:#f472b6">━</span> Sanitary routes</label>
 <label><input type="checkbox" id="reviewAreas"> <span style="color:#78dac6">━</span> Park / retention</label>
 <label><input type="checkbox" id="layLots" checked> Lot outlines</label>
 <label><input type="checkbox" id="reviewNumbers"> Lot numbers <span class="noteText">· zoom in to read</span></label>
 <label><input type="checkbox" id="reviewAudit"> Area discrepancy</label>
-<div class="noteText">Audit: green ≤10% · amber 10–20% · red &gt;20% area difference. Location accuracy is separate.</div>
+<div class="noteText" id="auditLegend">Audit: green ≤10% · amber 10–20% · red &gt;20% area difference. Location accuracy is separate.</div>
 <details><summary>Buildings &amp; context</summary>
 <label><input type="checkbox" id="layHomes"> Homes</label><label><input type="checkbox" id="layStickers"> Phase labels</label><label><input type="checkbox" id="reviewPins"> Control markers</label><label><input type="checkbox" id="layTrees"> Illustrative trees</label><label><input type="checkbox" id="layCars"> Illustrative cars</label><label><input type="checkbox" id="layUtil"> Terrain elevation</label></details>
 <div class="noteText">Streets: traced route ribbons, not surveyed widths. Sewer: surface projection, not burial depth.</div></div></div>
@@ -88,4 +89,5 @@
 <script>@@FILE:src/outline.js@@</script>
 <script>@@FILE:src/interaction.js@@</script>
 <script>@@FILE:src/viewer.js@@</script>
-<script>@@FILE:src/review.js@@</script></body></html>
+<script>@@FILE:src/review.js@@</script>
+<script>@@FILE:src/registered-preview.js@@</script></body></html>

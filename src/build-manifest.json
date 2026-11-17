@@ -15,7 +15,9 @@
     "@@FILE:src/data/planinfra.json@@": "src/data/planinfra.json",
     "@@FILE:src/data/plan_sheets.json@@": "src/data/plan_sheets.json",
     "@@FILE:src/data/audited_lots.json@@": "src/data/audited_lots.json",
-    "@@FILE:src/review.js@@": "src/review.js"
+    "@@FILE:src/review.js@@": "src/review.js",
+    "@@FILE:src/registered-preview.js@@": "src/registered-preview.js",
+    "@@FILE:src/data/registered_candidates.json@@": "src/data/registered_candidates.json"
   },
   "binary": {
     "@@BASE64:4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319@@": "assets/embedded/4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319.jpg",

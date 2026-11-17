@@ -1,11 +1,11 @@
 # Development roadmap
 
-Updated November 16, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
+Updated November 17, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
 
 ## Done
 
 - **Reproducible build and geometry review** (PR 1, merged November 16, 2026). Editable source recovered from the standalone HTML, Step 13 reproduced byte for byte, automatic build and geometry checks, and the 43-lot review queue exported as CSV and GeoJSON.
-- **Lot shapes from the sheet 3 vectors** (PR 4). A tested extraction script and a GeoJSON export of candidate shapes in sheet coordinates. Initial PR 4 output had no lot numbers or ground positions. The follow-up identification now reads all 215 printed labels and provides 139 one-to-one deal-lot candidates; ground registration is still pending.
+- **Lot shapes from the sheet 3 vectors** (PR 4). A tested extraction script and a GeoJSON export of candidate shapes in sheet coordinates. Initial PR 4 output had no lot numbers or ground positions. The first identification pass read all 215 printed labels and provided 139 one-to-one deal-lot candidates. PR 5 now recovers all 178 and adds a separate survey-aligned preview; see the registration review.
 - **Layer-agreement checks in the audit** (PR 3). Homes against their lots, street centerlines against lots, and drawn against plan area per phase, with a `homes-outside-lot.csv` export.
 - **Presentation fixes** (PR 2). No geometry, routes or financial figures changed.
   - Dragging to rotate the map no longer selects a lot or changes the readout when the mouse is released.
@@ -18,7 +18,7 @@ Updated November 16, 2026. The project is a private 3D planning and evidence vie
   - On phones the map starts uncovered, with both panels collapsed.
   - The Summary/PDF note states the audit count and no longer calls the parcel boundary exact.
 
-## Findings from the November 16, 2026 review
+## Findings from the inherited-build review on November 16, 2026
 
 These are screening results against the inherited data, not survey findings. The home, street and phase-area rows are reproduced by `scripts/audit_geometry.py` and pinned by tests (PR 3), so any change to them needs review. They show that layers disagree, not which layer is wrong.
 
@@ -38,22 +38,26 @@ Other findings:
 
 - **No CAD is available.** The owner confirmed this on November 16, 2026, so the engineer's PDF is the best geometry source on hand.
 - **Sheet 3 of the PDF is true vector linework at 1:1000**, with printed dimensions on lot edges and bearings on streets. Coordinates appear snapped to a 0.24 pt grid, about 8.5 cm on the ground.
-- **Many lot shapes can be recovered from it.** Lot side and rear lines are stroked, but frontage lines are drawn as thin six-sided filled shapes. `scripts/extract_sheet_lots.py` (PR 4) takes the stroked lines plus the centerlines of those filled shapes, lengthens line ends by 1 pt so they meet, and builds closed shapes. It recovers 188 lot-sized shapes, 145 of which match a deal-lot plan-table area within 1%; 77 shapes fall between 309.8 and 312.5 m², against the standard plan area of 312 m². The sheet shows 215 lots. That original match ignores which lot is which, so 145 is an upper bound on lots recovered at the right size. With printed labels attached in the follow-up, 136 deal-lot candidates match their own table area within 1%. Heavy lines that curl back on themselves, as some cul-de-sac frontages may, are ignored rather than guessed, so lots there can stay open.
+- **Many lot shapes can be recovered from it.** Lot side and rear lines are stroked, but frontage lines are drawn as thin six-sided filled shapes. `scripts/extract_sheet_lots.py` (PR 4) takes the stroked lines plus the centerlines of those filled shapes, lengthens line ends by 1 pt so they meet, and builds closed shapes. It recovers 188 lot-sized shapes, 145 of which match a deal-lot plan-table area within 1%; 77 shapes fall between 309.8 and 312.5 m², against the standard plan area of 312 m². The sheet shows 215 lots. That original match ignores which lot is which, so 145 is an upper bound on lots recovered at the right size. With printed labels attached in the follow-up, 136 deal-lot candidates match their own table area within 1%. That conservative pass ignored frontages that curl back on themselves. The subsequent recovery follows the two reviewed curved strips explicitly.
 - **The previous ground-position matching attempt was ambiguous.** The existing sheet-to-ground registration is off by a median of about 6 m, half a lot width, so 115 of the 143 lots that found an area-matching shape nearby had more than one candidate. Lots with no area-matching shape nearby include 29–34, 54–55, 69–72 and 198–199; the causes have not been diagnosed.
 - **Cut, fill, pad elevations and home positions cannot be regenerated.** `project.json` points to scripts under `hidden_files/terrain_work/` that are not in the repository. These values will be stale once lot boundaries move.
 - **The terrain is displayed on a 300 × 349 grid** (about 4.3 m cells) with nearest-cell lookup, although the source DEM is 1 m.
 - **Imagery is about 1 m per pixel** across a 1.27 × 1.55 km frame, so it blurs at lot level.
 - **The bottom bar on the Money tab headlines the phase-block peak** ($24.7M at default inputs). That figure is not a loan or equity requirement, and it is far above the monthly loan peaks the handoff reports for the workbooks (about $6.0–6.5M for Phase 2). The workbooks have not been reconciled in this review.
 
-## Next: lot accuracy
+## Current: registered review candidates (PR 5, pending merge)
 
-1. **Lot-number identification implemented in the PR 4 follow-up.** Visually verified vector digit templates decode all 215 circled numbers. One-to-one containment yields 139 deal-lot candidates: 136 within 1% of inherited table area and three needing review (182, 183, 197). Another 39 deal lots still need recovery. Inspect the source-aligned SVG before promoting any geometry. See [the identification review](sheet3-identification-review.md).
-2. Register sheet 3 to the 63 surveyed boundary points, which carry printed coordinates, if the same corners can be identified on the sheet. Record the control points and residuals, and compare the fitted scale with the nominal 1:1000. Existing traced lot centers cannot validate the same lot positions.
-3. Recover the lots that did not close, then validate every candidate lot against its printed area and edge dimensions. Store candidates separately with source page, control points and residuals. Do not scale lots solely to match area or clip them into the parcel.
-4. Review shared edges, frontage and road space as a connected block, starting with lots 187, 33, 67, 68 and 47 and overlap clusters 27–34 and 64–85. Validate areas, overlap, containment, dimensions and lot count before promoting changes.
-5. Reposition homes and recalculate earthwork only after corrected lot geometry is accepted. This needs the earthwork method rebuilt inside the repository.
+All 178 project lot candidates are now recovered. Seven documented survey corners establish the sheet registration, with 49 held out for checks. Document agreement is 4.6 cm RMS, not field accuracy. The preview defaults on, retains the inherited geometry for comparison, marks six geometry-review lots, and hides stale homes/pads/cut/fill and the old overlay/export. Streets share the new registration; the remaining 79.8 m of centerline crossing lots 16–21 is explicitly flagged. Read [the registration review](sheet3-registration-review.md).
 
-Acceptance: every changed polygon has provenance, topology checks and a visual source comparison. Any remaining location uncertainty is visible to the user.
+## Next: dimensional and route review
+
+1. Check printed dimensions and source topology for lots 182, 183 and 197; inspect the small parcel slivers on 187, 188 and 193. Do not area-scale or clip these differences away. Complete a dimension/frontage check for every recovered lot before treating candidates as accepted geometry.
+2. Refine the street trace across lots 16–21 against sheet 5 and the lotification; check frontage curves and road space as connected blocks. Reconcile the approximate sewer sheet-17-to-3 placement separately.
+3. Locate or explicitly carry the seven unlocated southern survey corners, and obtain independent ground/field checks before representing the drawing alignment as verified site position.
+4. Rebuild home placement and the pad/earthwork method in this repository for accepted boundaries. The original calculation scripts remain missing. Report assumptions, DEM resolution and exclusions; do not reuse stale values on moved lots.
+5. Update the Summary/PDF and plan-image overlay for the accepted registration, then re-enable them in that mode.
+
+Acceptance: every changed polygon has provenance, dimensional/topology checks and visual source comparison. Unresolved geometry and field uncertainty remain visible. Source drawing detail and small extraction artifacts are retained for review; this is not a construction or staking dataset.
 
 ## Then: presentation mode, infrastructure and readability
 

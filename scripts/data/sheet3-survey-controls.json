@@ -1,0 +1,648 @@
+{
+  "source_pdf": {
+    "file": "inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf",
+    "sha256": "fff4a9927e030425abb3e33b4fd3d97b63897de4a96f07fa4b3c7833b3dcb67c",
+    "survey_page": 2,
+    "lotification_page": 3
+  },
+  "boundary_source": {
+    "file": "survey-boundary.json",
+    "sha256": "7d4ed231bb9d9584ad4eee9bc67f3e12160f568b5572d2a1e823870fea97f76a",
+    "crs": "EPSG:32161"
+  },
+  "method": "Reflected similarity from seven surveyed boundary corners, checked against 49 separately held-out corners. PDF-to-survey document agreement only, not independent field accuracy. Point correspondences follow the same ordered parcel corners on sheets 2 and 3.",
+  "controls": [
+    {
+      "survey_point": 165,
+      "sheet_pt": [
+        546.0,
+        1031.760009765625
+      ],
+      "path_seqno": 979,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 167,
+      "sheet_pt": [
+        638.8800048828125,
+        1044.9599609375
+      ],
+      "path_seqno": 976,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 170,
+      "sheet_pt": [
+        756.0,
+        994.3200073242188
+      ],
+      "path_seqno": 970,
+      "item": 0,
+      "endpoint": 2,
+      "role": "fit"
+    },
+    {
+      "survey_point": 175,
+      "sheet_pt": [
+        979.9199829101562,
+        1031.760009765625
+      ],
+      "path_seqno": 958,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 189,
+      "sheet_pt": [
+        967.9199829101562,
+        1101.8399658203125
+      ],
+      "path_seqno": 955,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 194,
+      "sheet_pt": [
+        1034.8800048828125,
+        1113.1199951171875
+      ],
+      "path_seqno": 952,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 50,
+      "sheet_pt": [
+        1242.9599609375,
+        1308.47998046875
+      ],
+      "path_seqno": 933,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 51,
+      "sheet_pt": [
+        1300.3199462890625,
+        1317.5999755859375
+      ],
+      "path_seqno": 930,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 60,
+      "sheet_pt": [
+        1345.6800537109375,
+        1325.0400390625
+      ],
+      "path_seqno": 930,
+      "item": 0,
+      "endpoint": 2,
+      "role": "fit"
+    },
+    {
+      "survey_point": 61,
+      "sheet_pt": [
+        1442.4000244140625,
+        1035.8399658203125
+      ],
+      "path_seqno": 912,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 62,
+      "sheet_pt": [
+        1588.3199462890625,
+        605.280029296875
+      ],
+      "path_seqno": 885,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 65,
+      "sheet_pt": [
+        1663.9200439453125,
+        573.8400268554688
+      ],
+      "path_seqno": 882,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 66,
+      "sheet_pt": [
+        1869.1199951171875,
+        487.44000244140625
+      ],
+      "path_seqno": 870,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 70,
+      "sheet_pt": [
+        1911.8399658203125,
+        463.67999267578125
+      ],
+      "path_seqno": 870,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 72,
+      "sheet_pt": [
+        1970.6400146484375,
+        429.1199951171875
+      ],
+      "path_seqno": 867,
+      "item": 4,
+      "endpoint": 2,
+      "role": "fit"
+    },
+    {
+      "survey_point": 73,
+      "sheet_pt": [
+        1932.719970703125,
+        400.32000732421875
+      ],
+      "path_seqno": 867,
+      "item": 3,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 74,
+      "sheet_pt": [
+        1911.5999755859375,
+        377.760009765625
+      ],
+      "path_seqno": 867,
+      "item": 2,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 75,
+      "sheet_pt": [
+        1901.760009765625,
+        360.0
+      ],
+      "path_seqno": 867,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 76,
+      "sheet_pt": [
+        1892.6400146484375,
+        347.0400085449219
+      ],
+      "path_seqno": 867,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 78,
+      "sheet_pt": [
+        1850.4000244140625,
+        304.55999755859375
+      ],
+      "path_seqno": 864,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 79,
+      "sheet_pt": [
+        1800.0,
+        265.20001220703125
+      ],
+      "path_seqno": 861,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 80,
+      "sheet_pt": [
+        1748.4000244140625,
+        230.8800048828125
+      ],
+      "path_seqno": 858,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 82,
+      "sheet_pt": [
+        1703.0400390625,
+        208.32000732421875
+      ],
+      "path_seqno": 855,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 83,
+      "sheet_pt": [
+        1630.0799560546875,
+        186.47999572753906
+      ],
+      "path_seqno": 852,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 84,
+      "sheet_pt": [
+        1557.1199951171875,
+        174.9600067138672
+      ],
+      "path_seqno": 849,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 86,
+      "sheet_pt": [
+        1514.4000244140625,
+        176.39999389648438
+      ],
+      "path_seqno": 849,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 87,
+      "sheet_pt": [
+        1456.800048828125,
+        180.0
+      ],
+      "path_seqno": 846,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 88,
+      "sheet_pt": [
+        1439.0400390625,
+        184.8000030517578
+      ],
+      "path_seqno": 846,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 89,
+      "sheet_pt": [
+        1353.8399658203125,
+        185.0399932861328
+      ],
+      "path_seqno": 843,
+      "item": 0,
+      "endpoint": 2,
+      "role": "fit"
+    },
+    {
+      "survey_point": 91,
+      "sheet_pt": [
+        1382.1600341796875,
+        266.6400146484375
+      ],
+      "path_seqno": 840,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 92,
+      "sheet_pt": [
+        1330.3199462890625,
+        267.8399963378906
+      ],
+      "path_seqno": 837,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 93,
+      "sheet_pt": [
+        1274.4000244140625,
+        280.0799865722656
+      ],
+      "path_seqno": 834,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 94,
+      "sheet_pt": [
+        1237.43994140625,
+        295.9200134277344
+      ],
+      "path_seqno": 834,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 95,
+      "sheet_pt": [
+        1146.719970703125,
+        311.760009765625
+      ],
+      "path_seqno": 831,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 99,
+      "sheet_pt": [
+        1133.52001953125,
+        415.44000244140625
+      ],
+      "path_seqno": 825,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 102,
+      "sheet_pt": [
+        1056.9599609375,
+        431.0400085449219
+      ],
+      "path_seqno": 822,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 104,
+      "sheet_pt": [
+        929.280029296875,
+        421.9200134277344
+      ],
+      "path_seqno": 816,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 105,
+      "sheet_pt": [
+        875.52001953125,
+        412.0799865722656
+      ],
+      "path_seqno": 813,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 108,
+      "sheet_pt": [
+        675.1199951171875,
+        370.0799865722656
+      ],
+      "path_seqno": 801,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 107,
+      "sheet_pt": [
+        663.8400268554688,
+        367.67999267578125
+      ],
+      "path_seqno": 801,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 112,
+      "sheet_pt": [
+        613.9199829101562,
+        354.9599914550781
+      ],
+      "path_seqno": 798,
+      "item": 3,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 113,
+      "sheet_pt": [
+        586.3200073242188,
+        344.1600036621094
+      ],
+      "path_seqno": 798,
+      "item": 2,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 109,
+      "sheet_pt": [
+        544.5599975585938,
+        337.44000244140625
+      ],
+      "path_seqno": 798,
+      "item": 1,
+      "endpoint": 2,
+      "role": "fit"
+    },
+    {
+      "survey_point": 110,
+      "sheet_pt": [
+        510.239990234375,
+        344.8800048828125
+      ],
+      "path_seqno": 798,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 114,
+      "sheet_pt": [
+        408.7200012207031,
+        374.1600036621094
+      ],
+      "path_seqno": 792,
+      "item": 4,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 115,
+      "sheet_pt": [
+        374.6400146484375,
+        383.760009765625
+      ],
+      "path_seqno": 792,
+      "item": 3,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 116,
+      "sheet_pt": [
+        383.760009765625,
+        408.239990234375
+      ],
+      "path_seqno": 792,
+      "item": 2,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 117,
+      "sheet_pt": [
+        386.6400146484375,
+        440.1600036621094
+      ],
+      "path_seqno": 792,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 118,
+      "sheet_pt": [
+        376.0799865722656,
+        480.4800109863281
+      ],
+      "path_seqno": 792,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 120,
+      "sheet_pt": [
+        289.44000244140625,
+        637.2000122070312
+      ],
+      "path_seqno": 783,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 121,
+      "sheet_pt": [
+        137.52000427246094,
+        616.3200073242188
+      ],
+      "path_seqno": 769,
+      "item": 0,
+      "endpoint": 2,
+      "role": "fit"
+    },
+    {
+      "survey_point": 124,
+      "sheet_pt": [
+        306.9599914550781,
+        1348.0799560546875
+      ],
+      "path_seqno": 724,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 126,
+      "sheet_pt": [
+        369.3599853515625,
+        1358.8800048828125
+      ],
+      "path_seqno": 721,
+      "item": 2,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 125,
+      "sheet_pt": [
+        385.44000244140625,
+        1359.1199951171875
+      ],
+      "path_seqno": 721,
+      "item": 1,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 127,
+      "sheet_pt": [
+        395.5199890136719,
+        1362.239990234375
+      ],
+      "path_seqno": 721,
+      "item": 0,
+      "endpoint": 2,
+      "role": "check"
+    },
+    {
+      "survey_point": 37,
+      "sheet_pt": [
+        485.760009765625,
+        1380.47998046875
+      ],
+      "path_seqno": 718,
+      "item": 0,
+      "endpoint": 1,
+      "role": "fit"
+    }
+  ],
+  "unlocated_survey_points": [
+    42,
+    43,
+    45,
+    46,
+    47,
+    48,
+    49
+  ],
+  "recovery": {
+    "curved_strip_path_seqnos": [
+      1588,
+      1815
+    ],
+    "boundary_edges": "Only consecutive survey vertices that are both explicitly located on sheet 3; no invented edges across unlocated corners."
+  }
+}

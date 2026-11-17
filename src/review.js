@@ -27,7 +27,7 @@ Object.values(infraGroups).forEach(g=>scene.add(g));
 function terrainPoint(lat,lon,lift){const xz=lonLatToXZ(lon,lat);return new THREE.Vector3(xz[0],(elevAt(lon,lat)-EMIN)*exVal()+lift,xz[1]);}
 function drawInfrastructure(){
  Object.values(infraGroups).forEach(g=>{while(g.children.length){const o=g.children.pop();o.geometry?.dispose();o.material?.dispose();}});
- PLANINFRA.features.forEach(f=>{
+ (window.displayedInfrastructure ? window.displayedInfrastructure() : PLANINFRA.features).forEach(f=>{
   const pts=[];const coords=f.kind==='area'?f.coordinates.concat([f.coordinates[0]]):f.coordinates;
   for(let i=0;i<coords.length-1;i++){
    const a=coords[i],b=coords[i+1];const steps=Math.max(2,Math.ceil(terrainPoint(...a,0).distanceTo(terrainPoint(...b,0))/3));

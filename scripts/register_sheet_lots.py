@@ -1,0 +1,245 @@
+"""Recover sheet-3 lots and register review candidates to documented survey coordinates.
+
+Writes separate candidates; never edits inherited lot polygons, homes or earthwork.
+"""
+import argparse
+import base64
+import hashlib
+import json
+import math
+from pathlib import Path
+
+from pyproj import Transformer
+from shapely.geometry import LineString, MultiPoint, Point, Polygon, mapping
+
+import extract_sheet_lots as sheet
+import identify_sheet_lots as identify
+from audit_geometry import review_streets
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = 'scripts/data/sheet3-survey-controls.json'
+TO_GEOGRAPHIC = Transformer.from_crs('EPSG:32161', 'EPSG:4326', always_xy=True)
+FROM_GEOGRAPHIC = Transformer.from_crs('EPSG:4326', 'EPSG:32161', always_xy=True)
+MIN_RECOVERY_STROKE_PT = 1.0
+
+
+def fit_similarity(controls):
+    """Fit E=tx+a*x+b*y, N=ty+b*x-a*y (sheet y points down)."""
+    if len(controls) < 4:
+        raise ValueError('At least four distributed fit controls are required')
+    count = len(controls)
+    mx, my, me, mn = [sum(c[key] for c in controls) / count for key in ('x', 'y', 'E', 'N')]
+    spread = sum((c['x']-mx)**2 + (c['y']-my)**2 for c in controls)
+    if spread == 0 or MultiPoint([(c['x'], c['y']) for c in controls]).convex_hull.area < 10000:
+        raise ValueError('Fit controls need two-dimensional coverage')
+    a = sum((c['x']-mx)*(c['E']-me) - (c['y']-my)*(c['N']-mn) for c in controls) / spread
+    b = sum((c['y']-my)*(c['E']-me) + (c['x']-mx)*(c['N']-mn) for c in controls) / spread
+    return [me-a*mx-b*my, mn-b*mx+a*my, a, b]
+
+
+def project_point(point, coefficients):
+    tx, ty, a, b = coefficients
+    x, y = point
+    return tx+a*x+b*y, ty+b*x-a*y
+
+
+def geographic(point, coefficients):
+    lon, lat = TO_GEOGRAPHIC.transform(*project_point(point, coefficients))
+    return [lat, lon]
+
+
+def registration(root=ROOT):
+    import pymupdf
+    config = json.loads((root / CONFIG).read_text())
+    for source in (config['source_pdf'], config['boundary_source']):
+        if hashlib.sha256((root / source['file']).read_bytes()).hexdigest() != source['sha256']:
+            raise ValueError('Source revision changed; review the survey control correspondences')
+    boundary = json.loads((root / config['boundary_source']['file']).read_text())
+    by_id = {point['pt']: point for point in boundary}
+    with pymupdf.open(root / sheet.PLAN_PDF) as document:
+        page = document[sheet.LOTIFICATION_PAGE-1]
+        page.remove_rotation()
+        drawings = page.get_drawings()
+        paths = {path['seqno']: path for path in drawings}
+    rows = []
+    seen = set()
+    for control in config['controls']:
+        number = control['survey_point']
+        if number in seen or control['role'] not in ('fit', 'check'):
+            raise ValueError('Controls must be unique with explicit fit/check roles')
+        seen.add(number)
+        item = paths[control['path_seqno']]['items'][control['item']]
+        point = list(item[control['endpoint']])
+        if item[0] != 'l' or math.dist(point, control['sheet_pt']) > .001:
+            raise ValueError('A referenced vector control moved; review extraction/library version')
+        rows.append({**control, 'x': point[0], 'y': point[1], 'E': by_id[number]['E'], 'N': by_id[number]['N']})
+    unchecked = sorted(set(by_id)-seen)
+    if unchecked != sorted(config['unlocated_survey_points']):
+        raise ValueError('Unlocated control inventory changed')
+    fit = [r for r in rows if r['role'] == 'fit']
+    checks = [r for r in rows if r['role'] == 'check']
+    if len(checks) < 4:
+        raise ValueError('Independent held-out document checks are required')
+    coefficients = fit_similarity(fit)
+    for row in rows:
+        row['residual_m'] = math.dist(project_point(row['sheet_pt'], coefficients), [row['E'], row['N']])
+    metrics = {role: {'count': len(group), 'rms_m': math.sqrt(sum(r['residual_m']**2 for r in group)/len(group)),
+                      'max_m': max(r['residual_m'] for r in group)} for role, group in [('fit', fit), ('check', checks)]}
+    scale = math.hypot(*coefficients[2:])
+    if metrics['fit']['rms_m'] > .1 or metrics['check']['max_m'] > .2 or abs(scale/sheet.METRES_PER_POINT-1) > .002:
+        raise ValueError('Registration exceeds document-agreement limits; do not publish candidates')
+    return {'coefficients': coefficients, 'metrics': metrics, 'controls': rows, 'unlocated_survey_points': unchecked,
+            'metres_per_point': scale, 'scale_difference_pct': 100*(scale/sheet.METRES_PER_POINT-1),
+            'rotation_deg': math.degrees(math.atan2(coefficients[3], coefficients[2])),
+            'crs': 'EPSG:32161', 'method': config['method']}, config, drawings, boundary
+
+
+def capped_strip_centerline(path):
+    """Follow two long banks between short round caps, including frontages that double back.
+
+    Used only for the two explicitly reviewed source paths. A generic nearest/farthest-corner
+    shortcut cuts across these U-shaped cul-de-sacs instead of following the original curve.
+    """
+    items = path['items']
+    if not items or any(item[0] not in ('l', 'c') for item in items):
+        raise ValueError('Unsupported strip primitives')
+    short = [math.dist(item[1], item[-1]) <= 1.3 for item in items]
+    starts = [i for i, value in enumerate(short) if not value and short[i-1]]
+    if len(starts) != 2:
+        raise ValueError('Expected exactly two capped banks')
+    sides = []
+    for start in starts:
+        points, i = [], start
+        while not short[i]:
+            item = items[i]
+            run = sheet.flatten_curve(*[tuple(p) for p in item[1:]]) if item[0] == 'c' else [tuple(p) for p in item[1:]]
+            points.extend(run if not points else run[1:])
+            i = (i+1) % len(items)
+        sides.append(LineString(points))
+    sides[1] = LineString(list(sides[1].coords)[::-1])
+    points, widths = [], []
+    count = max(150, math.ceil(max(side.length for side in sides)))
+    for i in range(count+1):
+        a, b = [side.interpolate(i/count, normalized=True) for side in sides]
+        points.append(((a.x+b.x)/2, (a.y+b.y)/2))
+        widths.append(a.distance(b))
+    center = LineString(points)
+    if not center.is_simple or center.length < 25 or max(widths) > 1.3:
+        raise ValueError('Recovered frontage is not a long, thin, simple strip')
+    return center
+
+
+def recover_shapes(root, config, drawings, boundary):
+    points = {c['survey_point']: c['sheet_pt'] for c in config['controls']}
+    # Complete only known consecutive parcel edges. Missing southern points are never bridged.
+    edges = [LineString([points[a['pt']], points[b['pt']]])
+             for a, b in zip(boundary, boundary[1:]+boundary[:1]) if a['pt'] in points and b['pt'] in points]
+    paths = {p['seqno']: p for p in drawings}
+    curves = [capped_strip_centerline(paths[number]) for number in config['recovery']['curved_strip_path_seqnos']]
+    lines = sheet.read_linework(root / sheet.PLAN_PDF, min_line_pt=MIN_RECOVERY_STROKE_PT)
+    return sheet.lot_sized(sheet.candidate_faces(lines+edges+curves)), len(edges)
+
+
+def registered_infrastructure(root, coefficients):
+    """Undo the previous five-lot affine fit and apply the survey-based sheet registration.
+
+    This changes registration only. Manual street traces and the approximate sheet-17-to-3
+    sewer translation retain their original uncertainty; widths/depths are not inferred.
+    """
+    old = json.loads((root / 'infrastructure-review.json').read_text())
+    matrix = old['registration']['matrix']
+    a, b = matrix[0]; c, d = matrix[1]; ox, oy = matrix[2]
+    determinant = a*d-b*c
+    if abs(determinant) < 1e-12:
+        raise ValueError('Original infrastructure registration is singular')
+    features = []
+    for feature in old['features']:
+        coordinates = []
+        for lat, lon in feature['coordinates']:
+            east, north = FROM_GEOGRAPHIC.transform(lon, lat)
+            px, py = ((east-ox)*d-(north-oy)*c)/determinant, ((north-oy)*a-(east-ox)*b)/determinant
+            coordinates.append(geographic([px/.8, py/.8], coefficients))
+        features.append({**feature, 'coordinates': coordinates})
+    return features
+
+
+def build_candidates(root=ROOT):
+    reg, config, drawings, boundary = registration(root)
+    shapes, edge_count = recover_shapes(root, config, drawings, boundary)
+    templates = json.loads((root / identify.TEMPLATES_FILE).read_text())
+    labels = identify.decode_labels(drawings, templates)
+    lots = [lot for name in sheet.LOT_FILES for lot in json.loads((root / name).read_text())]
+    table = {lot['lot']: lot['area_table_m2'] for lot in lots}
+    rows, faces = identify.associate_labels(shapes, labels, table)
+    face_by_id = {face['candidate_id']: face for face in faces}
+    parcel = Polygon([(p['E'], p['N']) for p in boundary])
+    projected, candidates = {}, []
+    for row in rows:
+        if not row['deal_lot']:
+            continue
+        if row['candidate_id'] is None:
+            raise ValueError(f'Lot {row["lot"]} is unresolved; preserve the previously published review data')
+        ring = face_by_id[row['candidate_id']]['geometry']['coordinates'][0]
+        polygon = Polygon([project_point(p, reg['coefficients']) for p in ring])
+        if not polygon.is_valid:
+            raise ValueError(f'Invalid registered polygon for lot {row["lot"]}')
+        projected[row['lot']] = polygon
+        outside = polygon.difference(parcel).area
+        max_outside = max(Point(p).distance(parcel) for p in polygon.exterior.coords)
+        delta = 100*(polygon.area/row['plan_area_m2']-1)
+        flags = (['area_review'] if abs(delta)>1 else []) + (['parcel_edge_review'] if outside>1 else [])
+        candidate = {'lot': row['lot'], 'phase': 1 if row['lot']>=181 else 2,
+                     'poly': [geographic(p, reg['coefficients']) for p in ring[:-1]],
+                     'label': geographic(row['center_pt'], reg['coefficients']),
+                     'candidate_id': row['candidate_id'], 'source_page': 3,
+                     'plan_area_m2': row['plan_area_m2'], 'registered_area_m2': round(polygon.area, 2),
+                     'area_difference_pct': round(delta, 3), 'outside_parcel_m2': round(outside, 3),
+                     'max_vertex_outside_m': round(max_outside, 4), 'flags': flags}
+        candidates.append(candidate)
+    expected = set(range(1,152)) | set(range(181,208))
+    if {c['lot'] for c in candidates} != expected or len(candidates) != 178:
+        raise ValueError('Expected all 178 unique project lot candidates')
+    overlap_pairs = [{'lots': [a,b], 'area_m2': projected[a].intersection(projected[b]).area}
+                     for a in sorted(projected) for b in sorted(projected) if a<b and projected[a].intersection(projected[b]).area>1]
+    if overlap_pairs:
+        raise ValueError('Registered candidate lots have material overlaps')
+    files = [sheet.PLAN_PDF, 'survey-boundary.json', CONFIG, identify.TEMPLATES_FILE, *sheet.LOT_FILES,
+             'infrastructure-review.json', 'scripts/audit_geometry.py', 'scripts/register_sheet_lots.py', 'scripts/extract_sheet_lots.py', 'scripts/identify_sheet_lots.py']
+    summary = {'project_lots': len(candidates), 'area_agrees_within_one_percent': sum('area_review' not in c['flags'] for c in candidates),
+               'area_review_lots': sorted(c['lot'] for c in candidates if 'area_review' in c['flags']),
+               'parcel_edge_review_lots': sorted(c['lot'] for c in candidates if 'parcel_edge_review' in c['flags']),
+               'lots_with_review_flags': sum(bool(c['flags']) for c in candidates),
+               'overlap_pairs_over_1m2': len(overlap_pairs), 'invalid_polygons': 0,
+               'known_parcel_edges_recovered': edge_count, 'candidate_faces_before_label_filter': len(shapes)}
+    result = {'registration': reg, 'summary': summary,
+              'source_sha256': {name: hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},
+              'limits': 'Document-aligned review candidates. Not field-verified. Homes and earthwork require reassessment. Seven southern survey corners are unlocated on sheet 3. Streets remain manual traces; sewer cross-sheet placement remains approximate.',
+              'lots': sorted(candidates, key=lambda c:c['lot']), 'features': registered_infrastructure(root, reg['coefficients'])}
+    result['streets_review'] = review_streets(result['lots'], result['features'])
+    result['streets_review']['limitations'] = 'Both layers use the same survey-based sheet registration. Streets retain manual-trace uncertainty; centerline overlap still needs source review. Ribbons are illustrative widths, not measured pavement or right of way.'
+    return result, {'source': {'page_bounds_pt':[0,0,2592,1728]}, 'labels': rows, 'candidate_shapes': faces}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=ROOT/'reports/registered')
+    parser.add_argument('--viewer-data', type=Path, help='Optional explicit destination for reviewed preview data')
+    args = parser.parse_args()
+    result, sheet_review = build_candidates()
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output/'registration-review.json').write_text(json.dumps(result,indent=2)+'\n')
+    features = [{'type':'Feature','properties':{k:v for k,v in lot.items() if k!='poly'},
+                 'geometry':mapping(Polygon([(lon,lat) for lat,lon in lot['poly']]))} for lot in result['lots']]
+    (args.output/'registered-lots.geojson').write_text(json.dumps({'type':'FeatureCollection','features':features},indent=2)+'\n')
+    import pymupdf
+    with pymupdf.open(ROOT/sheet.PLAN_PDF) as document:
+        page=document[2];page.remove_rotation();png=page.get_pixmap(alpha=False).tobytes('png')
+    (args.output/'recovered-lots.svg').write_text(identify.review_svg(sheet_review, 'data:image/png;base64,'+base64.b64encode(png).decode()))
+    if args.viewer_data:
+        args.viewer_data.parent.mkdir(parents=True, exist_ok=True)
+        args.viewer_data.write_text(json.dumps(result, separators=(',',':'))+'\n')
+    print(json.dumps({'summary':result['summary'],'registration':result['registration']['metrics']},indent=2))
+
+
+if __name__ == '__main__':
+    main()

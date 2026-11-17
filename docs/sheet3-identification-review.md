@@ -1,4 +1,6 @@
-# PR 4 continuation: identify the candidate lots
+# Initial PR 4 continuation: identify the candidate lots
+
+This records the first identification milestone. The subsequent [registration review](sheet3-registration-review.md) supersedes its 39 unresolved lots and pending-registration status: all 178 now have separate registered preview candidates. The initial identification command still reproduces the counts below.
 
 Reviewed November 16, 2026, from merged baseline `633862a` (PRs 2–4). The source is page 3, sheet SI101, of `inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf`. The drawing is dated March 2014 and shows a nominal scale of 1:1000.
 
@@ -10,7 +12,7 @@ Reviewed November 16, 2026, from merged baseline `633862a` (PRs 2–4). The sour
 - Once the printed labels are attached, 14 faces contain no lot label and two contain two labels each (156/157 and 166/167). These must not be promoted as individual lot boundaries. Some unlabelled candidates are visibly street/other-area faces, so the area filter alone is insufficient.
 - The legacy `.geojson` export contains PDF coordinates, not longitude/latitude. The follow-up adds a warning and source information inside that file, and provides a self-contained SVG plus explicitly named `.sheet.json` for review without a geographic-coordinate assumption.
 
-No viewer polygons, homes, routes, financial assumptions or original source documents were changed in this continuation.
+No viewer polygons, homes, routes, financial assumptions or original source documents were changed in that initial identification milestone.
 
 ## How the new identification works
 
@@ -63,4 +65,4 @@ The overlay was rendered and visually checked at full-sheet scale and in a Phase
 2. Diagnose the 39 open lots and the three area-review candidates against printed dimensions, including frontage curves. Keep uncertain alternatives separately.
 3. Validate shared edges, overlaps, parcel containment, frontage and dimensions before promoting any candidate to the viewer. Rebuild the home placement and earthwork calculation after corrected geometry is accepted.
 
-The main 3D viewer still shows the inherited geometry. This PR completes lot-number identification; it does not claim survey-grade correction or current permit approval.
+At that milestone the 3D viewer still showed inherited geometry. The subsequent continuation adds a separate registered preview; neither milestone establishes field accuracy or current permit approval.

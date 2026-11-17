@@ -19,7 +19,7 @@ To view the preserved baseline directly, serve the repository root and open `/te
 
 ## What is in this repository
 
-- `src/index.html`, `src/styles.css`, `src/viewer.js`, `src/review.js`: editable viewer source. The HTML and JavaScript contain build tokens, so run the build before opening them.
+- `src/index.html`, `src/styles.css`, `src/viewer.js`, `src/review.js`, `src/registered-preview.js`: editable viewer source. The HTML and JavaScript contain build tokens, so run the build before opening them.
 - `src/outline.js`, `src/interaction.js`: small helpers with no browser dependencies (outline geometry, click-versus-drag, lot-number visibility). They are unit-tested in Node.
 - `src/data/`: extracted viewer data; `src/build-manifest.json` maps source and binary assets into the standalone build.
 - `assets/embedded/`, `vendor/`: extracted imagery, terrain data and the original bundled Three.js/OrbitControls, with their existing license notices.
@@ -44,6 +44,7 @@ node --test tests/*.test.cjs
 .venv/bin/python scripts/audit_geometry.py
 .venv/bin/python scripts/extract_sheet_lots.py
 .venv/bin/python scripts/identify_sheet_lots.py
+.venv/bin/python scripts/register_sheet_lots.py
 ```
 
 The audit writes `reports/geometry/audit.json`, `repair-queue.csv`, `homes-outside-lot.csv` and `lots-review.geojson`. Besides lot areas, overlaps and parcel containment, it compares each modeled home with its own lot, measures how much traced street centerline runs inside lots, and totals drawn against plan area per phase. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
@@ -56,7 +57,11 @@ Layout, map interaction and rendering are not covered by the automated checks. T
 
 ## Accuracy and next work
 
-The current audit finds **43 lots needing review**, including 28 with area differences above 20%, 21 overlapping pairs and one lot extending outside the modeled parcel. Those groups overlap. Plan areas and coordinates are inherited and need independent verification. See the [prioritized geometry review](docs/geometry-repair-queue.md).
+The page now opens with **Survey-aligned preview**: 178 recovered, identified candidate lots registered to documented survey corners. There are 175 area agreements within 1%, three area-review lots (182, 183, 197) and three small parcel-edge slivers (187, 188, 193). No candidate overlap exceeds 1 m². Turn the preview off to compare the inherited geometry and its original audit. Candidate geometry is stored separately; homes, pads, cut/fill, the old plan-image overlay and Summary/PDF are unavailable in preview because they have not been reassessed for the moved boundaries.
+
+The seven-point fit is checked against 49 held-out survey corners: 4.6 cm RMS **document agreement, not independent field accuracy**. Seven southern corners remain unlocated on the lotification sheet. Streets and sewer traces use the same new registration but retain their tracing uncertainty. Street centerline inside lots falls from 29.1% to 2.9%; lots 16–21 still need route review. See [the registration review](docs/sheet3-registration-review.md) for provenance, limits and the remaining queue.
+
+The inherited-geometry audit finds **43 lots needing review**, including 28 with area differences above 20%, 21 overlapping pairs and one lot extending outside the modeled parcel. Those groups overlap. Plan areas and coordinates are inherited and need independent verification. See the [prioritized geometry review](docs/geometry-repair-queue.md).
 
 The audit also reports disagreements between layers: 24 of 178 modeled homes extend beyond their own lot, 29% of the traced street centerline runs through lot polygons, and Phase 1 lots are drawn 21% smaller in total than their plan-table areas. These show that the layers disagree, not which one is wrong. The measurements and their limits are in [the roadmap](docs/roadmap.md#findings-from-the-november-16-2026-review).
 
@@ -70,10 +75,23 @@ Keep `main` as the baseline. Work in a descriptive branch, commit related change
 
 Initial baseline imported November 16, 2026. No public license is granted to project documents. Embedded third-party code retains its original license notices.
 
-## Continue from PR 4: identify the recovered lots
+## Initial PR 4 follow-up: identify the recovered lots
 
 Run `.venv/bin/python scripts/identify_sheet_lots.py` to decode the circled lot numbers directly from the sheet's vector glyphs and associate them with candidate shapes. The script writes `reports/sheet3-identified/lot-identification.svg` (a self-contained, zoomable comparison with the original drawing), `lot-identification.csv`, and `identified-lots.sheet.json`.
 
-All 215 circled labels decode; 139 of the 178 deal lots have a one-to-one candidate, including 136 within 1% of the inherited table area. Lots 182, 183 and 197 need area review; another 39 deal lots have no recovered closed candidate. Two faces contain multiple labels and 14 have none, so they are left unassigned. See [the identification review](docs/sheet3-identification-review.md).
+The initial conservative pass decodes all 215 circled labels; 139 of the 178 deal lots have a one-to-one candidate, including 136 within 1% of the inherited table area. Lots 182, 183 and 197 need area review; another 39 deal lots have no recovered closed candidate. Two faces contain multiple labels and 14 have none, so they are left unassigned. See [the identification review](docs/sheet3-identification-review.md).
 
 These outputs use local PDF points, **not geographic coordinates**. Use the SVG for visual comparison. Do not load the sheet JSON or legacy candidate GeoJSON as longitude/latitude, or use these candidates as corrected viewer boundaries before ground registration and dimensional checks.
+
+## Current PR 5 continuation: recover and register all project lots
+
+Run `.venv/bin/python scripts/register_sheet_lots.py` for reproducible review outputs under `reports/registered/`: `registration-review.json`, `registered-lots.geojson` (longitude/latitude, EPSG:4326) and `recovered-lots.svg` (source-sheet coordinates and nominal-scale areas). This second pass retains short edges, follows two explicitly reviewed curved frontages, and joins only documented consecutive parcel corners. It resolves all 178 project lots.
+
+To deliberately refresh the separate checked-in preview after reviewing the outputs:
+
+```sh
+.venv/bin/python scripts/register_sheet_lots.py --viewer-data src/data/registered_candidates.json
+python3 scripts/build.py
+```
+
+Tests fail if checked-in preview data differ from the current source/configuration/scripts. The generator stops on changed source documents, ambiguous project labels, excessive registration residuals, invalid polygons or material lot overlaps. Source files and inherited home/earthwork data remain preserved.

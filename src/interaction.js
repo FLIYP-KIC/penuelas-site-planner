@@ -77,3 +77,9 @@ function terrainSurface(state) {
 function terrainPressed(state) {
   return { satellite: state.satellite && !state.elevation, overlay: state.overlay && !state.elevation, elevation: state.elevation };
 }
+
+/** Keep map picking at the actual hit point; elevation-grid rounding can move a click into a neighboring lot. */
+function terrainHitCoordinates(x,z,meta){
+  return {lon:meta.minlon+((x+meta.W/2)/meta.W)*(meta.maxlon-meta.minlon),
+          lat:meta.maxlat-((z+meta.D/2)/meta.D)*(meta.maxlat-meta.minlat)};
+}

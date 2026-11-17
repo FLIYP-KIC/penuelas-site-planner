@@ -24,3 +24,4 @@ jobs:
       - run: python scripts/audit_geometry.py --output reports/geometry
       - run: python scripts/extract_sheet_lots.py --output reports/sheet3
       - run: python scripts/identify_sheet_lots.py --output reports/sheet3-identified
+      - run: python scripts/register_sheet_lots.py --output reports/registered

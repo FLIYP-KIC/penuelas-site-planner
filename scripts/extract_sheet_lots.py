@@ -141,7 +141,7 @@ def count_table_matches(areas: list[float], table: list[float], tolerance: float
     return matched
 
 
-def read_linework(pdf_path: Path, page_number: int = LOTIFICATION_PAGE) -> list[LineString]:
+def read_linework(pdf_path: Path, page_number: int = LOTIFICATION_PAGE, min_line_pt: float = MIN_LINE_PT) -> list[LineString]:
     """Stroked lines plus the centrelines of heavy filled lines, in unrotated page points."""
     import pymupdf  # imported here so the geometry above can be used and tested without it
 
@@ -159,7 +159,7 @@ def read_linework(pdf_path: Path, page_number: int = LOTIFICATION_PAGE) -> list[
         for path in page.get_drawings():
             runs = [points for points in map(item_points, path['items']) if points]
             if path['type'] in ('s', 'fs'):
-                lines += [line for line in map(LineString, runs) if line.length >= MIN_LINE_PT]
+                lines += [line for line in map(LineString, runs) if line.length >= min_line_pt]
             elif path['type'] == 'f':
                 lines += [line for line in map(centreline, split_subpaths(runs)) if line is not None]
     return lines

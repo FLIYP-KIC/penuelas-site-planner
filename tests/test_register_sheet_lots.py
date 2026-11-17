@@ -1,0 +1,103 @@
+"""Guard document registration, geometry recovery and the checked-in preview data."""
+import json
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'scripts'))
+import register_sheet_lots as register
+from shapely.geometry import Polygon
+from audit_geometry import review_streets
+
+
+class SimilarityTests(unittest.TestCase):
+    def test_recovers_rotation_scale_translation_and_y_reflection(self):
+        expected=[168000,226000,.35,.01]
+        controls=[]
+        for x,y in [(0,0),(200,0),(200,300),(0,300),(90,150)]:
+            e,n=register.project_point([x,y],expected)
+            controls.append(dict(x=x,y=y,E=e,N=n))
+        actual=register.fit_similarity(controls)
+        for a,b in zip(actual,expected):self.assertAlmostEqual(a,b,places=9)
+        self.assertEqual(register.project_point([0,1],[0,0,1,0]),(0,-1))
+
+    def test_rejects_collinear_or_insufficient_controls(self):
+        controls=[dict(x=i*200,y=0,E=i*70,N=0) for i in range(5)]
+        for sample in (controls,controls[:3]):
+            with self.assertRaises(ValueError):register.fit_similarity(sample)
+
+    def test_rejects_revised_source_documents(self):
+        with patch.object(register.hashlib,'sha256') as digest:
+            digest.return_value.hexdigest.return_value='changed'
+            with self.assertRaisesRegex(ValueError,'Source revision changed'):register.registration()
+
+
+class RegisteredPlanTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result,cls.sheet=register.build_candidates()
+        cls.reg,cls.config,cls.drawings,cls.boundary=register.registration()
+
+    def test_controls_have_held_out_checks_and_explicit_unlocated_points(self):
+        self.assertEqual(self.reg['metrics']['fit']['count'],7)
+        self.assertEqual(self.reg['metrics']['check']['count'],49)
+        self.assertLess(self.reg['metrics']['check']['rms_m'],.05)
+        self.assertLess(self.reg['metrics']['check']['max_m'],.08)
+        self.assertEqual(self.reg['unlocated_survey_points'],[42,43,45,46,47,48,49])
+        self.assertAlmostEqual(self.reg['metres_per_point'],.3529873557,places=8)
+
+    def test_fit_does_not_use_check_coordinates(self):
+        controls=[c for c in self.reg['controls'] if c['role']=='fit']
+        self.assertEqual(register.fit_similarity(controls),self.reg['coefficients'])
+
+    def test_curved_frontages_follow_banks_instead_of_shortcut_chord(self):
+        paths={p['seqno']:p for p in self.drawings}
+        for number in self.config['recovery']['curved_strip_path_seqnos']:
+            line=register.capped_strip_centerline(paths[number])
+            self.assertTrue(line.is_simple)
+            self.assertGreater(line.length,120)
+            self.assertGreater(line.length,2*register.math.dist(line.coords[0],line.coords[-1]))
+        with self.assertRaises(ValueError):register.capped_strip_centerline({'items':[('l',(0,0),(50,0))]})
+
+    def test_all_project_lots_have_one_valid_containing_candidate(self):
+        lots=self.result['lots']
+        self.assertEqual({c['lot'] for c in lots},set(range(1,152))|set(range(181,208)))
+        self.assertEqual(len({c['candidate_id'] for c in lots}),178)
+        polygons=[]
+        for c in lots:
+            p=Polygon([register.FROM_GEOGRAPHIC.transform(lon,lat) for lat,lon in c['poly']])
+            self.assertTrue(p.is_valid)
+            self.assertTrue(p.covers(register.Point(register.FROM_GEOGRAPHIC.transform(c['label'][1],c['label'][0]))))
+            self.assertAlmostEqual(p.area,c['registered_area_m2'],delta=.01)
+            polygons.append(p)
+        self.assertFalse(any(a.intersection(b).area>1 for i,a in enumerate(polygons) for b in polygons[i+1:]))
+
+    def test_unresolved_differences_are_retained_not_rescaled_or_clipped(self):
+        s=self.result['summary']
+        self.assertEqual(s['area_agrees_within_one_percent'],175)
+        self.assertEqual(s['area_review_lots'],[182,183,197])
+        self.assertEqual(s['parcel_edge_review_lots'],[187,188,193])
+        self.assertEqual(s['lots_with_review_flags'],6)
+        self.assertEqual(s['known_parcel_edges_recovered'],55)
+        by_id={c['lot']:c for c in self.result['lots']}
+        self.assertLess(by_id[183]['area_difference_pct'],-4)
+        self.assertGreater(by_id[187]['outside_parcel_m2'],1)
+
+    def test_viewer_data_matches_reproducible_candidate_build(self):
+        self.assertEqual(json.loads((ROOT/'src/data/registered_candidates.json').read_text()),self.result)
+
+    def test_infrastructure_retains_source_identity_and_uncertainty(self):
+        original=json.loads((ROOT/'infrastructure-review.json').read_text())['features']
+        self.assertEqual(len(original),len(self.result['features']))
+        for old,new in zip(original,self.result['features']):
+            self.assertEqual({k:v for k,v in old.items() if k!='coordinates'},{k:v for k,v in new.items() if k!='coordinates'})
+            self.assertEqual(len(old['coordinates']),len(new['coordinates']))
+        result=review_streets(self.result['lots'],self.result['features'])
+        self.assertEqual(result['summary'],{'street_length_m':2771.6,'inside_lots_m':79.8,'inside_lots_pct':2.9,'lots_crossed':6})
+        self.assertEqual([r['lot'] for r in result['lots']],[16,17,18,19,20,21])
+        self.assertEqual(self.result['streets_review']['summary'],result['summary'])
+
+
+if __name__=='__main__':unittest.main()
