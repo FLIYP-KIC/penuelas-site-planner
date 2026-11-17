@@ -32,7 +32,7 @@ To view the preserved baseline directly, serve the repository root and open `/te
 
 ## Validate and audit
 
-Python 3.12 and Node 22 are used in CI. Only the geometry audit needs extra Python packages.
+Python 3.12 and Node 22 are used in CI. Only the geometry audit and the sheet extraction need extra Python packages. The extraction reads the drawing PDF with PyMuPDF, which is AGPL-licensed; it is used here as a private analysis tool and is not part of the viewer build.
 
 ```sh
 python3 -m venv .venv
@@ -42,9 +42,12 @@ python3 -m venv .venv
 node tests/validate-viewer.cjs
 node --test tests/*.test.cjs
 .venv/bin/python scripts/audit_geometry.py
+.venv/bin/python scripts/extract_sheet_lots.py
 ```
 
 The audit writes `reports/geometry/audit.json`, `repair-queue.csv`, `homes-outside-lot.csv` and `lots-review.geojson`. Besides lot areas, overlaps and parcel containment, it compares each modeled home with its own lot, measures how much traced street centerline runs inside lots, and totals drawn against plan area per phase. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
+
+`extract_sheet_lots.py` recovers candidate lot shapes from the vector linework of the lotification sheet and writes `reports/sheet3/candidate-shapes.geojson` and `summary.json`. The shapes are in sheet coordinates, with no lot numbers and no ground position, and nothing in the inherited lot files changes. It currently recovers 189 lot-sized shapes, 146 of which match a deal-lot plan-table area within 1%.
 
 The source migration was verified byte-identical to preserved Step 13 at commit `75a65d6`. The viewer has changed intentionally since then, so `python3 scripts/build.py --verify-baseline` now reports a difference; it is kept only for checking that historical commit.
 
