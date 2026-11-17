@@ -36,7 +36,8 @@ The home footprint is the one the viewer models: a 7.70 × 10.52 m body plus a 5
 Other findings:
 
 - **No CAD is available.** The owner confirmed this on November 16, 2026, so the engineer's PDF is the best geometry source on hand.
-- **Sheet 3 of the PDF is true vector linework**, with printed dimensions on lot edges and bearings on streets. A first attempt to build closed lot polygons from it recovered only 5 lot-sized shapes: 780 of 1,796 long line ends stop more than about 1 m short of the next line. Recovering lots from the vectors needs purpose-built gap closing and has not been shown to work yet.
+- **Sheet 3 of the PDF is true vector linework at 1:1000**, with printed dimensions on lot edges and bearings on streets. Coordinates appear snapped to a 0.24 pt grid, about 8.5 cm on the ground.
+- **Lot shapes can be recovered from it, partly, so far.** Lot side and rear lines are stroked, but frontage lines are drawn as thin filled shapes, which is why a first attempt using stroked lines alone closed only 5 lots. A second exploratory pass that also takes the centerline of those filled shapes produced 82–87 lot-sized shapes, of which 50–54 match a plan-table area within 1%, including 41 of the 70 standard 312 m² lots. The sheet shows 215 lots. This was a one-off experiment, not repository code: it does not yet assign lot numbers, register to ground coordinates, or deal with dimension and label linework that splits or merges the remaining lots.
 - **Cut, fill, pad elevations and home positions cannot be regenerated.** `project.json` points to scripts under `hidden_files/terrain_work/` that are not in the repository. These values will be stale once lot boundaries move.
 - **The terrain is displayed on a 300 × 349 grid** (about 4.3 m cells) with nearest-cell lookup, although the source DEM is 1 m.
 - **Imagery is about 1 m per pixel** across a 1.27 × 1.55 km frame, so it blurs at lot level.
@@ -44,7 +45,7 @@ Other findings:
 
 ## Next: lot accuracy
 
-1. Recover lot boundaries from the sheet 3 vectors. Close line-end gaps deliberately, build polygons, and match each to a lot number.
+1. Recover lot boundaries from the sheet 3 vectors as tested repository code: stroked lines plus the centerlines of the filled frontage lines, with label and dimension linework filtered out. Build polygons and match each to a lot number.
 2. Register sheet 3 to the 63 surveyed boundary points, which carry printed coordinates, if the same corners can be identified on the sheet. Record the control points and residuals. Existing traced lot centers cannot validate the same lot positions.
 3. Validate every candidate lot against its printed area and edge dimensions. Store candidates separately with source page, control points and residuals. Do not scale lots solely to match area or clip them into the parcel.
 4. Review shared edges, frontage and road space as a connected block, starting with lots 187, 33, 67, 68 and 47 and overlap clusters 27–34 and 64–85. Validate areas, overlap, containment, dimensions and lot count before promoting changes.
