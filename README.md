@@ -43,6 +43,7 @@ node tests/validate-viewer.cjs
 node --test tests/*.test.cjs
 .venv/bin/python scripts/audit_geometry.py
 .venv/bin/python scripts/extract_sheet_lots.py
+.venv/bin/python scripts/identify_sheet_lots.py
 ```
 
 The audit writes `reports/geometry/audit.json`, `repair-queue.csv`, `homes-outside-lot.csv` and `lots-review.geojson`. Besides lot areas, overlaps and parcel containment, it compares each modeled home with its own lot, measures how much traced street centerline runs inside lots, and totals drawn against plan area per phase. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
@@ -68,3 +69,11 @@ The next implementation sequence is documented in [the roadmap](docs/roadmap.md)
 Keep `main` as the baseline. Work in a descriptive branch, commit related changes, and open a PR with the problem, behavior change, validation and remaining uncertainty. Preserve original sources and record provenance for derived geometry. PRs remain open for review until merging is requested. Do not enable public hosting or change repository visibility without explicit direction.
 
 Initial baseline imported November 16, 2026. No public license is granted to project documents. Embedded third-party code retains its original license notices.
+
+## Continue from PR 4: identify the recovered lots
+
+Run `.venv/bin/python scripts/identify_sheet_lots.py` to decode the circled lot numbers directly from the sheet's vector glyphs and associate them with candidate shapes. The script writes `reports/sheet3-identified/lot-identification.svg` (a self-contained, zoomable comparison with the original drawing), `lot-identification.csv`, and `identified-lots.sheet.json`.
+
+All 215 circled labels decode; 139 of the 178 deal lots have a one-to-one candidate, including 136 within 1% of the inherited table area. Lots 182, 183 and 197 need area review; another 39 deal lots have no recovered closed candidate. Two faces contain multiple labels and 14 have none, so they are left unassigned. See [the identification review](docs/sheet3-identification-review.md).
+
+These outputs use local PDF points, **not geographic coordinates**. Use the SVG for visual comparison. Do not load the sheet JSON or legacy candidate GeoJSON as longitude/latitude, or use these candidates as corrected viewer boundaries before ground registration and dimensional checks.

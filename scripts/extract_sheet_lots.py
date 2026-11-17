@@ -190,7 +190,7 @@ def main() -> None:
     features = [{'type': 'Feature', 'properties': {'area_m2': shape['area_m2']}, 'geometry': shape['geometry']}
                 for shape in result['shapes']]
     (args.output / 'candidate-shapes.geojson').write_text(
-        json.dumps({'type': 'FeatureCollection', 'features': features}, indent=2) + '\n')
+        json.dumps({'type': 'FeatureCollection', 'coordinate_space': 'Unrotated PDF points, y down; NOT longitude/latitude or RFC 7946 GeoJSON', 'source': result['source'], 'features': features}, indent=2) + '\n')
     report = {key: value for key, value in result.items() if key != 'shapes'}
     (args.output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report['summary'], indent=2))
