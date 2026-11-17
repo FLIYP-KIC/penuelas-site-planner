@@ -21,4 +21,4 @@ node tests/validate-viewer.cjs
 node --test tests/*.test.cjs
 ```
 
-Validation checks source hashes, all 178 lot IDs, rendered yaw/envelope agreement, containment of the home and front-allowance envelopes, preservation of geometry flags, overlap and orientation reporting. CI also regenerates placements for comparison, with numerical rounding to seven decimal places for platform arithmetic.
+Validation checks source hashes, all 178 lot IDs, rendered yaw/envelope agreement, containment of the home and front-allowance envelopes, preservation of geometry flags, overlap and orientation reporting. CI also regenerates placements for comparison, allowing 1e-8 absolute numerical roundoff in metre coordinates and 1e-11 degrees in latitude/longitude.

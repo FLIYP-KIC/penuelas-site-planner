@@ -99,11 +99,19 @@ if __name__=='__main__':
     target=ROOT/'src/data/aligned_homes.json'
     if args.check:
         saved=json.loads(target.read_text())
-        def rounded(value):
-            if isinstance(value,float):return round(value,7)
-            if isinstance(value,list):return [rounded(item) for item in value]
-            if isinstance(value,dict):return {key:rounded(item) for key,item in value.items()}
-            return value
-        if rounded(saved)!=rounded(result):raise SystemExit('Aligned home placement data changed. Review and regenerate.')
+        def differences(a, b, path='homes'):
+            if isinstance(a, dict) and isinstance(b, dict) and a.keys()==b.keys():
+                return [d for key in a for d in differences(a[key],b[key],f'{path}.{key}')]
+            if isinstance(a, list) and isinstance(b, list) and len(a)==len(b):
+                return [d for i,(x,y) in enumerate(zip(a,b)) for d in differences(x,y,f'{path}[{i}]')]
+            if isinstance(a, float) and isinstance(b, float):
+                tolerance = 1e-11 if path.endswith(('.lat','.lon')) else 1e-8
+                if math.isclose(a,b,rel_tol=0,abs_tol=tolerance):return []
+            if a==b:return []
+            return [f'{path}: saved={a!r}, rebuilt={b!r}']
+        changed=differences(saved,result)
+        if changed:
+            print('\n'.join(changed[:10]))
+            raise SystemExit('Aligned home placement data changed. Review and regenerate.')
     else:target.write_text(json.dumps(result,separators=(',',':'))+'\n')
     print(json.dumps(result['summary']))
