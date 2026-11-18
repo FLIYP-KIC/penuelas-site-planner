@@ -11,16 +11,26 @@ from pathlib import Path
 
 from pyproj import Transformer
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, mapping
+from shapely.ops import unary_union
 
 import extract_sheet_lots as sheet
 import identify_sheet_lots as identify
+import read_sheet_dimensions as dimensions
+import street_midlines
 from audit_geometry import review_streets
+from clean_lot_outlines import clean_outline
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = 'scripts/data/sheet3-survey-controls.json'
 TO_GEOGRAPHIC = Transformer.from_crs('EPSG:32161', 'EPSG:4326', always_xy=True)
 FROM_GEOGRAPHIC = Transformer.from_crs('EPSG:4326', 'EPSG:32161', always_xy=True)
 MIN_RECOVERY_STROKE_PT = 1.0
+STREET_END_CLEARANCE_M = 3.0  # a centerline this close to a lot has run past the end of the street
+STREET_JOIN_REACH_M = 9.0
+DASH_LENGTH_PT = (8, 45)  # the drawn centerline dashes on sheet 3
+DASH_LAST_SEQNO = 3500
+DASH_CHECK_REACH_M = 3.0
+DASH_MIN_LOT_CLEARANCE_M = 3.2
 
 
 def fit_similarity(controls):
@@ -41,6 +51,14 @@ def project_point(point, coefficients):
     tx, ty, a, b = coefficients
     x, y = point
     return tx+a*x+b*y, ty+b*x-a*y
+
+
+def sheet_point(lat, lon, coefficients):
+    """The sheet position of a geographic coordinate."""
+    tx, ty, a, b = coefficients
+    east, north = FROM_GEOGRAPHIC.transform(lon, lat)
+    size = a*a+b*b
+    return ((a*(east-tx)+b*(north-ty))/size, (b*(east-tx)-a*(north-ty))/size)
 
 
 def geographic(point, coefficients):
@@ -136,7 +154,10 @@ def recover_shapes(root, config, drawings, boundary):
              for a, b in zip(boundary, boundary[1:]+boundary[:1]) if a['pt'] in points and b['pt'] in points]
     paths = {p['seqno']: p for p in drawings}
     curves = [capped_strip_centerline(paths[number]) for number in config['recovery']['curved_strip_path_seqnos']]
-    lines = sheet.read_linework(root / sheet.PLAN_PDF, min_line_pt=MIN_RECOVERY_STROKE_PT)
+    recovery = config['recovery']
+    skipped, hatch = set(recovery['excluded_path_seqnos']), recovery['hatch_fill_start_seqno']
+    lines = sheet.read_linework(root / sheet.PLAN_PDF, min_line_pt=MIN_RECOVERY_STROKE_PT,
+                                keep=lambda path: path['seqno'] not in skipped and path['seqno'] < hatch)
     return sheet.lot_sized(sheet.candidate_faces(lines+edges+curves)), len(edges)
 
 
@@ -242,6 +263,62 @@ def align_calle_1_junction(root, drawings, coefficients, features):
     return round(former_gap, 2)
 
 
+def drawn_centerline_dashes(drawings, lots, metres_per_point):
+    """The dashed centerlines drawn on sheet 3, kept clear of the lot lines."""
+    dashes = []
+    for path in drawings:
+        if path['type'] != 's' or path['seqno'] >= DASH_LAST_SEQNO or len(path['items']) != 1:
+            continue
+        item = path['items'][0]
+        if item[0] == 'l':
+            dash = LineString([tuple(item[1]), tuple(item[2])])
+        elif item[0] == 'c':
+            dash = LineString(sheet.flatten_curve(*[tuple(point) for point in item[1:5]]))
+        else:
+            continue
+        if DASH_LENGTH_PT[0] <= dash.length <= DASH_LENGTH_PT[1] and dash.distance(lots)*metres_per_point >= DASH_MIN_LOT_CLEARANCE_M:
+            dashes.append(dash)
+    return dashes
+
+
+def dash_agreement(line, dashes, metres_per_point):
+    """How far the centerline runs from the dashes the engineer drew along the same street."""
+    offsets = sorted(line.distance(dash.interpolate(.5, normalized=True))*metres_per_point for dash in dashes)
+    offsets = [offset for offset in offsets if offset <= DASH_CHECK_REACH_M]
+    if not offsets:
+        return {'dashes_checked': 0, 'median_offset_m': None}
+    return {'dashes_checked': len(offsets), 'median_offset_m': round(offsets[len(offsets)//2], 3)}
+
+
+def center_streets(features, lots, neighbours, config, reg, drawings):
+    """Move every street trace midway between the printed lot frontages on each side of it."""
+    coefficients, scale = reg['coefficients'], reg['metres_per_point']
+    widths = config['recovery']['street_half_width_m']
+    blockers = [*lots, *neighbours]
+    edges = street_midlines.boundary_edges(blockers)
+    occupied = unary_union(lots)
+    streets = {f['name']: f for f in features if f['kind'] == 'street'}
+    lines = {}
+    for name, feature in streets.items():
+        guide = LineString([sheet_point(lat, lon, coefficients) for lat, lon in feature['coordinates']])
+        if name == 'Calle 2':
+            lines[name] = guide  # already follows its printed stations
+            continue
+        centered = street_midlines.midline(guide, edges, widths.get(name, widths['default']), scale)
+        lines[name] = street_midlines.trim_close_ends(centered, occupied, STREET_END_CLEARANCE_M, scale)
+    joined = street_midlines.connect_ends(lines, STREET_JOIN_REACH_M, scale)
+    joined['Calle 2'] = lines['Calle 2']
+    joined['Calle 1'] = street_midlines.through_point(joined['Calle 1'], Point(lines['Calle 2'].coords[-1]), scale)
+    dashes = drawn_centerline_dashes(drawings, occupied, scale)
+    check = {}
+    for name, line in joined.items():
+        check[name] = dash_agreement(line, dashes, scale)
+        if name != 'Calle 2':
+            streets[name]['coordinates'] = [geographic(point, coefficients) for point in line.coords]
+            streets[name]['note'] = 'Centered between the lot frontages printed on sheet 3 and checked against its drawn centerline dashes.'
+    return check
+
+
 def review_registered_streets(lots, features, legacy_calle_2):
     """Compare the source-backed correction to the same map with the older route."""
     comparison = [legacy_calle_2 if f['name'] == 'Calle 2' else f for f in features]
@@ -272,26 +349,37 @@ def build_candidates(root=ROOT):
     rows, faces = identify.associate_labels(shapes, labels, table)
     face_by_id = {face['candidate_id']: face for face in faces}
     parcel = Polygon([(p['E'], p['N']) for p in boundary])
-    projected, candidates = {}, []
+    projected, outlines, candidates = {}, {}, []
+    printed_areas = config['recovery']['printed_area_lots']
+    tolerance = reg['metrics']['check']['max_m']
     for row in rows:
         if not row['deal_lot']:
             continue
         if row['candidate_id'] is None:
             raise ValueError(f'Lot {row["lot"]} is unresolved; preserve the previously published review data')
-        ring = face_by_id[row['candidate_id']]['geometry']['coordinates'][0]
+        drawn = Polygon(face_by_id[row['candidate_id']]['geometry']['coordinates'][0])
+        outline, repairs = clean_outline(drawn, reg['metres_per_point'])
+        area_change = (outline.area-drawn.area)*reg['metres_per_point']**2
+        outlines[row['lot']] = outline
+        ring = list(outline.exterior.coords)
         polygon = Polygon([project_point(p, reg['coefficients']) for p in ring])
         if not polygon.is_valid:
             raise ValueError(f'Invalid registered polygon for lot {row["lot"]}')
         projected[row['lot']] = polygon
         outside = polygon.difference(parcel).area
         max_outside = max(Point(p).distance(parcel) for p in polygon.exterior.coords)
-        delta = 100*(polygon.area/row['plan_area_m2']-1)
-        flags = (['area_review'] if abs(delta)>1 else []) + (['parcel_edge_review'] if outside>1 else [])
+        printed = printed_areas.get(str(row['lot']))
+        reference = printed['printed_area_m2'] if printed else row['plan_area_m2']
+        delta = 100*(polygon.area/reference-1)
+        # A sliver no wider than the survey check residual cannot be told apart from drawing precision.
+        flags = (['area_review'] if abs(delta)>1 else []) + (['parcel_edge_review'] if outside>1 and max_outside>tolerance else [])
         candidate = {'lot': row['lot'], 'phase': 1 if row['lot']>=181 else 2,
                      'poly': [geographic(p, reg['coefficients']) for p in ring[:-1]],
                      'label': geographic(row['center_pt'], reg['coefficients']),
                      'candidate_id': row['candidate_id'], 'source_page': 3,
                      'plan_area_m2': row['plan_area_m2'], 'registered_area_m2': round(polygon.area, 2),
+                     'area_basis': 'printed_dimensions' if printed else 'plan_table', 'reference_area_m2': reference,
+                     'outline_repairs': repairs, 'outline_area_change_m2': round(area_change, 2),
                      'area_difference_pct': round(delta, 3), 'outside_parcel_m2': round(outside, 3),
                      'max_vertex_outside_m': round(max_outside, 4), 'flags': flags}
         candidates.append(candidate)
@@ -302,25 +390,36 @@ def build_candidates(root=ROOT):
                      for a in sorted(projected) for b in sorted(projected) if a<b and projected[a].intersection(projected[b]).area>1]
     if overlap_pairs:
         raise ValueError('Registered candidate lots have material overlaps')
-    files = [sheet.PLAN_PDF, 'survey-boundary.json', CONFIG, identify.TEMPLATES_FILE, *sheet.LOT_FILES,
-             'infrastructure-review.json', 'scripts/audit_geometry.py', 'scripts/register_sheet_lots.py', 'scripts/extract_sheet_lots.py', 'scripts/identify_sheet_lots.py']
+    files = [sheet.PLAN_PDF, 'survey-boundary.json', CONFIG, identify.TEMPLATES_FILE, dimensions.TEMPLATES_FILE, *sheet.LOT_FILES,
+             'infrastructure-review.json', 'scripts/audit_geometry.py', 'scripts/register_sheet_lots.py', 'scripts/extract_sheet_lots.py',
+             'scripts/identify_sheet_lots.py', 'scripts/clean_lot_outlines.py', 'scripts/street_midlines.py', 'scripts/read_sheet_dimensions.py']
     summary = {'project_lots': len(candidates), 'area_agrees_within_one_percent': sum('area_review' not in c['flags'] for c in candidates),
                'area_review_lots': sorted(c['lot'] for c in candidates if 'area_review' in c['flags']),
                'parcel_edge_review_lots': sorted(c['lot'] for c in candidates if 'parcel_edge_review' in c['flags']),
                'lots_with_review_flags': sum(bool(c['flags']) for c in candidates),
                'overlap_pairs_over_1m2': len(overlap_pairs), 'invalid_polygons': 0,
-               'known_parcel_edges_recovered': edge_count, 'candidate_faces_before_label_filter': len(shapes)}
+               'known_parcel_edges_recovered': edge_count, 'candidate_faces_before_label_filter': len(shapes),
+               'lots_with_repaired_corners': sum(bool(c['outline_repairs']) for c in candidates),
+               'printed_area_lots': sorted(c['lot'] for c in candidates if c['area_basis'] == 'printed_dimensions'),
+               'parcel_slivers_within_document_tolerance': sorted(c['lot'] for c in candidates if c['outside_parcel_m2'] > 1 and 'parcel_edge_review' not in c['flags'])}
     result = {'registration': reg, 'summary': summary,
               'source_sha256': {name: hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},
-              'limits': 'Document-aligned review candidates. Not field-verified. Homes and earthwork require reassessment. Seven southern survey corners are unlocated on sheet 3. Calle 2 follows drawing centerlines. Other streets and sanitary routes remain approximate.',
+              'limits': 'Document-aligned review candidates. Not field-verified. Homes and earthwork require reassessment. Seven southern survey corners are unlocated on sheet 3. Streets follow the printed lot frontages and drawn centerlines. Sanitary routes remain approximate.',
               'lots': sorted(candidates, key=lambda c:c['lot']), 'features': registered_infrastructure(root, reg['coefficients'])}
     calle_2 = next(f for f in result['features'] if f['name'] == 'Calle 2')
     legacy_calle_2 = dict(calle_2)
     calle_2.update(reviewed_calle_2(root, drawings, reg['coefficients']))
     former_gap = align_calle_1_junction(root, drawings, reg['coefficients'], result['features'])
+    neighbours = [Polygon(face_by_id[row['candidate_id']]['geometry']['coordinates'][0])
+                  for row in rows if not row['deal_lot'] and row['candidate_id']]
+    centerline_check = center_streets(result['features'], list(outlines.values()), neighbours, config, reg, drawings)
     result['streets_review'] = review_registered_streets(result['lots'], result['features'], legacy_calle_2)
+    result['streets_review']['centerline_check'] = centerline_check
+    labels_read = dimensions.read_dimension_labels(drawings, root)
+    comparison = dimensions.compare_lots(outlines, labels_read, reg['metres_per_point'])
+    result['dimension_review'] = {'labels_read': len(labels_read), **dimensions.summarize(comparison)}
     result['streets_review']['calle_2']['former_gap_to_calle_1_trace_m'] = former_gap
-    result['streets_review']['limitations'] = 'Calle 1 at Calle 2 follows matched centerline dashes. Their common vertex is within 0.10 m of the source line. Outer bends and other routes retain manual-trace uncertainty.'
+    result['streets_review']['limitations'] = 'Centerlines sit midway between the lot frontages printed on sheet 3. Calle 2 follows its printed stations. Ribbons are illustrative widths, not measured pavement.'
     return result, {'source': {'page_bounds_pt':[0,0,2592,1728]}, 'labels': rows, 'candidate_shapes': faces}
 
 

@@ -1,36 +1,184 @@
 {
   "source_page": 3,
   "sheet": "SI101",
-  "lots": {
+  "lots": {},
+  "resolved": {
     "182": {
-      "finding": "The printed sides read 22.38 m, 20.79 m and 28.61 m, with a 12.38 m curved frontage. The recovered west edge sits inside the heavy printed line. The original 28.61 m side measures 28.62 m end to end, compared with about 28.02 m on the recovered shape.",
-      "next": "Review the shared west edge for lots 181–184 against the source vectors before changing either parcel.",
-      "source_paths": [2191, 2193]
+      "finding": "The recovered west edge had followed a thin line about 0.55 m inside the heavy boundary.",
+      "outcome": "The edge now reaches the heavy line, where the printed 28.61 m side ends. The area is within 1% of the plan table.",
+      "source_paths": [
+        2062,
+        2191,
+        2193
+      ]
     },
     "183": {
-      "finding": "The printed sides read 26.86 m, 29.46 m and 20.79 m. The street edge is labeled 2.65 m and 8.94 m. The recovered west edge sits inside the heavy line, and the frontage trace follows some of the 2.65 m callout arrow. The original 29.46 m side measures 29.47 m end to end.",
-      "next": "Separate the dimension arrow from the frontage and review the west edge with lots 181–184.",
-      "source_paths": [2193, 2194]
+      "finding": "The west edge followed the same thin line, and the frontage picked up a 2.65 m dimension arrow.",
+      "outcome": "The edge now reaches the heavy line and the arrow is removed. The area is within 1% of the plan table.",
+      "source_paths": [
+        2062,
+        2193,
+        2194
+      ]
     },
     "187": {
-      "finding": "The long side is labeled 47.61 m and the curved frontage 15.56 m. The recovered area differs from the table by 0.12 m². The outside strip reaches 5.2 cm at the farthest outside vertex, within the magnitude of the document alignment residuals.",
-      "next": "Confirm the parcel edge with the survey record.",
+      "finding": "The lot extends 1.9 m² past the transcribed parcel line, at most 5.2 cm at any corner.",
+      "outcome": "This is smaller than the 7.8 cm largest survey check residual, so it is within drawing precision. The outline is not clipped.",
       "source_paths": []
     },
     "188": {
-      "finding": "The printed 19.31 m divider measures 19.29 m in the source vectors. The outside strip reaches 6.6 cm at the farthest outside vertex, within the magnitude of the document alignment residuals.",
-      "next": "Confirm the parcel edge and shared divider with lot 187.",
-      "source_paths": [2192]
+      "finding": "The lot extends 1.2 m² past the transcribed parcel line, at most 6.6 cm at any corner.",
+      "outcome": "This is smaller than the 7.8 cm largest survey check residual, so it is within drawing precision. The outline is not clipped.",
+      "source_paths": [
+        2192
+      ]
     },
     "193": {
-      "finding": "The 39.92 m side measures approximately 39.98 m on the recovered shape. The outer corner follows the dashed parcel line and the street edge follows the cul-de-sac curve. The outside strip reaches 2.4 cm at the farthest outside vertex.",
-      "next": "Confirm the dashed parcel edge and north curve against the survey record.",
+      "finding": "The lot extends 1.1 m² past the transcribed parcel line, at most 2.4 cm at any corner.",
+      "outcome": "This is smaller than the 7.8 cm largest survey check residual, so it is within drawing precision. The outline is not clipped.",
       "source_paths": []
     },
     "197": {
-      "finding": "Sheet 3 prints 27.00 m by 13.50 m, street tangents of 10.00 m and 23.50 m, and a 5.50 m corner arc. A right-angle layout with a 3.50 m radius implies about 361.87 m², while the table prints 351.87 m². The 358.64 m² recovered outline also picks up parts of two dimension marks.",
-      "next": "Confirm the intended table area and extract the corner without the dimension marks.",
-      "source_paths": [1710]
+      "finding": "The area table prints 351.87 m². The printed sides of 27.00 m and 13.50 m with a 3.50 m corner radius give 361.87 m².",
+      "outcome": "The printed dimensions are used, as the owner directed on November 18, 2026. The table's Phase 1 total includes the 351.87 m² value, so the engineer should confirm which figure is intended. Dimension marks were removed from the outline.",
+      "source_paths": [
+        1710
+      ]
     }
-  }
+  },
+  "dimension_notes": [
+    {
+      "lot": 27,
+      "printed_m": 7.49,
+      "status": "measurement",
+      "note": "The measured straight run continues into the gentle arc beside it. The outline follows the drawn line.",
+      "edges": 1
+    },
+    {
+      "lot": 32,
+      "printed_m": 9.24,
+      "status": "printed_in_pieces",
+      "note": "The curve is printed as 9.24 m and 2.73 m, 11.97 m in total. It measures 11.96 m.",
+      "edges": 1
+    },
+    {
+      "lot": 33,
+      "printed_m": 30.09,
+      "status": "confirm",
+      "note": "This edge lies on the surveyed parcel line and measures 34.11 m against 30.09 m printed. The area agrees with the plan table, so the drawn line is kept.",
+      "edges": 1
+    },
+    {
+      "lot": 53,
+      "printed_m": 17.54,
+      "status": "confirm",
+      "note": "The curve measures 15.46 m against 17.54 m printed. The outline follows the drawn line and the area is within 0.2% of the plan table.",
+      "edges": 1
+    },
+    {
+      "lot": 53,
+      "printed_m": 47.17,
+      "status": "confirm",
+      "note": "The south edge measures 45.21 m against 47.17 m printed. The outline follows the drawn line and the area is within 0.2% of the plan table.",
+      "edges": 1
+    },
+    {
+      "lot": 54,
+      "printed_m": 31.21,
+      "status": "printed_in_pieces",
+      "note": "The edge is printed as 31.21 m plus a 2.48 m callout, 33.69 m in total. It measures 33.68 m.",
+      "edges": 1
+    },
+    {
+      "lot": 57,
+      "printed_m": 11.52,
+      "status": "printed_in_pieces",
+      "note": "The S-curve is printed in three pieces of 5.46 m, 11.52 m and 7.20 m, and is measured in different pieces.",
+      "edges": 1
+    },
+    {
+      "lot": 58,
+      "printed_m": 16.37,
+      "status": "printed_in_pieces",
+      "note": "The edge is printed as 16.37 m plus callouts of 3.59 m and 4.06 m, 24.02 m in total. It measures 24.09 m.",
+      "edges": 1
+    },
+    {
+      "lot": 67,
+      "printed_m": 7.96,
+      "status": "measurement",
+      "note": "The 7.96 m label belongs to lot 68. Lot 67's frontage is printed as 14.24 m, part straight and part curved.",
+      "edges": 1
+    },
+    {
+      "lot": 68,
+      "printed_m": 7.96,
+      "status": "printed_in_pieces",
+      "note": "The curve is printed as 7.96 m plus a 3.04 m callout, 11.00 m in total. It measures 10.90 m.",
+      "edges": 1
+    },
+    {
+      "lot": 70,
+      "printed_m": 11.71,
+      "status": "printed_in_pieces",
+      "note": "The edge is printed as 11.71 m plus a 1.30 m callout, 13.01 m in total. It measures 13.01 m.",
+      "edges": 1
+    },
+    {
+      "lot": 79,
+      "printed_m": 20.5,
+      "status": "measurement",
+      "note": "The difference of 15.4 cm sits just past the 15 cm reporting limit, at an arrowhead.",
+      "edges": 1
+    },
+    {
+      "lot": 124,
+      "printed_m": 20.5,
+      "status": "measurement",
+      "note": "A tick mark where the corner arc starts shortens the measured straight run. The outline follows the drawn line.",
+      "edges": 1
+    },
+    {
+      "lot": 130,
+      "printed_m": 17.54,
+      "status": "measurement",
+      "note": "The straight run ends where the large corner arc begins, so its measured length is shorter than the printed side. The outline follows the drawn line.",
+      "edges": 1
+    },
+    {
+      "lot": 183,
+      "printed_m": 8.94,
+      "status": "printed_in_pieces",
+      "note": "The curve is printed as 8.94 m plus a 2.65 m callout, 11.59 m in total. It measures 11.53 m.",
+      "edges": 1
+    },
+    {
+      "lot": 186,
+      "printed_m": 12.31,
+      "status": "measurement",
+      "note": "The difference of 15.1 cm sits just past the 15 cm reporting limit.",
+      "edges": 1
+    },
+    {
+      "lot": 188,
+      "printed_m": 6.57,
+      "status": "printed_in_pieces",
+      "note": "The frontage is printed as 6.57 m and 7.65 m. A hatch mark interrupts the measured curve, so the two lengths cannot be compared one for one.",
+      "edges": 1
+    },
+    {
+      "lot": 188,
+      "printed_m": 7.65,
+      "status": "printed_in_pieces",
+      "note": "The frontage is printed as 6.57 m and 7.65 m. A hatch mark interrupts the measured curve, so the two lengths cannot be compared one for one.",
+      "edges": 1
+    },
+    {
+      "lot": 189,
+      "printed_m": 11.54,
+      "status": "confirm",
+      "note": "The rear edge measures 11.01 m against 11.54 m printed. The outline follows the drawn line and the area agrees with the plan table.",
+      "edges": 1
+    }
+  ]
 }

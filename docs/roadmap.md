@@ -6,7 +6,7 @@ Updated November 18, 2026. The project is a private 3D planning and evidence vie
 
 This is the active sequence agreed with the owner. Use it for PR scope and handoffs. Mark a task complete only when its listed evidence is recorded here or in the linked review.
 
-1. **Align the plan image and finish lot/street review.** Sheet 3 overlay and Calle 2 are built. Calle 1 at Calle 2 now follows centerline dashes matched on sheets 3 and 5, with a shared intersection vertex. Remaining geometry work covers the west edge of lots 181–184, dimension marks on 183/197, confirmation of lot 197’s table area, and survey ties for 187/188/193. Review outer street bends and all affected shared edges. Acceptance includes lot counts, areas, validity, overlap, containment and printed-dimension comparison. Field verification remains outstanding.
+1. **Align the plan image and finish lot/street review. Complete in PR 5.** All 178 lots, the street centerlines and the printed-dimension comparison are done. Evidence is in the [registration review](sheet3-registration-review.md#step-1-result-november-18-2026). Printed lengths on lots 33, 53 and 189 are listed for the engineer to confirm.
 2. **Rebuild home placement and grading.** Restore the placement and earthwork methods in the repository. Position the Kahlua footprint using reviewed frontage and source setback rules, check driveway access and house/lot containment, then derive pad elevations and cut/fill from the available DEM and grading sheets. Show placement failures and assumptions. Concept homes now face each lot's street frontage on the aligned view, with containment checks. Lot 53 needs orientation review. Finish setback verification, driveway access and design pad/earthwork checks before treating placements as accepted. The new site-cost workbook supports later pricing once scope and quantities are reconciled.
 3. **Complete infrastructure layers.** Validate the sanitary sheet/profile registration and transcribe supported sizes, slopes and inverts. Add storm drainage, potable water, electrical routes and easements from the source sheets. Record planned/existing status where evidenced and keep unknowns visible.
 4. **Close permit and financing gaps in parallel.** Verify current issued documents, Phase 2 commencement conditions and the Kahlua/TIPS building-system question. Reconcile both monthly financial workbooks, including the pending draw assumptions identified in Muse’s handoff. Build the 151-home site estimate from quantities and the new rates, then reconcile it with existing infrastructure/pad budgets. See [site cost intake](site-cost-intake.md).
@@ -19,28 +19,13 @@ This is the active sequence agreed with the owner. Use it for PR scope and hando
 - No field check is available. Results remain document-based.
 - PR 5 stays open until step 1 is complete and checked.
 
-### Step 1 status: proven in prototypes, not yet in the viewer
-
-Prototypes are in `build-notes/step1-prototypes/`. The viewer data has not changed.
-
-| Item | Prototype result |
-|---|---|
-| Lots 182 and 183 | Leaving out drawing path 2062, a thin line inside the heavy west boundary, brings both within 1% of the table |
-| Hatched marks and dimension ticks | Leaving out hatch fills (path 9880 onward) and repairing corners keeps all 178 lots, with no overlaps above 0.05 m² |
-| Lot areas | 177 of 178 within 1% of the table; lot 197 is the exception. Phase totals are 11,339.0 and 56,099.1 m² against 11,337.10 and 56,095.36 m² |
-| Printed dimensions | 638 labels read; 601 of 629 labelled straight edges agree within 0.15 m. The other 28 still need review, and many look like labels matched to the wrong edge |
-| Lots 187, 188, 193 | Outside the parcel by at most 5.2, 6.6 and 2.4 cm, below the 7.8 cm largest survey check residual |
-| Streets | Centerlines midway between frontages match the drawn dashes to a median of 0.08 m or better on 12 of 13 streets. Calle 12 needs its cul-de-sac tail trimmed |
-
-Remaining: port these into `scripts/` with tests, regenerate lots, streets and homes, update the viewer text and lot review notes, then recheck and close step 1.
-
 ### Alignment with Muse
 
 Reviewed against `mvp-spec-3d-site-plan-tool.md` (November 11, 2026) and sections 5, 6.4 and 9–10 of `Sagrado-Corazon-II-Build-Handoff.html`.
 
 | Muse deliverable | Current build | Work still required |
 |---|---|---|
-| Terrain, georeferenced lots and click inspection | Built and expanded with 178 recovered lots, document control checks and an aligned source overlay | Six lot findings, full dimensional review and independent field checks |
+| Terrain, georeferenced lots and click inspection | Built and expanded with 178 recovered lots, document control checks and an aligned source overlay | Engineer confirmation of printed lengths on lots 33, 53 and 189 |
 | Home massing, views and layers | Concept massing fitted to all 178 recovered lots, plus original comparison | Review lot 53's orientation, detailed Kahlua model, setbacks, access and grading |
 | Live phase economics | Inputs, phase totals and simple scenarios built | Monthly financing reconciliation, per-home cost stack, site estimate integration and timeline |
 | Cut/fill and measuring | Measuring built, inherited earthwork retained in original layout | Rebuild pad/volume calculations for moved lots and verify against grading drawings |
@@ -92,19 +77,18 @@ Other findings:
 - **Imagery is about 1 m per pixel** across a 1.27 × 1.55 km frame, so it blurs at lot level.
 - **The bottom bar on the Money tab headlines the phase-block peak** ($24.7M at default inputs). That figure is not a loan or equity requirement, and it is far above the monthly loan peaks the handoff reports for the workbooks (about $6.0–6.5M for Phase 2). The workbooks have not been reconciled in this review.
 
-## Current: registered review candidates (PR 5, pending merge)
+## Current: step 1 complete in PR 5
 
-All 178 project lot candidates are now recovered. Seven documented survey corners establish the sheet registration, with 49 held out for checks. Document agreement is 4.6 cm RMS, not field accuracy. The preview includes the Sheet 3 overlay with adjustable opacity, six lot inspection notes and the corrected Calle 2 centerline. The corrected centerline clears lots 16–21. The Calle 1 junction correction is checked against matched source dashes and the common Calle 2 station. **Homes** now toggles 178 conceptual placements that face their street frontage. Lot 53 needs orientation review. See the [registration review](sheet3-registration-review.md).
+All 178 lots are recovered from the engineer's sheet and registered to the survey. Areas, overlaps, parcel containment, printed dimensions and street centerlines are checked, with results in the [registration review](sheet3-registration-review.md#step-1-result-november-18-2026). **Homes** toggles 178 conceptual placements that face their street frontage. Lot 53 needs orientation review.
 
-## Next: dimensional and route review
+## Next: step 2, home placement and grading
 
-1. Review the shared west edge of lots 181–184, remove the dimension marks affecting lots 183 and 197, and confirm lot 197’s table area. Verify the parcel-edge strips on lots 187, 188 and 193 against the survey record. Complete the dimension/frontage checks before accepting the recovered geometry.
-2. Review the remaining outer street bends after the Calle 1 junction correction. Check frontage curves and road space as connected blocks. Reconcile the sheet 17 sanitary trace separately.
-3. Locate or explicitly carry the seven unlocated southern survey corners, and obtain independent ground/field checks before representing the drawing alignment as verified site position.
-4. Rebuild home placement and the pad/earthwork method in this repository for accepted boundaries. The original calculation scripts remain missing. Report assumptions, DEM resolution and exclusions; do not reuse stale values on moved lots.
-5. Update Summary/PDF for the accepted geometry and home layout.
+1. Check driveway access for each home and review lot 53's orientation and the seven homes within 1 m of a side lot line.
+2. Rebuild the pad and earthwork method in this repository for the recovered lots. The original calculation scripts are missing. Report assumptions, DEM resolution and exclusions, and do not reuse stale values on moved lots.
+3. Compare pad elevations with the grading sheet.
+4. Update Summary/PDF for the recovered geometry and home layout. It is disabled in the aligned view today.
 
-Acceptance: every changed polygon has provenance, dimensional/topology checks and visual source comparison. Unresolved geometry and field uncertainty remain visible. Source drawing detail and small extraction artifacts are retained for review; this is not a construction or staking dataset.
+Acceptance: every changed polygon has provenance, dimensional/topology checks and visual source comparison. Unresolved geometry and field uncertainty remain visible. This is not a construction or staking dataset.
 
 ## Then: presentation mode, infrastructure and readability
 
@@ -129,4 +113,4 @@ Acceptance: permit status changes are backed by dated evidence; model difference
 
 ## Aligned home overlay continuation
 
-The Homes button stays in the survey-aligned mode, with homes initially visible. The placement search finds each lot's street frontage, follows the direction of the row on corner lots, and sets the home square to that frontage. It checks a full roof/carport rectangular envelope and a 3.5 m front allowance inherited from the handoff. That allowance remains a planning assumption while source setback rules are reviewed. Amber massing marks any of the six geometry-review lots or a home turned more than 15 degrees from its frontage, which currently applies to lot 53. See the [aligned home review](aligned-home-review.md). The viewer seats models above sampled terrain for inspection. It presents no recalculated design pads or earthwork volumes for these homes.
+The Homes button stays in the survey-aligned mode, with homes initially visible. The placement search finds each lot's street frontage, follows the direction of the row on corner lots, and sets the home square to that frontage. It checks a full roof/carport rectangular envelope and a 3.5 m front allowance inherited from the handoff. The owner accepted that allowance as the planning assumption on November 18, 2026. Amber massing marks a home turned more than 15 degrees from its frontage, which currently applies to lot 53. See the [aligned home review](aligned-home-review.md). The viewer seats models above sampled terrain for inspection. It presents no recalculated design pads or earthwork volumes for these homes.

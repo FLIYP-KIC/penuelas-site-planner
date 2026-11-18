@@ -643,6 +643,25 @@
       1588,
       1815
     ],
-    "boundary_edges": "Only consecutive survey vertices that are both explicitly located on sheet 3; no invented edges across unlocated corners."
+    "boundary_edges": "Only consecutive survey vertices that are both explicitly located on sheet 3; no invented edges across unlocated corners.",
+    "excluded_path_seqnos": [
+      2062
+    ],
+    "excluded_paths_reason": "Path 2062 is a thin line about 0.55 m inside the heavy west boundary of lots 182 and 183. The printed side lengths of 28.61 m and 29.46 m reach the heavy line.",
+    "hatch_fill_start_seqno": 9880,
+    "hatch_fill_reason": "Paths from this number on are hatch fills drawn over lot lines. They are not boundaries.",
+    "printed_area_lots": {
+      "197": {
+        "printed_area_m2": 361.87,
+        "basis": "Printed sides of 27.00 m and 13.50 m with a 3.50 m corner radius (arc length 5.50 m). The area table prints 351.87 m²."
+      }
+    },
+    "street_half_width_m": {
+      "default": 5.5,
+      "Avenida Valdivieso": 6.5,
+      "Calle 1": 6.5,
+      "Calle 8": 6.5
+    },
+    "street_width_source": "Rights-of-way printed on sheet 3: 11.00 m on most streets and 13.00 m on Avenida Valdivieso, Calle 1 and Calle 8."
   }
 }

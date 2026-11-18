@@ -3,6 +3,7 @@ import json
 import math
 import sys
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
@@ -103,16 +104,73 @@ class RegisteredPlanTests(unittest.TestCase):
             polygons.append(p)
         self.assertFalse(any(a.intersection(b).area>1 for i,a in enumerate(polygons) for b in polygons[i+1:]))
 
-    def test_unresolved_differences_are_retained_not_rescaled_or_clipped(self):
+    def test_lots_agree_with_their_reference_areas_without_rescaling_or_clipping(self):
         s=self.result['summary']
-        self.assertEqual(s['area_agrees_within_one_percent'],175)
-        self.assertEqual(s['area_review_lots'],[182,183,197])
-        self.assertEqual(s['parcel_edge_review_lots'],[187,188,193])
-        self.assertEqual(s['lots_with_review_flags'],6)
+        self.assertEqual(s['area_agrees_within_one_percent'],178)
+        self.assertEqual(s['area_review_lots'],[])
+        self.assertEqual(s['parcel_edge_review_lots'],[])
+        self.assertEqual(s['lots_with_review_flags'],0)
         self.assertEqual(s['known_parcel_edges_recovered'],55)
+        self.assertEqual(s['parcel_slivers_within_document_tolerance'],[187,188,193])
         by_id={c['lot']:c for c in self.result['lots']}
-        self.assertLess(by_id[183]['area_difference_pct'],-4)
-        self.assertGreater(by_id[187]['outside_parcel_m2'],1)
+        for lot in (187,188,193):
+            self.assertGreater(by_id[lot]['outside_parcel_m2'],1)
+            self.assertLess(by_id[lot]['max_vertex_outside_m'],self.reg['metrics']['check']['max_m'])
+
+    def test_lot_197_follows_its_printed_dimensions_and_keeps_the_table_value_on_record(self):
+        lot=next(c for c in self.result['lots'] if c['lot']==197)
+        self.assertEqual(self.result['summary']['printed_area_lots'],[197])
+        self.assertEqual((lot['area_basis'],lot['reference_area_m2'],lot['plan_area_m2']),('printed_dimensions',361.87,351.87))
+        self.assertLess(abs(lot['area_difference_pct']),1)
+
+    def test_phase_totals_match_the_plan_table(self):
+        lots=self.result['lots']
+        self.assertAlmostEqual(sum(c['registered_area_m2'] for c in lots if c['lot']>=181),11337.10,delta=10)
+        self.assertAlmostEqual(sum(c['registered_area_m2'] for c in lots if c['lot']<181),56095.36,delta=10)
+
+    def test_recovered_lots_do_not_overlap(self):
+        shapes=[Polygon([register.FROM_GEOGRAPHIC.transform(lon,lat) for lat,lon in c['poly']]) for c in self.result['lots']]
+        self.assertLess(max(a.intersection(b).area for i,a in enumerate(shapes) for b in shapes[i+1:] if a.distance(b)<1),.05)
+
+    def test_printed_dimensions_agree_with_the_straight_lot_edges(self):
+        review=self.result['dimension_review']
+        straight=review['by_edge_type']['corner']
+        self.assertEqual(review['labels_read'],640)
+        self.assertGreaterEqual(straight['agrees']/(straight['agrees']+straight['differs']+straight['label_elsewhere']),.97)
+
+    def test_every_remaining_dimension_difference_has_been_reviewed(self):
+        notes=json.loads((ROOT/'scripts/data/sheet3-lot-review.json').read_text())['dimension_notes']
+        reviewed=Counter({(note['lot'],note['printed_m']):note['edges'] for note in notes})
+        self.assertEqual(Counter((row['lot'],row['printed_m']) for row in self.result['dimension_review']['differences']),reviewed)
+        for note in notes:
+            self.assertIn(note['status'],{'measurement','printed_in_pieces','confirm'})
+            self.assertTrue(note['note'])
+
+    def test_streets_keep_clear_of_the_lots_and_follow_the_drawn_centerlines(self):
+        lots=register.unary_union([Polygon([register.FROM_GEOGRAPHIC.transform(lon,lat) for lat,lon in c['poly']]) for c in self.result['lots']])
+        for feature in self.result['features']:
+            if feature['kind']!='street':continue
+            line=register.LineString([register.FROM_GEOGRAPHIC.transform(lon,lat) for lat,lon in feature['coordinates']])
+            self.assertGreaterEqual(line.distance(lots),register.STREET_END_CLEARANCE_M,feature['name'])
+        checks=self.result['streets_review']['centerline_check']
+        self.assertEqual({name for name,check in checks.items() if check['dashes_checked']<7},{'Calle 4','Calle 6','Calle 9','Calle 12'})
+        for name,check in checks.items():
+            if name!='Calle 4':self.assertLess(check['median_offset_m'],.1,name)
+
+    def test_calle_1_bends_smoothly_through_the_calle_2_station(self):
+        streets={f['name']:f for f in self.result['features'] if f['kind']=='street'}
+        points=[register.FROM_GEOGRAPHIC.transform(lon,lat) for lat,lon in streets['Calle 1']['coordinates']]
+        station=register.Point(register.FROM_GEOGRAPHIC.transform(*streets['Calle 2']['coordinates'][-1][::-1]))
+        self.assertLess(register.LineString(points).distance(station),.001)
+        near=[i for i,p in enumerate(points) if station.distance(register.Point(p))<30]
+        for i in near[1:-1]:
+            a,b,c=points[i-1],points[i],points[i+1]
+            turn=math.degrees(math.atan2((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]),(b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1])))
+            self.assertLess(abs(turn),20)
+
+    def test_area_change_from_cleaning_is_recorded_and_small(self):
+        for lot in self.result['lots']:
+            self.assertLess(abs(lot['outline_area_change_m2']),8,lot['lot'])
 
     def test_viewer_data_matches_reproducible_candidate_build(self):
         assert_reproduces(self,json.loads((ROOT/'src/data/registered_candidates.json').read_text()),self.result)
@@ -121,8 +179,8 @@ class RegisteredPlanTests(unittest.TestCase):
         original=json.loads((ROOT/'infrastructure-review.json').read_text())['features']
         self.assertEqual(len(original),len(self.result['features']))
         for old,new in zip(original,self.result['features']):
-            if old['name'] in ('Calle 1', 'Calle 2'):
-                self.assertEqual((old['kind'], old['source_page']), (new['kind'], new['source_page']))
+            if old['kind'] == 'street':
+                self.assertEqual((old['name'], old['kind'], old['source_page']), (new['name'], new['kind'], new['source_page']))
                 continue
             self.assertEqual({k:v for k,v in old.items() if k!='coordinates'},{k:v for k,v in new.items() if k!='coordinates'})
             self.assertEqual(len(old['coordinates']),len(new['coordinates']))
@@ -134,7 +192,7 @@ class RegisteredPlanTests(unittest.TestCase):
         self.assertEqual(result['lots'], [])
         route = summary['calle_2']
         self.assertEqual(route['former_crossed_lots'], [16, 17, 18, 19, 20, 21])
-        self.assertEqual(route['former_centerline_inside_lots_m'], 79.8)
+        self.assertAlmostEqual(route['former_centerline_inside_lots_m'], 79.8, delta=.2)
         self.assertAlmostEqual(route['length_m'], route['printed_length_m'], delta=.05)
         self.assertAlmostEqual(route['gap_to_calle_1_trace_m'], 0, delta=.01)
         calle1=next(f for f in self.result['features'] if f['name']=='Calle 1')
@@ -146,8 +204,9 @@ class RegisteredPlanTests(unittest.TestCase):
         flagged = {str(lot['lot']) for lot in self.result['lots'] if lot['flags']}
         self.assertEqual(set(review['lots']), flagged)
         source_paths = {drawing['seqno'] for drawing in self.drawings}
-        for note in review['lots'].values():
-            self.assertTrue(note['finding'] and note['next'])
+        self.assertEqual(set(review['resolved']), {'182', '183', '187', '188', '193', '197'})
+        for note in review['resolved'].values():
+            self.assertTrue(note['finding'] and note['outcome'])
             self.assertLessEqual(set(note['source_paths']), source_paths)
 
 

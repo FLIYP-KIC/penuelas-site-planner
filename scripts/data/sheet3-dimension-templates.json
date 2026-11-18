@@ -1,0 +1,846 @@
+{
+ "source_pdf": "inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf",
+ "sha256": "fff4a9927e030425abb3e33b4fd3d97b63897de4a96f07fa4b3c7833b3dcb67c",
+ "page": 3,
+ "method": "Digit images averaged from dimension labels on sheet 3. Each template was named by eye and checked against labels whose values are known from the plan.",
+ "templates": [
+  {
+   "digit": "0",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      4449
+     ],
+     "rotation_deg": 80.194365
+    },
+    {
+     "paths": [
+      6855
+     ],
+     "rotation_deg": -9.354144
+    },
+    {
+     "paths": [
+      7111
+     ],
+     "rotation_deg": -9.450159
+    },
+    {
+     "paths": [
+      6026
+     ],
+     "rotation_deg": -9.52123
+    },
+    {
+     "paths": [
+      4573
+     ],
+     "rotation_deg": 80.291134
+    },
+    {
+     "paths": [
+      6782
+     ],
+     "rotation_deg": -9.367229
+    },
+    {
+     "paths": [
+      4330
+     ],
+     "rotation_deg": 80.267677
+    },
+    {
+     "paths": [
+      4566
+     ],
+     "rotation_deg": -9.521326
+    },
+    {
+     "paths": [
+      6783
+     ],
+     "rotation_deg": -9.367229
+    },
+    {
+     "paths": [
+      6476
+     ],
+     "rotation_deg": -9.521487
+    }
+   ]
+  },
+  {
+   "digit": "0",
+   "style": "light",
+   "samples": [
+    {
+     "paths": [
+      9663
+     ],
+     "rotation_deg": 79.992106
+    },
+    {
+     "paths": [
+      9613
+     ],
+     "rotation_deg": 79.922223
+    },
+    {
+     "paths": [
+      9404
+     ],
+     "rotation_deg": 70.777388
+    },
+    {
+     "paths": [
+      9403
+     ],
+     "rotation_deg": 70.777388
+    },
+    {
+     "paths": [
+      9437
+     ],
+     "rotation_deg": 6.123888
+    },
+    {
+     "paths": [
+      9531
+     ],
+     "rotation_deg": 79.891799
+    },
+    {
+     "paths": [
+      9515
+     ],
+     "rotation_deg": -9.950774
+    },
+    {
+     "paths": [
+      9352
+     ],
+     "rotation_deg": 70.697661
+    },
+    {
+     "paths": [
+      9438
+     ],
+     "rotation_deg": 6.123888
+    },
+    {
+     "paths": [
+      9484
+     ],
+     "rotation_deg": 80.320628
+    }
+   ]
+  },
+  {
+   "digit": "1",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      3881
+     ],
+     "rotation_deg": -9.10797
+    },
+    {
+     "paths": [
+      6692
+     ],
+     "rotation_deg": 80.89826
+    },
+    {
+     "paths": [
+      3776
+     ],
+     "rotation_deg": -9.107953
+    },
+    {
+     "paths": [
+      6340
+     ],
+     "rotation_deg": -8.960699
+    },
+    {
+     "paths": [
+      8417
+     ],
+     "rotation_deg": -18.47855
+    },
+    {
+     "paths": [
+      8427
+     ],
+     "rotation_deg": -18.878749
+    },
+    {
+     "paths": [
+      5416
+     ],
+     "rotation_deg": -9.70556
+    },
+    {
+     "paths": [
+      4558
+     ],
+     "rotation_deg": -9.546717
+    },
+    {
+     "paths": [
+      6216
+     ],
+     "rotation_deg": -9.234251
+    },
+    {
+     "paths": [
+      8960
+     ],
+     "rotation_deg": 71.408043
+    }
+   ]
+  },
+  {
+   "digit": "1",
+   "style": "light",
+   "samples": [
+    {
+     "paths": [
+      9644
+     ],
+     "rotation_deg": 80.120706
+    },
+    {
+     "paths": [
+      9545
+     ],
+     "rotation_deg": 80.094587
+    },
+    {
+     "paths": [
+      9576
+     ],
+     "rotation_deg": 79.721842
+    },
+    {
+     "paths": [
+      9366
+     ],
+     "rotation_deg": 70.507018
+    },
+    {
+     "paths": [
+      9400
+     ],
+     "rotation_deg": 70.777388
+    },
+    {
+     "paths": [
+      9481
+     ],
+     "rotation_deg": 80.320628
+    },
+    {
+     "paths": [
+      9626
+     ],
+     "rotation_deg": -9.905354
+    },
+    {
+     "paths": [
+      9452
+     ],
+     "rotation_deg": 80.120764
+    },
+    {
+     "paths": [
+      9593
+     ],
+     "rotation_deg": 80.120753
+    },
+    {
+     "paths": [
+      9643
+     ],
+     "rotation_deg": 80.120706
+    }
+   ]
+  },
+  {
+   "digit": "2",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      5017
+     ],
+     "rotation_deg": 80.878482
+    },
+    {
+     "paths": [
+      7350
+     ],
+     "rotation_deg": -9.354462
+    },
+    {
+     "paths": [
+      6873
+     ],
+     "rotation_deg": 80.237877
+    },
+    {
+     "paths": [
+      6609
+     ],
+     "rotation_deg": 80.2649
+    },
+    {
+     "paths": [
+      5207
+     ],
+     "rotation_deg": -9.954219
+    },
+    {
+     "paths": [
+      5213
+     ],
+     "rotation_deg": -9.601358
+    },
+    {
+     "paths": [
+      8218
+     ],
+     "rotation_deg": 72.506061
+    },
+    {
+     "paths": [
+      4309
+     ],
+     "rotation_deg": 80.480465
+    },
+    {
+     "paths": [
+      5224
+     ],
+     "rotation_deg": -9.855344
+    },
+    {
+     "paths": [
+      6392
+     ],
+     "rotation_deg": 80.235834
+    }
+   ]
+  },
+  {
+   "digit": "3",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      6356
+     ],
+     "rotation_deg": -9.421054
+    },
+    {
+     "paths": [
+      6133
+     ],
+     "rotation_deg": -9.420841
+    },
+    {
+     "paths": [
+      6930
+     ],
+     "rotation_deg": -9.107903
+    },
+    {
+     "paths": [
+      6829
+     ],
+     "rotation_deg": -9.738302
+    },
+    {
+     "paths": [
+      7233
+     ],
+     "rotation_deg": -9.165746
+    },
+    {
+     "paths": [
+      5117
+     ],
+     "rotation_deg": 81.675688
+    },
+    {
+     "paths": [
+      8334
+     ],
+     "rotation_deg": -18.807344
+    },
+    {
+     "paths": [
+      4537
+     ],
+     "rotation_deg": -9.106758
+    },
+    {
+     "paths": [
+      3872
+     ],
+     "rotation_deg": -9.485898
+    },
+    {
+     "paths": [
+      5916
+     ],
+     "rotation_deg": 103.127038
+    }
+   ]
+  },
+  {
+   "digit": "3",
+   "style": "light",
+   "samples": [
+    {
+     "paths": [
+      9435
+     ],
+     "rotation_deg": 6.123888
+    },
+    {
+     "paths": [
+      9418
+     ],
+     "rotation_deg": -19.053734
+    },
+    {
+     "paths": [
+      9546
+     ],
+     "rotation_deg": 80.094587
+    },
+    {
+     "paths": [
+      9482
+     ],
+     "rotation_deg": 80.320628
+    },
+    {
+     "paths": [
+      9627
+     ],
+     "rotation_deg": -9.905354
+    }
+   ]
+  },
+  {
+   "digit": "4",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      7890,
+      7891
+     ],
+     "rotation_deg": 71.442111
+    },
+    {
+     "paths": [
+      8570,
+      8571
+     ],
+     "rotation_deg": 71.838329
+    },
+    {
+     "paths": [
+      6734,
+      6735
+     ],
+     "rotation_deg": 80.621138
+    },
+    {
+     "paths": [
+      5830,
+      5831
+     ],
+     "rotation_deg": 61.303142
+    },
+    {
+     "paths": [
+      3961,
+      3962
+     ],
+     "rotation_deg": 80.088022
+    },
+    {
+     "paths": [
+      3973,
+      3974
+     ],
+     "rotation_deg": 80.365438
+    },
+    {
+     "paths": [
+      8697,
+      8698
+     ],
+     "rotation_deg": 22.785226
+    },
+    {
+     "paths": [
+      7279,
+      7280
+     ],
+     "rotation_deg": -72.39271
+    },
+    {
+     "paths": [
+      6451,
+      6452
+     ],
+     "rotation_deg": 80.532392
+    },
+    {
+     "paths": [
+      5220,
+      5221
+     ],
+     "rotation_deg": -9.855344
+    }
+   ]
+  },
+  {
+   "digit": "5",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      6687
+     ],
+     "rotation_deg": 81.077566
+    },
+    {
+     "paths": [
+      5002
+     ],
+     "rotation_deg": -8.743615
+    },
+    {
+     "paths": [
+      4139
+     ],
+     "rotation_deg": -8.992702
+    },
+    {
+     "paths": [
+      8454
+     ],
+     "rotation_deg": -18.826169
+    },
+    {
+     "paths": [
+      8858
+     ],
+     "rotation_deg": 3.457235
+    },
+    {
+     "paths": [
+      5094
+     ],
+     "rotation_deg": -8.8472
+    },
+    {
+     "paths": [
+      4919
+     ],
+     "rotation_deg": -9.218505
+    },
+    {
+     "paths": [
+      6952
+     ],
+     "rotation_deg": 80.709682
+    },
+    {
+     "paths": [
+      6052
+     ],
+     "rotation_deg": -9.023911
+    },
+    {
+     "paths": [
+      4614
+     ],
+     "rotation_deg": -9.450177
+    }
+   ]
+  },
+  {
+   "digit": "6",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      9131
+     ],
+     "rotation_deg": -19.143707
+    },
+    {
+     "paths": [
+      8859
+     ],
+     "rotation_deg": 15.236829
+    },
+    {
+     "paths": [
+      9192
+     ],
+     "rotation_deg": -74.453919
+    },
+    {
+     "paths": [
+      4778
+     ],
+     "rotation_deg": -8.888769
+    },
+    {
+     "paths": [
+      5971
+     ],
+     "rotation_deg": 81.120888
+    },
+    {
+     "paths": [
+      9185
+     ],
+     "rotation_deg": -76.072801
+    },
+    {
+     "paths": [
+      4274
+     ],
+     "rotation_deg": 81.2182
+    },
+    {
+     "paths": [
+      9134
+     ],
+     "rotation_deg": -19.143707
+    },
+    {
+     "paths": [
+      5825
+     ],
+     "rotation_deg": 75.692883
+    },
+    {
+     "paths": [
+      5467
+     ],
+     "rotation_deg": 80.537988
+    }
+   ]
+  },
+  {
+   "digit": "7",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      8849
+     ],
+     "rotation_deg": 1.820499
+    },
+    {
+     "paths": [
+      7869
+     ],
+     "rotation_deg": -74.792971
+    },
+    {
+     "paths": [
+      8001
+     ],
+     "rotation_deg": -18.573736
+    },
+    {
+     "paths": [
+      8751
+     ],
+     "rotation_deg": -17.863478
+    },
+    {
+     "paths": [
+      6464
+     ],
+     "rotation_deg": -9.653245
+    },
+    {
+     "paths": [
+      7557
+     ],
+     "rotation_deg": -19.358786
+    },
+    {
+     "paths": [
+      8736
+     ],
+     "rotation_deg": -18.643336
+    },
+    {
+     "paths": [
+      5465
+     ],
+     "rotation_deg": 80.537988
+    },
+    {
+     "paths": [
+      5448
+     ],
+     "rotation_deg": 81.435609
+    },
+    {
+     "paths": [
+      8685
+     ],
+     "rotation_deg": -68.18974
+    }
+   ]
+  },
+  {
+   "digit": "8",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      8784
+     ],
+     "rotation_deg": 72.212631
+    },
+    {
+     "paths": [
+      7792
+     ],
+     "rotation_deg": -17.685436
+    },
+    {
+     "paths": [
+      3897
+     ],
+     "rotation_deg": -9.199696
+    },
+    {
+     "paths": [
+      7238
+     ],
+     "rotation_deg": -9.583955
+    },
+    {
+     "paths": [
+      4136
+     ],
+     "rotation_deg": -8.992702
+    },
+    {
+     "paths": [
+      5923
+     ],
+     "rotation_deg": -8.536243
+    },
+    {
+     "paths": [
+      6994
+     ],
+     "rotation_deg": -8.810301
+    },
+    {
+     "paths": [
+      5259
+     ],
+     "rotation_deg": 80.565283
+    },
+    {
+     "paths": [
+      6784
+     ],
+     "rotation_deg": -9.604887
+    },
+    {
+     "paths": [
+      7021
+     ],
+     "rotation_deg": -9.308493
+    }
+   ]
+  },
+  {
+   "digit": "9",
+   "style": "regular",
+   "samples": [
+    {
+     "paths": [
+      7108
+     ],
+     "rotation_deg": -9.450159
+    },
+    {
+     "paths": [
+      6677
+     ],
+     "rotation_deg": -9.553107
+    },
+    {
+     "paths": [
+      9216
+     ],
+     "rotation_deg": 15.399834
+    },
+    {
+     "paths": [
+      4938
+     ],
+     "rotation_deg": 80.549867
+    },
+    {
+     "paths": [
+      3817
+     ],
+     "rotation_deg": -9.434712
+    },
+    {
+     "paths": [
+      5906
+     ],
+     "rotation_deg": 103.259353
+    },
+    {
+     "paths": [
+      5468
+     ],
+     "rotation_deg": 80.537988
+    },
+    {
+     "paths": [
+      5021
+     ],
+     "rotation_deg": 80.446893
+    },
+    {
+     "paths": [
+      5904
+     ],
+     "rotation_deg": 103.407847
+    },
+    {
+     "paths": [
+      8872
+     ],
+     "rotation_deg": -72.467674
+    }
+   ]
+  }
+ ]
+}

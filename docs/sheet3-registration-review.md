@@ -1,5 +1,45 @@
 # Sheet 3 recovery and survey-aligned preview
 
+## Step 1 result, November 18, 2026
+
+This section supersedes the open findings later in this document.
+
+| Acceptance check | Result |
+|---|---|
+| Lot count | 178 of 178 recovered and identified from their printed numbers |
+| Valid shapes | 178 valid, no overlaps above 0.05 m² |
+| Areas | 178 within 1% of their printed area, largest difference 0.68% |
+| Phase totals | Phase 1: 11,338.21 m² against 11,337.10 m². Phase 2: 56,103.72 m² against 56,095.36 m² |
+| Parcel containment | Lots 187, 188 and 193 extend at most 6.6 cm past the parcel line. That is under the 7.8 cm largest survey check residual, which is used here as a reporting limit, not a survey tolerance. They are not clipped |
+| Printed dimensions | 640 labels read. 609 of 623 labelled straight edges agree within 15 cm |
+| Shared edges | Neighboring lots share their boundaries with a median gap of 0 cm |
+| Streets | All 13 clear every lot by at least 3 m. The 9 streets with seven or more drawn dashes have a median offset of 7 cm or less. Calles 4, 6, 9 and 12 have only three to five dashes, so that check says little about them |
+
+**What changed in the geometry.** Three drawing features were being read as lot lines:
+
+- A thin line, path 2062, about 0.55 m inside the heavy west boundary of lots 182 and 183.
+- Hatch fills drawn over lot lines, path 9880 onward.
+- Tick marks, arrowheads and leader lines at lot corners. `scripts/clean_lot_outlines.py` removes these while keeping true arcs. It repaired corners on 28 lots and changed no lot by more than 2.03 m². The seven corners rebuilt across tick marks were each compared with the sheet.
+
+No lot was scaled to match an area or clipped to the parcel. Each lot records its number of corner repairs and the area they changed.
+
+**Owner decisions applied.** Lot 197 uses its printed dimensions: 27.00 m by 13.50 m with a 3.50 m corner radius, or 361.87 m². The area table prints 351.87 m² and that value stays on record. The table's Phase 1 total includes it, so the engineer should confirm which figure is intended. The 3.5 m front setback is the planning assumption. No field check is available, so all positions remain document-based.
+
+**Printed lengths.** `scripts/read_sheet_dimensions.py` reads the dimension labels from the sheet's vector shapes and compares them with each lot edge. Each of the 19 edges that differ is explained in `scripts/data/sheet3-lot-review.json`, and a test fails if a new one appears without a note. Most are lengths printed in pieces or marks that interrupt a measurement. Four more straight edges sit beside a label that belongs to a neighboring edge. Many lots share the same lengths, so a label can match an edge by coincidence. This comparison supports the geometry but does not prove each label belongs to its edge. Curve lengths are approximate.
+
+**For the engineer to confirm.** On lots 33, 53 and 189 the printed length and the drawn line differ. The drawn line is kept because each lot's area agrees with the plan table. On lot 197 the area table and the printed dimensions differ.
+
+| Lot | Item | Printed | Measured |
+|---|---|---:|---:|
+| 197 | Area table against printed dimensions | 351.87 m² | 361.87 m² from dimensions |
+| 33 | Parcel-line edge | 30.09 m | 34.11 m |
+| 53 | South edge | 47.17 m | 45.21 m |
+| 53 | Cul-de-sac curve | 17.54 m | 15.46 m |
+| 189 | Rear edge | 11.54 m | 11.01 m |
+
+**Streets.** `scripts/street_midlines.py` places each centerline midway between the lot frontages, using the printed 11.00 m right-of-way, or 13.00 m on Avenida Valdivieso, Calle 1 and Calle 8. Calle 2 keeps its printed stations. Sewer traces are unchanged and remain approximate.
+
+
 November 17, 2026. Continuation of PR 5 on `feat/sheet3-lot-identification`, following merged PRs 2–4. The product remains a private 3D planning and evidence viewer for 178 proposed homes: 27 Phase 1 lots (181–207) and 151 Phase 2 lots (1–151).
 
 ## What changed
@@ -53,9 +93,9 @@ Sanitary lines retain the inherited approximate translation between sheet 17 and
 
 Map picking now uses the continuous terrain hit coordinate instead of the nearest elevation-grid cell, avoiding clicks shifted roughly a cell into a neighboring lot. Layer controls scroll above an open lot card, the card stays hidden on Money/Data tabs, and selecting a lot on a phone collapses the main panel so it cannot sit behind the inspector.
 
-## Findings from the six flagged lots
+## Original findings on the six flagged lots
 
-The candidate polygons and flags remain pending while these source differences are reconciled. The lot cards and Data tab show the findings, with measured vector references listed in `scripts/data/sheet3-lot-review.json`.
+These findings were resolved on November 18, 2026. The outcome for each lot is in `scripts/data/sheet3-lot-review.json` and appears on its lot card.
 
 | Lots | What the sheets show | Follow-up |
 |---|---|---|
@@ -81,7 +121,7 @@ The first command only writes review artifacts. The second explicitly refreshes 
 
 The pipeline stops on revised source documents, moved vector references, missing/ambiguous project candidates, insufficient distributed controls/checks, excessive residual/scale disagreement, invalid polygons or overlaps above 1 m². Tests also verify curved-frontage recovery, held-out fitting, complete lot coverage, source preservation, infrastructure metadata and triangulation. CI runs the new recovery/registration pipeline.
 
-Before promotion beyond review: reconcile the six geometry flags, inspect every lot's printed dimensions/frontage, verify the remaining Calle 1 junction discrepancy, validate sanitary cross-sheet positioning, and rebuild home placement/earthwork for accepted boundaries. Keep the seven unlocated corners and absence of independent field verification explicit.
+The seven unlocated southern corners and the absence of field verification remain explicit limits.
 
 ## Verification of this continuation
 
