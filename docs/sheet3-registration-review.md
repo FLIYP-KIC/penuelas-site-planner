@@ -95,4 +95,4 @@ Build 15 verification also covered the aligned Sheet 3 overlay and opacity slide
 
 The straight section between the southern centerline dashes and the Calle 2 intersection is now drawn through source endpoints checked against sheet 5. References on sheet 3 are 2602, 2608, 2612 and 2624. Their sheet 5 equivalents are 4364, 4370, 4374 and 4386, translated by −188.88 PDF points. Calle 2 uses the same station vertex on Calle 1. The source-line offset is recorded in the generated data. Outer bends remain under review. The six lot findings remain open while the shared edge and annotation extraction are resolved.
 
-The subsequent [aligned home review](aligned-home-review.md) records 178 contained conceptual placements, thirty orientation reviews and the inherited 3.5 m front allowance. Design grading and the six lot findings remain pending.
+The subsequent [aligned home review](aligned-home-review.md) records 178 contained conceptual placements facing their street frontage, one orientation review (lot 53) and the inherited 3.5 m front allowance. Design grading and the six lot findings remain pending.
