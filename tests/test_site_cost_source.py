@@ -8,6 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SiteCostSourceTests(unittest.TestCase):
+    def test_joint_venture_documents_are_preserved_byte_for_byte(self):
+        record = json.loads((ROOT / 'scripts/data/jv-proposal-sources.json').read_text())
+        for source in record['files'] + record['same_as_archived']:
+            self.assertEqual(hashlib.sha256((ROOT / source['file']).read_bytes()).hexdigest(), source['sha256'], source['file'])
+
     def test_source_archive_and_budget_reconcile(self):
         source = json.loads((ROOT / 'scripts/data/site-cost-source.json').read_text())
         self.assertEqual(hashlib.sha256((ROOT / source['file']).read_bytes()).hexdigest(), source['sha256'])
