@@ -24,9 +24,9 @@ The first version aligned each home to the street nearest the lot's center. That
 | Homes whose front looks into another lot | 0 |
 | Side clearance under 1 m | 14 lots: 79, 183, 193, 187, 137, 54, 86, 181, 192, 188, 190, 83, 131, 182 |
 
-Lot 53 is a wedge whose short street edge is cut across its tip, so its home turns along the lot toward the cul-de-sac. All placements were compared by eye with sheet 3 in the northwest, southwest and east parts of the site.
+Lot 53 is a wedge whose short street edge is cut across its tip, so its home turns along the lot toward the cul-de-sac. Placements were compared by eye with sheet 3 in the northwest, southwest and east parts of the site. Lots 114–123 and 136–151 were checked against the lot and street map only.
 
-Amber homes mark lot 53 and the six outstanding lot geometry findings. The frontage search relies on the street traces, which remain approximate at outer bends. Containment and an assumed front allowance do not establish legal setback compliance. No setback rule was found in the supplied plans or permits. Side/rear setbacks, building coverage, driveway access, utilities and the six geometry findings still need source review.
+Amber homes mark lot 53 and the six outstanding lot geometry findings. The frontage search relies on the street traces, which remain approximate at outer bends. Containment and an assumed front allowance do not establish legal setback compliance. A text search of the Kahlua plans and permit documents found no setback rule. The 30-sheet plan set has no searchable text and has not been checked for one. Side/rear setbacks, building coverage, driveway access, utilities and the six geometry findings still need source review.
 
 For rendering, models sit above the maximum terrain sample at their envelope corners and center, with a small visualization lift so lot fills remain readable. This is visual seating. Design pad elevations, grading tie-ins and cut/fill require a separate calculation. The original pad slabs and decorative cars are excluded from the aligned layer.
 
