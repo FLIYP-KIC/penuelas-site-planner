@@ -12,6 +12,28 @@ This is the active sequence agreed with the owner. Use it for PR scope and hando
 4. **Close permit and financing gaps in parallel.** Verify current issued documents, Phase 2 commencement conditions and the Kahlua/TIPS building-system question. Reconcile both monthly financial workbooks, including the pending draw assumptions identified in Muse’s handoff. Build the 151-home site estimate from quantities and the new rates, then reconcile it with existing infrastructure/pad budgets. See [site cost intake](site-cost-intake.md).
 5. **Finish presentation.** Add north-up orthographic viewing and a scale bar, simplify layer navigation, update Summary/PDF for the reviewed geometry, and include the reconciled financial outputs. Preserve visible source and accuracy information.
 
+### Owner decisions, November 18, 2026
+
+- Use the 3.5 m front allowance as the planning assumption. It fits all 178 homes.
+- Where printed dimensions and the area table disagree, follow the printed dimensions if they are the best fit. Lot 197 prints 27.00 × 13.50 m with a 3.50 m corner radius, about 361.87 m², against 351.87 m² in the table.
+- No field check is available. Results remain document-based.
+- PR 5 stays open until step 1 is complete and checked.
+
+### Step 1 status: proven in prototypes, not yet in the viewer
+
+Prototypes are in `build-notes/step1-prototypes/`. The viewer data has not changed.
+
+| Item | Prototype result |
+|---|---|
+| Lots 182 and 183 | Leaving out drawing path 2062, a thin line inside the heavy west boundary, brings both within 1% of the table |
+| Hatched marks and dimension ticks | Leaving out hatch fills (path 9880 onward) and repairing corners keeps all 178 lots, with no overlaps above 0.05 m² |
+| Lot areas | 177 of 178 within 1% of the table; lot 197 is the exception. Phase totals are 11,339.0 and 56,099.1 m² against 11,337.10 and 56,095.36 m² |
+| Printed dimensions | 638 labels read; 601 of 629 labelled straight edges agree within 0.15 m. The other 28 still need review, and many look like labels matched to the wrong edge |
+| Lots 187, 188, 193 | Outside the parcel by at most 5.2, 6.6 and 2.4 cm, below the 7.8 cm largest survey check residual |
+| Streets | Centerlines midway between frontages match the drawn dashes to a median of 0.08 m or better on 12 of 13 streets. Calle 12 needs its cul-de-sac tail trimmed |
+
+Remaining: port these into `scripts/` with tests, regenerate lots, streets and homes, update the viewer text and lot review notes, then recheck and close step 1.
+
 ### Alignment with Muse
 
 Reviewed against `mvp-spec-3d-site-plan-tool.md` (November 11, 2026) and sections 5, 6.4 and 9–10 of `Sagrado-Corazon-II-Build-Handoff.html`.
