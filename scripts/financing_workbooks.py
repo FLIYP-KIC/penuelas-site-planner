@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from xlsx_reader import column_letters, column_number, excel_date, is_typed, read_workbook
+from xlsx_reader import column_letters, column_number, excel_date, is_typed, read_workbook, split_ref
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = 'scripts/data/financing-workbooks.json'
@@ -52,6 +52,28 @@ MODELS = {
 SITE_IN_PLACE = 'SITE (INFRASTUCTURE IN PLACE)'
 PEAK_FEE_SHARE = 0.015  # both fee rows are labelled "Loan/Line Peak x 1.5%"
 APPROVED_PHASE_1_PRICE = 250000  # one-pager basis confirmed by the owner on 2026-11-12 (project.json)
+
+# Decisions that define each phase's "adopted" model. See docs/financing-reconciliation.md.
+DECISIONS = {
+    'phase1': [
+        {'date': '2026-11-12', 'by': 'owner, recorded in project.json',
+         'decision': f'Sell at the one-pager price of ${APPROVED_PHASE_1_PRICE:,}, not the workbook\'s $235,000.'},
+    ],
+    'phase2': [
+        {'date': '2026-11-19', 'by': '@anita6483',
+         'decision': 'The typed April-June 2027 site draws are intentional. The site line keeps its $2,785,950 '
+                     'loan total, so later months draw less.'},
+        {'date': '2026-11-19', 'by': '@anita6483',
+         'decision': 'Consultant fees stay at the $75,000 budget.'},
+        {'date': '2026-11-19', 'by': '@anita6483',
+         'decision': 'Land stays at the workbook\'s $3,246,500; the one-pager\'s $3,000,000 is superseded.'},
+    ],
+}
+COMBINED_DECISIONS = [
+    {'date': '2026-11-19', 'by': '@anita6483',
+     'decision': 'The $350,695 of existing site work is intentional equity, and it is the same work in both '
+                 'workbooks, so a combined total counts it once.'},
+]
 
 
 def sha256(path):
@@ -192,53 +214,112 @@ def with_fee_at_peak(model, spec, replace):
     raise ValueError('Peak fee did not converge')
 
 
-def scenario(model, spec, id, question, change, replace, fee_at_peak=False, sale_price=None):
+def find_line(model, label):
+    return next(line for line in model['lines'] if line['label'] == label)
+
+
+def consultant_fees_at_budget(model):
+    """Spread the consultant budget evenly over the construction months."""
+    line = find_line(model, 'CONSULTANT FEES')
+    months = len(model['columns']) - 1
+    return {line['row']: [0.0] + [line['loan'] / months] * months}
+
+
+def site_draws_at_budget(model):
+    """Keep the typed site draws and scale every later month by one factor so the line totals its loan.
+
+    Returns the replacement draws and the factor applied to the later months.
+    """
+    line = find_line(model, 'NEW SITE IMPROVEMENTS')
+    last_typed = max(model['columns'].index(split_ref(ref)[0]) for ref in line['typed_draws'])
+    draws = list(line['draws'])
+    factor = (line['loan'] - sum(draws[:last_typed + 1])) / sum(draws[last_typed + 1:])
+    draws[last_typed + 1:] = [d * factor for d in draws[last_typed + 1:]]
+    return {line['row']: draws}, factor
+
+
+def run(model, spec, replace=None, fee_at_peak=False, sale_price=None):
+    """Roll a changed model forward. Returns the model used, the rebuilt months and the peak fee."""
+    replace = replace or {}
     if sale_price is not None:
-        model = {**model, 'release_price': sale_price * model['release_price'] / model['sale_price']}
+        model = {**model, 'sale_price': sale_price,
+                 'release_price': sale_price * model['release_price'] / model['sale_price']}
     rebuilt, used = (with_fee_at_peak(model, spec, replace) if fee_at_peak
                      else (roll_forward(model, spec, replace), {}))
     fee_line, fee_month = peak_fee(model, spec)
-    fee = (used.get(fee_line['row']) or fee_line['draws'])[fee_month]
+    return model, rebuilt, (used.get(fee_line['row']) or fee_line['draws'])[fee_month]
+
+
+def scenario(model, spec, id, question, change, **changes):
+    used, rebuilt, fee = run(model, spec, **changes)
     return {'id': id, 'question': question, 'change': change,
-            'peak': peak_of(model, rebuilt), 'peak_fee': money(fee),
-            'total_advanced': money(sum(rebuilt['draws'])), **profit_of(model, rebuilt)}
+            'peak': peak_of(used, rebuilt), 'peak_fee': money(fee),
+            'total_advanced': money(sum(rebuilt['draws'])), **profit_of(used, rebuilt)}
 
 
 def scenarios(key, spec, model):
-    """Alternatives for items that are still open, each changed on its own and then together."""
+    """Each decided change on its own, the adopted model with all of them, and the adopted model
+    with the still-open peak fee set to 1.5% of its peak."""
     fee_line, _ = peak_fee(model, spec)
     fee_question = (f'{fee_line["label"].title()} is typed in as ${fee_line["cost"]:,.2f}, '
-                    f'not 1.5% of the modelled peak.')
-    fee_change = f'Set row {fee_line["row"]} to 1.5% of the resulting peak, iterated to the cent.'
-    found = [scenario(model, spec, 'peak-fee-at-1.5-percent', fee_question, fee_change, {}, fee_at_peak=True)]
+                    f'not 1.5% of the modelled peak. Still open.')
+    fee_change = f'The adopted model, with row {fee_line["row"]} at 1.5% of its own peak, iterated to the cent.'
     if key == 'phase1':
-        found.insert(0, scenario(
-            model, spec, 'approved-sale-price',
+        adopted = {'sale_price': APPROVED_PHASE_1_PRICE}
+        found = [scenario(
+            model, spec, 'adopted',
             f'The workbook sells at ${model["sale_price"]:,.0f}; the approved Phase 1 price is ${APPROVED_PHASE_1_PRICE:,.0f}.',
-            f'Sell at ${APPROVED_PHASE_1_PRICE:,.0f}, keeping the workbook\'s commission and retainage.',
-            {}, sale_price=APPROVED_PHASE_1_PRICE))
-    if key == 'phase2':
-        consultant = next(line for line in model['lines'] if line['label'] == 'CONSULTANT FEES')
-        months = len(model['columns']) - 1
-        budget_rate = consultant['loan'] / months
-        at_budget = {consultant['row']: [0.0] + [budget_rate] * months}
-        question = (f'Consultant fees are drawn at ${consultant["draws"][1]:,.0f} a month, '
-                    f'${sum(consultant["draws"]):,.0f} in all, against a ${consultant["loan"]:,.0f} budget.')
-        change = f'Draw ${budget_rate:,.2f} a month on row {consultant["row"]} so the total equals the budget.'
-        found.insert(0, scenario(model, spec, 'consultant-fees-at-budget', question, change, at_budget))
-        found.append(scenario(model, spec, 'consultant-fees-at-budget-and-peak-fee', 'Both of the above.',
-                              'Both changes together.', at_budget, fee_at_peak=True))
-    return found
+            f'Sell at ${APPROVED_PHASE_1_PRICE:,.0f}, keeping the workbook\'s commission and retainage.', **adopted)]
+    else:
+        consultant = find_line(model, 'CONSULTANT FEES')
+        consultant_change = consultant_fees_at_budget(model)
+        site = find_line(model, 'NEW SITE IMPROVEMENTS')
+        site_change, factor = site_draws_at_budget(model)
+        adopted = {'replace': {**consultant_change, **site_change}}
+        found = [
+            scenario(model, spec, 'consultant-fees-at-budget',
+                     f'Consultant fees are drawn at ${consultant["draws"][1]:,.0f} a month, '
+                     f'${sum(consultant["draws"]):,.0f} in all, against a ${consultant["loan"]:,.0f} budget.',
+                     f'Draw ${consultant_change[consultant["row"]][1]:,.2f} a month on row {consultant["row"]} '
+                     'so the total equals the budget.', replace=consultant_change),
+            scenario(model, spec, 'site-draws-at-budget',
+                     f'The typed {", ".join(site["typed_draws"])} site draws take the line '
+                     f'${sum(site["draws"]) - site["loan"]:,.2f} over its ${site["loan"]:,.0f} loan.',
+                     f'Keep the typed draws and multiply every later month by {factor:.6f}, '
+                     'so the line totals its loan.', replace=site_change),
+            scenario(model, spec, 'adopted', 'Both decided changes.',
+                     'Consultant fees at budget and site draws at budget, together.', **adopted),
+        ]
+    found.append(scenario(model, spec, 'adopted-with-peak-fee', fee_question, fee_change, fee_at_peak=True, **adopted))
+    return found, adopted
+
+
+def combined_loans(phases):
+    """Both phases' loans outstanding at each month end, if they run on their workbook schedules.
+
+    The loans are separate, so a phase that has repaid its loan contributes nothing;
+    its surplus is not netted against the other phase's balance.
+    """
+    months = sorted({m for _, rebuilt in phases.values() for m in rebuilt})
+    outstanding = [(m, {key: max(rebuilt.get(m, 0.0), 0.0) for key, (_, rebuilt) in phases.items()}) for m in months]
+    month, parts = max(outstanding, key=lambda item: sum(item[1].values()))
+    parts = {key: money(v) for key, v in parts.items()}
+    return {'amount': money(sum(parts.values())), 'month': month, **parts}
 
 
 def build(root=ROOT):
     record = {'note': 'Generated by scripts/financing_workbooks.py from the saved workbook values. Do not edit by hand.',
               'workbooks': {}}
+    adopted_balances, saved_balances = {}, {}
     for key, spec in MODELS.items():
         model = read_model(spec, root)
         rebuilt = roll_forward(model, spec)
         check_reproduction(key, spec, model, rebuilt)
         lines = [line_summary(line) for line in model['lines']]
+        found, adopted = scenarios(key, spec, model)
+        used, adopted_rebuilt, _ = run(model, spec, **adopted)
+        adopted_balances[key] = (key, dict(zip(used['months'], adopted_rebuilt['balance'])))
+        saved_balances[key] = (key, dict(zip(model['months'], rebuilt['balance'])))
         record['workbooks'][key] = {
             'name': spec['name'],
             'file': spec['file'],
@@ -262,11 +343,24 @@ def build(root=ROOT):
             **profit_of(model, rebuilt),
             'site_in_place_equity': money(next((l['equity'] for l in model['lines'] if l['label'] == SITE_IN_PLACE), 0)),
             'lines_drawn_off_budget': [l for l in lines if abs(l['drawn_minus_loan']) > CENT and l['loan']],
-            'scenarios': scenarios(key, spec, model),
-            'monthly': [{'month': m, 'closings': c, 'drawn': money(d), 'repaid': money(r), 'balance': money(b)}
-                        for m, c, d, r, b in zip(model['months'], model['closings'], rebuilt['draws'],
-                                                  rebuilt['repayment'], rebuilt['balance'])],
+            'decisions': DECISIONS[key],
+            'scenarios': found,
+            'monthly': [{'month': m, 'closings': c, 'drawn': money(d), 'repaid': money(r), 'balance': money(b),
+                         'adopted_balance': money(a)}
+                        for m, c, d, r, b, a in zip(model['months'], model['closings'], rebuilt['draws'],
+                                                     rebuilt['repayment'], rebuilt['balance'], adopted_rebuilt['balance'])],
         }
+    books = record['workbooks'].values()
+    listed = sum(book['equity'] for book in books)
+    shared = record['workbooks']['phase1']['site_in_place_equity']
+    record['combined'] = {
+        'decisions': COMBINED_DECISIONS,
+        'equity_as_listed': money(listed),
+        'site_in_place_counted_once': shared,
+        'equity': money(listed - shared),
+        'loans_outstanding_peak_as_saved': combined_loans(saved_balances),
+        'loans_outstanding_peak_adopted': combined_loans(adopted_balances),
+    }
     return record
 
 

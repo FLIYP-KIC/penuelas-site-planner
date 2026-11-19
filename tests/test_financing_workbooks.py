@@ -85,37 +85,72 @@ class WorkbookRecordTests(unittest.TestCase):
         self.assertEqual(lines['BANK INSPECTIONS']['drawn_minus_loan'], -17500)
         self.assertAlmostEqual(sum(l['drawn_minus_loan'] for l in lines.values()), book['advanced_minus_loan'], places=2)
 
-    def test_existing_site_work_is_equity_in_both_phases(self):
+    def test_existing_site_work_is_equity_in_both_phases_and_counted_once_combined(self):
         for book in self.books.values():
             self.assertEqual(book['site_in_place_equity'], 350695)
+        combined = self.record['combined']
+        self.assertEqual(combined['equity_as_listed'], self.books['phase1']['equity'] + self.books['phase2']['equity'])
+        self.assertEqual(combined['equity'], combined['equity_as_listed'] - 350695)
 
-    def test_scenarios_reproduce_the_november_13_review(self):
-        scenarios = {s['id']: s for s in self.books['phase2']['scenarios']}
-        both = scenarios['consultant-fees-at-budget-and-peak-fee']
+    def test_reproduces_the_november_13_consultant_scenario(self):
+        """The handoff's consultant-only figures also reset the bank commission to 1.5% of the peak."""
+        spec = financing.MODELS['phase2']
+        model = financing.read_model(spec)
+        both = financing.scenario(model, spec, 'check', '', '', fee_at_peak=True,
+                                  replace=financing.consultant_fees_at_budget(model))
         self.assertEqual(round(both['peak']['amount']), 6433183)
         self.assertEqual(round(both['workbook_profit']), 15505085)
-        for s in scenarios.values():
+
+    def test_site_draws_keep_the_typed_months_and_total_the_loan(self):
+        spec = financing.MODELS['phase2']
+        model = financing.read_model(spec)
+        site = financing.find_line(model, 'NEW SITE IMPROVEMENTS')
+        (row, draws), = financing.site_draws_at_budget(model)[0].items()
+        self.assertEqual(row, 9)
+        self.assertAlmostEqual(sum(draws), site['loan'], places=6)
+        june = model['months'].index('2027-06')
+        self.assertEqual(draws[:june + 1], site['draws'][:june + 1])
+        self.assertEqual(draws[june - 2:june + 1], [235691] * 3)
+        self.assertTrue(all(new < old for new, old in zip(draws[june + 1:], site['draws'][june + 1:])))
+
+    def test_adopted_models(self):
+        phase1 = {s['id']: s for s in self.books['phase1']['scenarios']}['adopted']
+        phase2 = {s['id']: s for s in self.books['phase2']['scenarios']}
+        self.assertEqual(phase1['peak'], self.books['phase1']['peak'])
+        self.assertLess(self.books['phase1']['peak']['month'], self.books['phase1']['first_closing'])
+        self.assertGreater(phase1['workbook_profit'], self.books['phase1']['workbook_profit'] + 27 * 15000 * 0.9875 * 0.9)
+        self.assertEqual(phase2['adopted']['peak'], {'amount': 6341620.69, 'month': '2027-09', 'cell': 'O'})
+        for s in phase2.values():
             self.assertLess(s['peak']['amount'], self.books['phase2']['peak']['amount'], s['id'])
             self.assertEqual(s['peak']['month'], '2027-09', s['id'])
+        self.assertLess(phase2['adopted']['total_advanced'], self.books['phase2']['loan'])
 
-    def test_approved_phase_1_price_raises_profit_but_not_the_peak(self):
-        book = self.books['phase1']
-        self.assertEqual(book['sale_price'], 235000)
-        approved = next(s for s in book['scenarios'] if s['id'] == 'approved-sale-price')
-        self.assertEqual(approved['peak'], book['peak'])
-        self.assertLess(book['peak']['month'], book['first_closing'])
-        self.assertGreater(approved['workbook_profit'], book['workbook_profit'] + 27 * 15000 * 0.9875 * 0.9)
+    def test_decisions_are_recorded(self):
+        for key in ('phase1', 'phase2'):
+            self.assertTrue(self.books[key]['decisions'], key)
+        self.assertTrue(self.record['combined']['decisions'])
+
+    def test_combined_loans_do_not_net_one_phase_surplus_against_the_other(self):
+        for name in ('loans_outstanding_peak_as_saved', 'loans_outstanding_peak_adopted'):
+            peak = self.record['combined'][name]
+            self.assertAlmostEqual(peak['amount'], peak['phase1'] + peak['phase2'], places=2)
+            self.assertGreaterEqual(peak['phase1'], 0)
+            self.assertGreaterEqual(peak['phase2'], 0)
+        adopted = self.record['combined']['loans_outstanding_peak_adopted']
+        self.assertEqual(adopted['month'], '2027-06')
+        self.assertLess(adopted['amount'], 0.4 * 24714973)  # the viewer's phase-block "peak cash"
 
     def test_peak_fee_scenarios_charge_one_and_a_half_percent_of_their_own_peak(self):
         for key, book in self.books.items():
-            for s in book['scenarios']:
-                if 'peak-fee' in s['id']:
-                    self.assertAlmostEqual(s['peak_fee'], 0.015 * s['peak']['amount'], delta=0.01, msg=(key, s['id']))
+            s = {s['id']: s for s in book['scenarios']}['adopted-with-peak-fee']
+            self.assertAlmostEqual(s['peak_fee'], 0.015 * s['peak']['amount'], delta=0.01, msg=key)
 
     def test_closings_and_monthly_balances_are_complete(self):
         for key, book in self.books.items():
+            adopted = {s['id']: s for s in book['scenarios']}['adopted']
             self.assertEqual(sum(m['closings'] for m in book['monthly']), book['units'], key)
             self.assertEqual(max(m['balance'] for m in book['monthly']), book['peak']['amount'], key)
+            self.assertEqual(max(m['adopted_balance'] for m in book['monthly']), adopted['peak']['amount'], key)
             self.assertLess(book['monthly'][-1]['balance'], 0, key)
 
     def test_a_changed_draw_fails_reproduction(self):
