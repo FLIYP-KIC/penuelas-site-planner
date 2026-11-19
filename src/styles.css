@@ -103,6 +103,8 @@ body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height
 
 #alignedPlanControls { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 #alignedPlanOpacity { flex: 1; min-width: 0; }
+/* On phones the storm run table scrolls sideways in its box rather than overlapping its columns. */
+@media(max-width:550px){.stormRuns{min-width:200px}}
 
 /* North-up plan view key (step 5): north arrow and true scale bar, bottom right, below the lot card. */
 #planKey{position:absolute;right:16px;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;padding:5px 12px;background:rgba(14,27,24,.95);border:1px solid #ffffff24;border-radius:8px;box-shadow:0 8px 32px #0003;color:#eef7f3;font-size:11px;pointer-events:none}
