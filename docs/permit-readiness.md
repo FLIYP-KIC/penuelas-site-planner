@@ -29,15 +29,27 @@ The loan workbooks start Phase 2 site work and construction in **January 2027**,
 
 No supplied document approves the Kahlua model in TIPS panels. The approval and both plan sets describe a concrete and block house, and TIPS appears only in investor materials. Building in TIPS would need evidence of an approval for that system.
 
-This matters for the money too. The Phase 1 one-pager's $125,000 turnkey cost and its schedule advantages assume TIPS. The workbooks carry $135,000 (Phase 1) and $99,338 (Phase 2) per home without naming a system.
+This matters for the money too. The Phase 1 one-pager's $125,000 turnkey cost and its schedule advantages assume TIPS. The workbooks carry $135,000 (Phase 1) and $99,338 (Phase 2) per home without naming a system. On November 19 the owner gave $100,000 per home as the TIPS build estimate.
 
-## Questions for the owner
+## Owner answers, November 19, 2026
 
-1. When did construction last stop on site? This fixes when the development permit's 2-year limit would run out.
-2. Have the CFSE policy and the 151-lot permit payment been made, and has the Phase 2 PUI been applied for?
-3. Has an approval for TIPS construction of the Kahlua model been sought, or will the homes be built in concrete and block as approved?
-4. How will Phase 1 work after June 22, 2027 be covered: a PUI renewal, or confirmation that work begun before expiry may continue?
-5. What do the 248 approved lots include beyond the 215 on the plan?
+These are recorded as owner statements in the register, apart from document evidence and independent verification. None of them closes a requirement that needs a document.
+
+| Question | Answer (@anita6483) | What it changes |
+|---|---|---|
+| When did construction last stop? | The project is within the 2-year period. | The development permit is reported as current. The stop date is still undocumented. |
+| Are the Phase 2 prerequisites done? | Not sure; they will have to be done. The 27 remaining Phase 1 units are understood to be ready to go. | All three Phase 2 prerequisites stay open, due before January 2027. |
+| TIPS, or concrete and block? | TIPS approval is being sought. The TIPS build estimate is $100,000 per home. | The Kahlua item stays open until the TIPS approval is issued. The $100,000 figure goes into the cost comparison in the [financing reconciliation](financing-reconciliation.md). |
+| How is Phase 1 covered after June 22, 2027? | No answer yet. | Still open. |
+| What are the 248 approved lots? | Not sure. The understanding is that the plans cover finishing Phase 1's 27 lots (24 already built) and Phase 2's 151 units. | Still open. The plan shows 64 Phase 1 lots, so 248 against 215 needs the approval record. |
+
+## Still to resolve
+
+1. Pay the CFSE policy and the 151-lot permit fee, then apply for and obtain the Phase 2 PUI, before January 2027.
+2. Commission the Phase 2 tree inventory and obtain the traffic waiver or study, before January 2027.
+3. Decide how Phase 1 work after June 22, 2027 will be covered: a PUI renewal, or confirmation that work begun before expiry may continue.
+4. Attach the TIPS approval for the Kahlua model when it is issued.
+5. Reconcile the 248 approved lots with the 215 on the plan.
 
 ## Not covered
 

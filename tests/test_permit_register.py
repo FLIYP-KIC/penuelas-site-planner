@@ -46,6 +46,9 @@ class PermitRegisterTests(unittest.TestCase):
             for entry in item['historical']:
                 self.assertIn(entry['source'], REGISTER['sources'], item['id'])
             self.assertIsInstance(item['open'], list, item['id'])
+            # Owner answers are recorded with who and when, apart from independent verification.
+            for answer in item['owner']:
+                self.assertEqual(set(answer), {'date', 'by', 'says'}, item['id'])
             # Nothing has been independently confirmed. A verified entry must say how and when.
             if item['verified'] is not None:
                 self.assertTrue({'how', 'date', 'by'} <= set(item['verified']), item['id'])
@@ -87,6 +90,13 @@ class PermitRegisterTests(unittest.TestCase):
         self.assertNotIn('TIPS', text)
         claims = [e for e in ITEMS['kahlua-model']['historical'] if 'TIPS' in e['says']]
         self.assertEqual({e['source'] for e in claims}, {'one-pager', 'investment-summary'})
+
+    def test_owner_answers_of_november_19(self):
+        self.assertIn('within the 2-year period', ITEMS['development-permit']['owner'][0]['says'])
+        self.assertIn('TIPS approval is being sought', ITEMS['kahlua-model']['owner'][0]['says'])
+        # An owner answer does not close a requirement that needs a document.
+        self.assertTrue(ITEMS['kahlua-model']['open'])
+        self.assertEqual(len(ITEMS['phase-2-commencement']['open']), 3)
 
 
 if __name__ == '__main__':

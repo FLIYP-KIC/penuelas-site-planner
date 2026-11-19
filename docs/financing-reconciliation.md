@@ -32,6 +32,7 @@ The viewer's Money tab used to headline a "peak cash" of $24.7M. That figure com
 | Nov 19, 2026 | @anita6483 | Phase 2 consultant fees stay at the $75,000 budget. The workbook draws $5,000 a month, $150,000 in all. |
 | Nov 19, 2026 | @anita6483 | Phase 2 land stays at the workbook's $3,246,500 ($21,500 × 151). The one-pager's $3,000,000 is superseded. |
 | Nov 19, 2026 | @anita6483 | The $350,695 "site infrastructure in place" is intentional equity for existing work. It is the same work in both workbooks, so a combined total counts it once. |
+| Nov 19, 2026 | @anita6483 | The fees labelled "Loan Peak × 1.5%" stay as typed in the workbooks: Phase 2's bank commission at $110,250 and Phase 1's financing fee at $48,450. |
 
 How the decisions are applied:
 
@@ -73,22 +74,21 @@ Each decided change on its own, then together.
 | Consultant fees at budget | $6,447,530 | Sep 2027 | $15,489,904 | $14,867,029 |
 | Site draws at budget | $6,364,769 | Sep 2027 | $15,825,552 | $15,202,677 |
 | **Adopted (both)** | **$6,341,621** | **Sep 2027** | **$15,903,048** | **$15,280,173** |
-| Adopted, with the bank commission at 1.5% of the peak | $6,325,590 | Sep 2027 | $15,920,010 | $15,297,135 |
+| For reference, not adopted: bank commission at 1.5% of the peak | $6,325,590 | Sep 2027 | $15,920,010 | $15,297,135 |
 
 | Phase 1 | Loan peak | Month | Workbook profit |
 |---|---:|---|---:|
 | As saved | $3,698,527 | Jun 2027 | $503,595 |
 | **Adopted ($250,000 sale price)** | **$3,698,527** | **Jun 2027** | **$907,620** |
-| Adopted, with the financing fee at 1.5% of the peak | $3,705,976 | Jun 2027 | $899,904 |
+| For reference, not adopted: financing fee at 1.5% of the peak | $3,705,976 | Jun 2027 | $899,904 |
 
 ## Still open
 
-1. **The fees based on the loan peak are typed in.** A live formula would be circular, so each workbook types in a fixed amount. They are shown above as scenarios, not adopted:
-   - Phase 2's bank commission is $110,250, which is 1.5% of a stale $7.35M peak. At 1.5% of the adopted peak it would be $94,884.
-   - Phase 1's financing fee is $48,450. At 1.5% of its peak it would be $55,590.
-2. **Phase 2 bank inspections** draw $750 a month, $22,500 in all, against a $40,000 budget.
-3. **Phase 1 municipal taxes** draw $60,680 against a $50,175 loan allocation, an extra $10,505 typed into J20 and M20.
-4. **The Phase 1 workbook's costs differ from the one-pager's**: for example, $135,000 per home for construction against the one-pager's $125,000 turnkey. Only the sale price has been reconciled so far.
+1. **Phase 2 bank inspections** draw $750 a month, $22,500 in all, against a $40,000 budget.
+2. **Phase 1 municipal taxes** draw $60,680 against a $50,175 loan allocation, an extra $10,505 typed into J20 and M20.
+3. **Construction cost per home differs between sources.** The Phase 1 workbook has $135,000, the one-pager $125,000 turnkey, the JV proposal $100,000 direct plus 10% overhead, and the Phase 2 workbook $99,338. On November 19 the owner gave $100,000 per home as the TIPS build estimate; TIPS approval is still being sought (see [permit readiness](permit-readiness.md)). Only the sale price has been reconciled so far.
+
+The fees labelled "Loan Peak × 1.5%" were open until November 19. Phase 2's bank commission ($110,250) is 1.5% of a stale $7.35M peak, and Phase 1's financing fee ($48,450) is below 1.5% of its peak. Both stay as typed, by decision. The 1.5% versions remain in the scenario tables for reference.
 
 ## Corrections to earlier notes
 
