@@ -6,8 +6,10 @@ Prepared November 19, 2026 for step 4 of the [roadmap](roadmap.md). It prices si
 
 | | Phase 2 estimate | Phase 2 workbook budget |
 |---|---:|---:|
-| Total | **$2,984,458** | $3,095,500 |
-| Per home | **$19,765** | $20,500 |
+| Total | **$2,813,038 to $2,984,458** | $3,095,500 |
+| Per home | **$18,629 to $19,765** | $20,500 |
+
+The range comes from cut and fill alone, priced per home at the low end and by volume at the high end. No source prices cut and fill separately, so neither end is confirmed. See [cut and fill](#cut-and-fill-from-step-2s-volumes).
 
 **Left out** because they can't be priced from what is on hand:
 - Storm drainage.
@@ -15,22 +17,22 @@ Prepared November 19, 2026 for step 4 of the [roadmap](roadmap.md). It prices si
 - Items the Phase 1 workbook prices at about $0: materials, demobilization, the water tapping, and the storm pipe and its excavation.
 - Hauling Phase 2's surplus earth: its lots have about 69,500 m³ more cut than fill, and Phase 1 has no line for hauling.
 
-The workbook's **$20,500 per lot** is within 0.5% of Phase 1's **$20,587.52 per home**, so the Phase 2 budget appears to carry the Phase 1 figure across rather than come from Phase 2 quantities. The estimate leaves **$111,042** of that budget for storm drainage, any Phase 2 pond, hauling the surplus cut and the unpriced items. The documents on hand can't show whether that is enough.
+The workbook's **$20,500 per lot** is within 0.5% of Phase 1's **$20,587.52 per home**, so the Phase 2 budget appears to carry the Phase 1 figure across rather than come from Phase 2 quantities. The estimate leaves **$111,042 to $282,462** of that budget for storm drainage, any Phase 2 pond, hauling the surplus cut and the unpriced items. The documents on hand can't show whether that is enough.
 
 | Section | Phase 1 (27 homes) | Phase 2 estimate (151 homes) |
 |---|---:|---:|
 | Insurance and mobilization | $16,750 | $47,750 |
-| Earthwork | $209,180 | $1,080,800 |
+| Earthwork | $209,180 | $909,380 to $1,080,800 |
 | Streets, sidewalks and curbs | $100,110 | $569,579 |
 | Water | $28,041 | $162,928 |
 | Sanitary sewer | $35,882 | $210,648 |
 | Storm drainage | $3,400 | not estimated |
 | Electrical and communications | $162,500 | $912,754 |
-| **Total** | **$555,863** | **$2,984,458** |
+| **Total** | **$555,863** | **$2,813,038 to $2,984,458** |
 
 ## How each quantity was found
 
-Each workbook line keeps its Phase 1 rate. Its Phase 2 quantity comes from one of these bases:
+Each workbook line keeps its Phase 1 rate. Its Phase 2 quantity comes from one of these bases. Amounts and shares are at the high end of the range, with cut and fill priced by volume:
 
 | Basis | Lines | Phase 2 amount | Share |
 |---|---|---:|---:|
@@ -49,10 +51,17 @@ Phase 1 prices cut and fill at $4,200 per home, $113,400 in all, with no volumes
 | Phase 1, 27 lots | 2,203 | 11,990 | 14,193 | +9,786 |
 | Phase 2, 151 lots | 85,175 | 15,656 | 100,830 | −69,519 |
 
-Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per m³**. Phase 2's 100,830 m³ at that rate is **$805,620**, against $634,200 at the per-home price.
+Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per m³**. Phase 2's 100,830 m³ at that rate is **$805,620**. At Phase 1's $4,200 per home it is **$634,200**. **The estimate carries both, as a range from $634,200 to $805,620**, because neither price fits Phase 2 with confidence:
+
+- **The two phases need opposite work.** Phase 1's lots are 84% fill by volume, and Phase 2's are 84% cut. Fill usually needs material and compaction, and cut needs excavation and hauling, so a price per m³ from a filling job may not suit a cutting job.
+- **The workbook has one line for both.** Pricing cut and fill separately needs a contractor rate for each, and none is on hand.
+- **The range is not a bound.** It lies between the two prices on hand. The real cost could fall outside it, and hauling Phase 2's surplus cut is priced by neither.
+
+`scripts/data/site-estimate.json` records both prices on the cut and fill line (`phase2_cost_range`) and the range for the whole estimate (`phase2_range`).
+
 
 - **What the volumes cover.** Lots only. Streets, the pond, common areas, walls, slopes, topsoil and rock are excluded, and the volumes are in place, with no allowance for swell.
-- **The two phases need opposite work.** Phase 1 needs mostly fill and Phase 2 mostly cut. Phase 2's surplus could cover Phase 1's fill, but hauling the rest is not priced.
+- **Surplus cut.** Phase 2's surplus could cover Phase 1's fill, but hauling the rest is not priced.
 - **Additional fill** stays at Phase 1's per-home price, to stay cautious, even though Phase 2's lots have more cut than fill overall.
 - **The datum.** The earthwork review shows that a 0.15 m datum change moves the site's net cut by about 10,000 m³.
 
@@ -71,7 +80,10 @@ Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per
 
 ## Open items
 
-1. **Earthwork.** Cut and fill now use step 2's lot volumes. Still open: street and common-area earthwork, hauling Phase 2's surplus cut, the sheet 4 datum, and whether Phase 2 needs any imported fill.
+1. **Earthwork.** Cut and fill now use step 2's lot volumes. Still open:
+   - A contractor rate for cut and one for fill. These would replace the range.
+   - Street and common-area earthwork, hauling Phase 2's surplus cut, and whether Phase 2 needs any imported fill.
+   - The sheet 4 datum and the stacked-pair question. When the engineer answers, regenerate the earthwork and then this estimate, in the order given under [Reproduce](earthwork-review.md#reproduce) in the earthwork review.
 2. **Storm drainage and retention.** Phase 1 prices one inlet and carries the storm pipe at about $0. The one retention basin on the plan lies beside Phase 1, 18 m from its lots and 188 m from Phase 2's. The stormwater sheet decides whether Phase 2 needs its own.
 3. **Traced pipe lengths.** Step 3 replaces street-length scaling with measured water and sewer routes and counts from the drawings.
 4. **The Phase 1 workbook's open items** from the site cost intake carry over:

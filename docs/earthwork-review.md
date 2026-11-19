@@ -79,6 +79,9 @@ The middle 90% of changes run from −3.52 to +2.16 m. Twenty-five lots change b
 python scripts/read_sheet4_grades.py --check
 python scripts/calculate_earthwork.py --check
 python scripts/compare_grading_sheet.py --check
+python scripts/site_estimate.py --check
 ```
 
-Without `--check`, each script rewrites its output. Rerun them in that order whenever lots or home placements change. `scripts/fetch_site_terrain.py` downloads the terrain again and is the only step that needs a network connection. `scripts/validate_earthwork.py` rejects figures that do not belong to the current home placements.
+Without `--check`, each script rewrites its output. Rerun them in that order whenever lots or home placements change. The last one is the [Phase 2 site estimate](site-estimate.md), which prices cut and fill from these volumes. `tests/test_site_estimate.py` fails until it is rerun.
+
+**When the engineer answers** the sheet 4 datum or the stacked-pair reading above, the volumes change. A 0.15 m datum shift alone moves the site's net cut by about 10,000 m³. Make the change first: the stacked-pair rule is in `scripts/design_grades.py`, and a datum offset applies where the terrain or the grades are loaded. Then run all four scripts without `--check`, in order, review each change, and rebuild the viewer with `python scripts/build.py`, which embeds the earthwork and comparison results. `scripts/fetch_site_terrain.py` downloads the terrain again and is the only step that needs a network connection. `scripts/validate_earthwork.py` rejects figures that do not belong to the current home placements.

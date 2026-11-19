@@ -54,6 +54,11 @@ CONFIDENCE = {
     'one per contract': 'benchmark',
 }
 COUNTED_UNITS = {'ea', 'house'}
+RANGE_NOTE = ('Cut and fill is priced two ways: per home, as the Phase 1 workbook prices it (low), and by the earth '
+              "the lots move at Phase 1's cost per m³ (high). Phase 1's lots are mostly fill and Phase 2's mostly cut, "
+              'and no source prices cut and fill apart, so neither price is confirmed for Phase 2. The range lies '
+              'between those two prices; it is not a bound on the cost, and hauling the surplus cut is outside both. '
+              'Not a contractor quote.')
 NOT_ESTIMATED_REASON = {
     13: 'The one retention basin drawn on the plan lies beside Phase 1 (18 m from its lots, 188 m from Phase 2). '
         'Whether Phase 2 drains to it or needs its own pond depends on the stormwater sheet.',
@@ -139,6 +144,8 @@ def build(root=ROOT):
                      'phase2_cost': None if phase2_quantity is None else money(phase2_quantity * phase2_price)}
             if phase2_unit != unit.strip():
                 entry.update(phase2_unit=phase2_unit, phase2_rate=round(phase2_price, 4))
+            if basis == 'earthwork volume':
+                entry['phase2_cost_range'] = {'per_home': money(HOMES[2] * price), 'by_volume': entry['phase2_cost']}
             if basis == 'not estimated':
                 entry['reason'] = NOT_ESTIMATED_REASON[row]
             rows.append(entry)
@@ -147,6 +154,8 @@ def build(root=ROOT):
                 totals[group] = money(totals.get(group, 0) + entry['phase2_cost'])
     phase1_total = money(sum(r['phase1_cost'] for r in rows))
     phase2_total = money(sum(totals.values()))
+    spread = sum(r['phase2_cost_range']['by_volume'] - r['phase2_cost_range']['per_home'] for r in rows if 'phase2_cost_range' in r)
+    phase2_low = money(phase2_total - spread)
     workbook = read_model(MODELS['phase2'], root)
     budget = find_line(workbook, 'NEW SITE IMPROVEMENTS')
     return {
@@ -169,6 +178,9 @@ def build(root=ROOT):
         'phase1_total_in_workbook': value('D54'),
         'phase2_total': phase2_total,
         'phase2_per_home': money(phase2_total / HOMES[2]),
+        'phase2_range': {'low': phase2_low, 'high': phase2_total,
+                         'low_per_home': money(phase2_low / HOMES[2]), 'high_per_home': money(phase2_total / HOMES[2]),
+                         'note': RANGE_NOTE},
         'phase2_by_confidence': totals,
         'not_estimated': [r['item'] for r in rows if r['basis'] == 'not estimated'],
         'unpriced': [r['item'] for r in rows if r['basis'] == 'unpriced' or (r['phase2_cost'] is None and r['basis'] != 'not estimated')]
@@ -177,6 +189,7 @@ def build(root=ROOT):
             'workbook_site_budget': money(budget['cost']),
             'workbook_site_budget_per_home': money(budget['cost'] / HOMES[2]),
             'estimate_minus_budget': money(phase2_total - budget['cost']),
+            'low_minus_budget': money(phase2_low - budget['cost']),
             'phase1_scaled_by_homes': money(value('D54') * HOMES[2] / HOMES[1]),
         },
     }
@@ -214,7 +227,9 @@ def main():
             raise SystemExit(f'{RECORD} is out of date. Review the change and regenerate.')
     else:
         target.write_text(text, encoding='utf-8', newline='\n')
-    print(f"Phase 2 site estimate ${record['phase2_total']:,.2f} (${record['phase2_per_home']:,.2f} per home) "
+    span = record['phase2_range']
+    print(f"Phase 2 site estimate ${span['low']:,.2f} to ${span['high']:,.2f} "
+          f"(${span['low_per_home']:,.2f} to ${span['high_per_home']:,.2f} per home) "
           f"against a ${record['comparison']['workbook_site_budget']:,.2f} workbook budget")
 
 

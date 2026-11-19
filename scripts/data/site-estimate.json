@@ -145,7 +145,11 @@
    "phase2_quantity": 100830.4,
    "phase2_cost": 805620.19,
    "phase2_unit": "m3",
-   "phase2_rate": 7.9899
+   "phase2_rate": 7.9899,
+   "phase2_cost_range": {
+    "per_home": 634200.0,
+    "by_volume": 805620.19
+   }
   },
   {
    "row": 11,
@@ -506,6 +510,13 @@
  "phase1_total_in_workbook": 555863.000000004,
  "phase2_total": 2984458.48,
  "phase2_per_home": 19764.63,
+ "phase2_range": {
+  "low": 2813038.29,
+  "high": 2984458.48,
+  "low_per_home": 18629.39,
+  "high_per_home": 19764.63,
+  "note": "Cut and fill is priced two ways: per home, as the Phase 1 workbook prices it (low), and by the earth the lots move at Phase 1's cost per m³ (high). Phase 1's lots are mostly fill and Phase 2's mostly cut, and no source prices cut and fill apart, so neither price is confirmed for Phase 2. The range lies between those two prices; it is not a bound on the cost, and hauling the surplus cut is outside both. Not a contractor quote."
+ },
  "phase2_by_confidence": {
   "per home": 1155200.0,
   "benchmark": 371706.35,
@@ -527,6 +538,7 @@
   "workbook_site_budget": 3095500.0,
   "workbook_site_budget_per_home": 20500.0,
   "estimate_minus_budget": -111041.52,
+  "low_minus_budget": -282461.71,
   "phase1_scaled_by_homes": 3108715.3
  }
 }
