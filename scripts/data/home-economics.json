@@ -91,12 +91,12 @@
      "name": "Home construction",
      "workbook_row": 11,
      "workbook_label": "UNITS CONSTRUCTION",
-     "phase_total": 3645000.0,
-     "loan_drawn": 3280500.0,
-     "equity": 364500.0,
-     "budget": 3645000.0,
-     "per_home": 135000.0,
-     "shown": 135000
+     "phase_total": 2700000.0,
+     "loan_drawn": 2430000.0,
+     "equity": 270000.0,
+     "budget": 2700000.0,
+     "per_home": 100000.0,
+     "shown": 100000
     },
     {
      "group": "Soft costs",
@@ -247,52 +247,62 @@
      "name": "Interest",
      "workbook_row": 24,
      "workbook_label": "INTEREST RESERVE",
-     "phase_total": 164979.94,
-     "loan_drawn": 164979.94,
+     "phase_total": 126893.15,
+     "loan_drawn": 126893.15,
      "equity": 0.0,
      "budget": 169067.93,
-     "per_home": 6110.37,
-     "shown": 6110
+     "per_home": 4699.75,
+     "shown": 4700
     }
    ],
-   "cost_per_home": 213259.44,
-   "cost_shown": 213259,
-   "profit_per_home": 33615.56,
-   "profit_shown": 33616,
-   "margin_on_price": 0.134462,
-   "phase_profit": 907620.06,
+   "cost_per_home": 176848.82,
+   "cost_shown": 176849,
+   "profit_per_home": 70026.18,
+   "profit_shown": 70026,
+   "margin_on_price": 0.280105,
+   "phase_profit": 1890706.85,
    "phase_sales_after_commission": 6665625.0,
-   "phase_cost": 5758004.94,
+   "phase_cost": 4774918.15,
+   "loan_peak": {
+    "amount": 3042444.3,
+    "month": "2027-06",
+    "cell": "L"
+   },
    "withheld": {
     "share": 0.1,
     "label": "Retainage released after closing",
     "per_home": null
    },
+   "basis": {
+    "construction": "TIPS build estimate",
+    "construction_per_home": 100000,
+    "source": "Owner's TIPS build estimate, November 19, 2026. TIPS approval is still being sought."
+   },
+   "alternative": {
+    "label": "the loan workbook’s $135,000 build budget, which the bank’s loan model uses",
+    "cost_per_home": 213259.44,
+    "cost_shown": 213259,
+    "profit_per_home": 33615.56,
+    "profit_shown": 33616,
+    "margin_on_price": 0.134462,
+    "phase_profit": 907620.06,
+    "loan_peak": {
+     "amount": 3698527.13,
+     "month": "2027-06",
+     "cell": "L"
+    },
+    "construction_per_home": 135000
+   },
    "notes": [
+    "The model scales construction equity and loan draws to the TIPS build estimate and recalculates interest month by month.",
     "Sells at the approved $250,000. The workbook itself says $235,000.",
     "The workbook deducts a 1.25% real estate commission at each closing.",
     "10% of each closing is retainage, held until the loan is repaid and then released. It is included in the profit.",
     "Municipal taxes and other draw $10,505 more than budgeted, as the workbook is typed.",
     "Every home in Phase 1 carries an equal share of the phase's costs. The workbooks don't price lots individually, so lot-to-lot differences such as earthwork aren't separated.",
-    "Interest is what the adopted monthly model charges, not the budgeted interest reserve.",
+    "The interest line uses the monthly model’s calculated charges.",
     "Both workbooks count the same $350,695 of existing site work. A combined total counts it once."
-   ],
-   "tips_build_estimate": {
-    "construction_per_home": 100000,
-    "source": "Owner's TIPS build estimate, November 19, 2026. TIPS approval is still being sought, and the loan workbook still budgets $135,000 a home.",
-    "interest_per_home": 4699.75,
-    "cost_per_home": 176848.82,
-    "profit_per_home": 70026.18,
-    "profit_shown": 70026,
-    "margin_on_price": 0.280105,
-    "phase_profit": 1890706.85,
-    "loan_peak": {
-     "amount": 3042444.3,
-     "month": "2027-06",
-     "cell": "L"
-    },
-    "base_interest_per_home": 6110.37
-   }
+   ]
   },
   "2": {
    "name": "Phase 2, 151 homes (lots 1-151)",
@@ -596,10 +606,19 @@
    "phase_profit": 15903047.71,
    "phase_sales_after_commission": 41525000.0,
    "phase_cost": 25621952.29,
+   "loan_peak": {
+    "amount": 6341620.69,
+    "month": "2027-09",
+    "cell": "O"
+   },
    "withheld": {
     "share": 0.015,
     "label": "Sales commissions added back to profit",
     "per_home": 4125.0
+   },
+   "basis": {
+    "construction": "loan workbook",
+    "source": "The Phase 2 loan workbook, adopted model."
    },
    "notes": [
     "Sells at the workbook's average price of $275,000.",
@@ -607,7 +626,7 @@
     "Marketing is budgeted at $100,000 ($662 per home), but the workbook neither draws it from the loan nor funds it from equity, so it isn't in the profit or here.",
     "Site draws and consultant fees follow the adopted decisions.",
     "Every home in Phase 2 carries an equal share of the phase's costs. The workbooks don't price lots individually, so lot-to-lot differences such as earthwork aren't separated.",
-    "Interest is what the adopted monthly model charges, not the budgeted interest reserve.",
+    "The interest line uses the monthly model’s calculated charges.",
     "Both workbooks count the same $350,695 of existing site work. A combined total counts it once."
    ]
   }

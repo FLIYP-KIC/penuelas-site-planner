@@ -86,23 +86,25 @@ Each decided change on its own, then together.
 
 Added November 19, 2026 at the owner's request, for the lot card: click a lot to see its phase's cost lines, sale price and profit per home. `scripts/home_economics.py` writes `scripts/data/home-economics.json`, and `tests/test_home_economics.py` pins it.
 
-- **Method.** For each line, the script takes what the adopted model actually spends: its equity share plus its loan draws, after the decisions above. It adds the interest the model charges month by month, and divides everything equally among the phase's homes.
-- **Reconciliation.** Sale proceeds less those costs reproduce the adopted workbook profit to the cent. The whole-dollar figures are rounded so that the lines add up exactly.
+- **Method.** The cost lines come from the adopted monthly models' equity contributions, loan draws and interest. For Phase 1, the script scales construction equity and draws to the owner's $100,000 TIPS build estimate and recalculates interest month by month. Each phase's costs are shared equally among its homes.
+
+- **Reconciliation.** The Phase 1 workbook alternative and the Phase 2 figures reproduce their adopted workbook profits to the cent. The rounded cost lines add up to the displayed totals.
 
 | Per home | Phase 1 (lots 181–207) | Phase 2 (lots 1–151) |
 |---|---:|---:|
+| Construction basis | Owner's TIPS build estimate (Nov 19, 2026) | Adopted Phase 2 loan workbook |
 | Sale price | $250,000 | $275,000 |
 | Real estate commission | −$3,125 (1.25%) | not deducted (added back) |
 | Land and site | $56,211 | $44,322 |
-| Home construction | $135,000 | $99,338 |
+| Home construction | $100,000 | $99,338 |
 | Soft costs | $13,811 | $21,845 |
-| Financing, including $6,110 and $3,298 of interest | $8,237 | $4,177 |
-| **Total cost** | **$213,259** | **$169,682** |
-| **Profit** | **$33,616 (13.4% of the price)** | **$105,318 (38.3%)** |
+| Financing (including interest) | $6,827 ($4,700 interest) | $4,177 ($3,298 interest) |
+| **Total cost** | **$176,849** | **$169,682** |
+| **Profit** | **$70,026 (28.0% of the price)** | **$105,318 (38.3%)** |
 
-- **Phase 1 at the owner's $100,000 TIPS build estimate.** The same model is rerun with construction scaled and every month's interest recalculated. It gives $176,849 cost and $70,026 profit per home (28.0%), and lowers the loan peak to $3,042,444. The lot card shows this as an alternative, because the workbook still budgets $135,000 and TIPS approval is still being sought.
+- **Phase 1 financing.** At the owner's TIPS estimate, the modeled loan peaks at $3,042,444. TIPS approval is still being sought. The bank's loan model uses the workbook's $135,000 build budget. That alternative gives $213,259 cost and $33,616 profit per home (13.4%), with an adopted loan peak of $3,698,527.
 - **Equal shares.** Every home in a phase gets the same figures, because the workbooks don't price lots individually. Lot-to-lot differences, such as each lot's earthwork, aren't separated.
-- **Money tab prices.** The lot card notes when the Money tab's scenario price differs from the adopted one, and keeps the adopted model.
+- **Money tab prices.** The lot card notes when the Money tab's scenario price differs from the adopted one, and uses the sale price shown in the card.
 
 ## Still open
 

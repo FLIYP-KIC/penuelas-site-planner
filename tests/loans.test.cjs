@@ -72,20 +72,23 @@ test('each phase per home adds up: sale less commission less cost is the profit'
     assert.equal(e.sale - e.commission.shown - e.cost, e.profit);
     assert.ok(e.groups.every((g) => g.items.every((item) => item.shown > 0)));
   }
-  assert.deepEqual([homeEconomics(homes, 1).profit, homeEconomics(homes, 2).profit], [33616, 105318]);
+  assert.deepEqual([homeEconomics(homes, 1).profit, homeEconomics(homes, 2).profit], [70026, 105318]);
 });
 
-test('the lot card lists every line, the sale and the profit', () => {
+test('the Phase 1 lot card leads with TIPS and shows the bank’s workbook figures', () => {
   const html = homeEconomicsHtml(homes, 190, 1, 250000);
   for (const group of homeEconomics(homes, 1).groups) {
     assert.ok(html.includes('<td>' + group.name + '</td><td>' + dollars(group.total) + '</td>'), group.name);
     for (const item of group.items) assert.ok(html.includes('<td>' + item.name + '</td>'), item.name);
   }
   assert.match(html, /Sale price<\/td><td>\$250,000/);
-  assert.ok(html.includes('<span class="lotMoneyHeadline">Sells for $250,000 · profit $33,616 (13.4%)</span></summary>'));
+  assert.ok(html.includes('<span class="lotMoneyHeadline">Sells for $250,000 · profit $70,026 (28%)</span></summary>'));
   assert.match(html, /Real estate commission \(1\.25%\)<\/td><td>−\$3,125/);
-  assert.match(html, /Profit<\/td><td>\$33,616 · 13\.4%/);
-  assert.match(html, /TIPS build estimate, with interest recalculated: cost <b>\$176,849<\/b> and profit <b>\$70,026<\/b>/);
+  assert.match(html, /Total cost<\/td><td>\$176,849/);
+  assert.match(html, /Profit<\/td><td>\$70,026 · 28%/);
+  assert.match(html, /<\/table><p class="noteText">Owner's TIPS build estimate, November 19, 2026\. TIPS approval is still being sought\.<\/p>/);
+  assert.ok(html.includes('At the loan workbook’s $135,000 build budget, which the bank’s loan model uses: '
+    + 'cost <b>$213,259</b> and profit <b>$33,616</b> per home (13.4%).'));
   assert.match(html, /Lot 190 is one of Phase 1's 27 homes \(lots 181–207\)/);
   assert.doesNotMatch(html, /scenario price/);
 });
@@ -93,8 +96,9 @@ test('the lot card lists every line, the sale and the profit', () => {
 test('Phase 2 shows no commission row, and a Money tab price change is noted, not applied', () => {
   const html = homeEconomicsHtml(homes, 12, 2, 302500);
   assert.doesNotMatch(html, /Real estate commission/);
-  assert.doesNotMatch(html, /TIPS/);
+  assert.doesNotMatch(html, /TIPS|bank’s loan model uses/);
+  assert.match(html, /<\/table><p class="noteText">The Phase 2 loan workbook, adopted model\.<\/p>/);
   assert.match(html, /Profit<\/td><td>\$105,318 · 38\.3%/);
-  assert.match(html, /The Money tab's scenario price is \$302,500\. This breakdown keeps the adopted loan model\./);
+  assert.match(html, /The Money tab's scenario price is \$302,500\. This breakdown uses the sale price shown above\./);
   assert.match(html, /adds its 1\.5% sales commissions/);
 });

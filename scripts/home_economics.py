@@ -6,9 +6,10 @@ that model actually spends on each line, the equity share plus the loan draws, a
 and divides them equally among the phase's homes. Sale proceeds less those costs reproduce the adopted
 workbook profit to the cent.
 
-The workbooks don't price lots individually, so every home in a phase gets the same figures. Phase 1 is
-also rerun with construction at the owner's $100,000 TIPS build estimate, which the Money tab uses. The
-viewer shows the figures in the lot card. Writes scripts/data/home-economics.json.
+The workbooks don't price lots individually, so every home in a phase gets the same figures. Phase 1 leads
+with construction at the owner's $100,000 TIPS build estimate (the owner's choice, November 19, 2026), with
+interest recalculated, and keeps the workbook's $135,000 result as the alternative. The viewer shows the
+figures in the lot card. Writes scripts/data/home-economics.json.
 """
 import argparse
 import hashlib
@@ -26,8 +27,7 @@ RECORD = 'scripts/data/home-economics.json'
 REBUILD_TOLERANCE = 0.005
 LOTS = {'phase1': (181, 207), 'phase2': (1, 151)}
 TIPS_BUILD_PER_HOME = 100000  # the owner's TIPS build estimate for Phase 1, which the Money tab uses
-TIPS_SOURCE = ("Owner's TIPS build estimate, November 19, 2026. TIPS approval is still being sought, and the loan "
-               'workbook still budgets $135,000 a home.')
+TIPS_SOURCE = "Owner's TIPS build estimate, November 19, 2026. TIPS approval is still being sought."
 
 # Each workbook line, normalised to single spaces: the group it is shown under and a plain name.
 LINES = {
@@ -75,27 +75,38 @@ def whole_dollars(values):
     return floors
 
 
-def phase_economics(key, root=ROOT):
+def phase_economics(key, root=ROOT, build_per_home=None):
+    """One phase's per-home figures from its adopted model.
+
+    With build_per_home, the construction line is rescaled to that cost per home: its equity share and every
+    monthly draw by one factor, so the timing is unchanged, and every month's interest is recalculated."""
     spec = finance.MODELS[key]
     model = finance.read_model(spec, root)
     _, adopted = finance.scenarios(key, spec, model)
     used, rebuilt, _ = finance.run(model, spec, **adopted)
-    replace = adopted.get('replace', {})
+    replace = dict(adopted.get('replace', {}))
     units = used['units']
     closings = sum(used['closings'])
     assert closings == units, f'{key}: {closings} closings for {units} homes'
+    construction = finance.find_line(used, 'UNITS CONSTRUCTION')
+    factor = 1.0
+    if build_per_home is not None:
+        factor = build_per_home * units / construction['cost']
+        replace[construction['row']] = [d * factor for d in construction['draws']]
+        rebuilt = finance.roll_forward(used, spec, replace)
 
     items = []
     for line in used['lines']:
         label = ' '.join(line['label'].split())
         group, name = LINES[label]
+        scale = factor if line['row'] == construction['row'] else 1.0
         if line['row'] == spec['interest_row']:
             spent = sum(rebuilt['interest'])
             entry = {'loan_drawn': cents(spent), 'equity': 0.0, 'budget': cents(line['cost'])}
         else:
             drawn = sum(replace.get(line['row'], line['draws']))
-            spent = line['equity'] + drawn
-            entry = {'loan_drawn': cents(drawn), 'equity': cents(line['equity']), 'budget': cents(line['cost'])}
+            spent = line['equity'] * scale + drawn
+            entry = {'loan_drawn': cents(drawn), 'equity': cents(line['equity'] * scale), 'budget': cents(line['cost'] * scale)}
         items.append({'group': group, 'name': name, 'workbook_row': line['row'], 'workbook_label': label,
                       'phase_total': cents(spent), **entry, 'per_home': spent / units})
 
@@ -108,8 +119,10 @@ def phase_economics(key, root=ROOT):
     commission = sale * commission_share
     sales = sum(n * used['release_price'] for n in used['closings'])
     cost = sum(item['phase_total'] for item in items)
-    profit = finance.profit_of(used, rebuilt)['workbook_profit']
-    assert abs(sales - cost - profit) < 0.02, f'{key}: costs do not reconcile with the workbook profit'
+    profit = sales - cost
+    if build_per_home is None:
+        assert abs(profit - finance.profit_of(used, rebuilt)['workbook_profit']) < 0.02, \
+            f'{key}: costs do not reconcile with the workbook profit'
     cost_shown = sum(shown)
     return used, {
         'name': finance.MODELS[key]['name'],
@@ -129,52 +142,31 @@ def phase_economics(key, root=ROOT):
         'phase_profit': cents(profit),
         'phase_sales_after_commission': cents(sales),
         'phase_cost': cents(cost),
+        'loan_peak': finance.peak_of(used, rebuilt),
         'withheld': {'share': used['withheld_share'], 'label': spec['withheld_label'],
                      'per_home': cents(sale * used['withheld_share']) if key == 'phase2' else None},
     }
 
 
-def tips_build_estimate(root=ROOT):
-    """Phase 1 rerun with construction at the owner's TIPS build estimate, interest included.
-
-    The construction line keeps the workbook's split between equity and loan, and its monthly draws are
-    scaled by one factor, so the timing is unchanged. Every month's interest is recalculated."""
-    spec = finance.MODELS['phase1']
-    model = finance.read_model(spec, root)
-    _, adopted = finance.scenarios('phase1', spec, model)
-    used, base, _ = finance.run(model, spec, **adopted)
-    line = finance.find_line(used, 'UNITS CONSTRUCTION')
-    factor = TIPS_BUILD_PER_HOME * used['units'] / line['cost']
-    replace = {line['row']: [d * factor for d in line['draws']]}
-    rebuilt = finance.roll_forward(used, spec, replace)
-    sales = sum(n * used['release_price'] for n in used['closings'])
-    spent = sum(line_['equity'] * (factor if line_['row'] == line['row'] else 1) + sum(replace.get(line_['row'], line_['draws']))
-                for line_ in used['lines'] if line_['row'] != spec['interest_row'])
-    interest = sum(rebuilt['interest'])
-    profit = sales - spent - interest
-    return {
-        'construction_per_home': TIPS_BUILD_PER_HOME,
-        'source': TIPS_SOURCE,
-        'interest_per_home': cents(interest / used['units']),
-        'cost_per_home': cents((spent + interest) / used['units']),
-        'profit_per_home': cents(profit / used['units']),
-        'profit_shown': round(profit / used['units']),
-        'margin_on_price': round(profit / used['units'] / used['sale_price'], 6),
-        'phase_profit': cents(profit),
-        'loan_peak': finance.peak_of(used, rebuilt),
-        'base_interest_per_home': cents(sum(base['interest']) / used['units']),
-    }
+def summary(phase):
+    """The figures the lot card quotes for an alternative basis."""
+    construction = next(item for item in phase['items'] if item['name'] == 'Home construction')
+    return {key: phase[key] for key in ('cost_per_home', 'cost_shown', 'profit_per_home', 'profit_shown',
+                                        'margin_on_price', 'phase_profit', 'loan_peak')} | {
+        'construction_per_home': construction['shown']}
 
 
 def notes(key, phase, used):
     common = [
         f"Every home in {'Phase 1' if key == 'phase1' else 'Phase 2'} carries an equal share of the phase's costs. "
         "The workbooks don't price lots individually, so lot-to-lot differences such as earthwork aren't separated.",
-        'Interest is what the adopted monthly model charges, not the budgeted interest reserve.',
+        'The interest line uses the monthly model’s calculated charges.',
         "Both workbooks count the same $350,695 of existing site work. A combined total counts it once.",
     ]
     if key == 'phase1':
         return [
+            "The model scales construction equity and loan draws to the TIPS build estimate and recalculates "
+            "interest month by month.",
             f"Sells at the approved ${phase['sale_price']:,.0f}. The workbook itself says ${finance.read_model(finance.MODELS[key])['sale_price']:,.0f}.",
             f"The workbook deducts a {phase['commission']['share']:.2%} real estate commission at each closing.",
             '10% of each closing is retainage, held until the loan is repaid and then released. It is included in the profit.',
@@ -196,12 +188,20 @@ def build(root=ROOT):
     record = json.loads((root / finance.RECORD).read_text(encoding='utf-8'))
     phases = {}
     for key in ('phase1', 'phase2'):
-        used, phase = phase_economics(key, root)
+        used, workbook = phase_economics(key, root)
         adopted = next(s for s in record['workbooks'][key]['scenarios'] if s['id'] == 'adopted')
-        assert abs(phase['phase_profit'] - adopted['workbook_profit']) < 0.01, f'{key}: profit differs from {finance.RECORD}'
-        phase['notes'] = notes(key, phase, used)
+        assert abs(workbook['phase_profit'] - adopted['workbook_profit']) < 0.01, f'{key}: profit differs from {finance.RECORD}'
         if key == 'phase1':
-            phase['tips_build_estimate'] = tips_build_estimate(root)
+            # The owner chose on November 19, 2026 to lead with the TIPS build estimate.
+            _, phase = phase_economics(key, root, TIPS_BUILD_PER_HOME)
+            phase['basis'] = {'construction': 'TIPS build estimate', 'construction_per_home': TIPS_BUILD_PER_HOME,
+                              'source': TIPS_SOURCE}
+            phase['alternative'] = {'label': "the loan workbook’s $135,000 build budget, which the bank’s loan model uses",
+                                    **summary(workbook)}
+        else:
+            phase = workbook
+            phase['basis'] = {'construction': 'loan workbook', 'source': 'The Phase 2 loan workbook, adopted model.'}
+        phase['notes'] = notes(key, phase, used)
         phases[key[-1]] = phase
     return {
         'note': 'Generated by scripts/home_economics.py from the adopted monthly models in scripts/financing_workbooks.py. '

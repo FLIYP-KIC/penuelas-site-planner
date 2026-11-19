@@ -109,7 +109,7 @@ function homeEconomics(record, phase) {
   }).filter(function (group) { return group.items.length; });
   return { phase: phase, homes: p.homes, lots: p.lots, sale: p.sale_price, commission: p.commission, groups: groups,
            cost: p.cost_shown, profit: p.profit_shown, margin: p.margin_on_price, notes: p.notes,
-           tips: p.tips_build_estimate || null };
+           basis: p.basis || null, alternative: p.alternative || null };
 }
 
 /** The lot card's "Cost and profit per home" section. moneyPrice is the Money tab's current price for the phase. */
@@ -125,16 +125,18 @@ function homeEconomicsHtml(record, lot, phase, moneyPrice) {
     group.items.forEach(function (item) { rows += row(item.name, dollars(item.shown), 'lotMoneyItem'); });
   });
   rows += row('Total cost', dollars(e.cost), 'lotMoneyTotal') + row('Profit', dollars(e.profit) + ' · ' + percent(e.margin), 'lotMoneyProfit');
-  const tips = e.tips ? '<p class="noteText">At the owner\'s ' + dollars(e.tips.construction_per_home) + ' TIPS build estimate, with interest '
-    + 'recalculated: cost <b>' + dollars(e.tips.cost_per_home) + '</b> and profit <b>' + dollars(e.tips.profit_shown) + '</b> per home ('
-    + percent(e.tips.margin_on_price) + '). ' + e.tips.source + '</p>' : '';
+  const { basis, alternative } = e;
+  const basisNote = basis ? '<p class="noteText">' + basis.source + '</p>' : '';
+  const alternativeNote = alternative ? '<p class="noteText">At ' + alternative.label
+    + ': cost <b>' + dollars(alternative.cost_shown) + '</b> and profit <b>' + dollars(alternative.profit_shown)
+    + '</b> per home (' + percent(alternative.margin_on_price) + ').</p>' : '';
   const scenario = moneyPrice && Math.round(moneyPrice) !== Math.round(e.sale)
-    ? '<p class="noteText">The Money tab\'s scenario price is ' + dollars(moneyPrice) + '. This breakdown keeps the adopted loan model.</p>' : '';
+    ? '<p class="noteText">The Money tab\'s scenario price is ' + dollars(moneyPrice) + '. This breakdown uses the sale price shown above.</p>' : '';
   return '<details class="lotMoney" open><summary>Cost and profit per home <span class="lotMoneyHeadline">Sells for '
     + dollars(e.sale) + ' · profit ' + dollars(e.profit) + ' (' + percent(e.margin) + ')</span></summary>'
-    + '<table class="lotMoneyTable">' + rows + '</table>' + tips + scenario
+    + '<table class="lotMoneyTable">' + rows + '</table>' + basisNote + alternativeNote + scenario
     + '<p class="noteText">Lot ' + lot + ' is one of Phase ' + e.phase + '\'s ' + e.homes + ' homes (lots ' + e.lots[0] + '–' + e.lots[1]
-    + '). Each carries an equal share of the phase\'s adopted monthly loan model. A planning breakdown, not an appraisal or a sales quote.</p>'
+    + '). These planning estimates give each home an equal share of the phase\'s modeled costs.</p>'
     + '<details><summary>How this is worked out</summary>' + e.notes.map(function (note) { return '<p class="noteText">' + note + '</p>'; }).join('')
     + '</details></details>';
 }
