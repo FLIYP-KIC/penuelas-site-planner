@@ -18,9 +18,10 @@ from calculate_earthwork import (
     decode_heights,
     encode_heights,
     lot_volumes,
-    pad_elevation,
+    median_ground,
 )
 from data_tolerance import differences
+from design_grades import fit_surface
 from validate_earthwork import HOMES_FILE, validate_earthwork
 
 
@@ -49,23 +50,36 @@ class TerrainTests(unittest.TestCase):
             cell_coverage(box(35, 35, 45, 45), sloped_terrain())
 
 
-class PadTests(unittest.TestCase):
-    def test_pad_is_the_median_ground_under_the_home(self):
-        self.assertAlmostEqual(pad_elevation(box(10, 10, 20, 20), sloped_terrain()), 101.5)
+def level(height):
+    return fit_surface([{'value': height, 'easting': 0.0, 'northing': 0.0}])
 
-    def test_flat_ground_needs_no_earthwork(self):
+
+class GroundTests(unittest.TestCase):
+    def test_existing_ground_is_the_median_under_the_home(self):
+        self.assertAlmostEqual(median_ground(box(10, 10, 20, 20), sloped_terrain()), 101.5)
+
+
+class VolumeTests(unittest.TestCase):
+    def test_ground_already_at_the_design_surface_needs_no_earthwork(self):
         flat = Terrain(heights=np.full((40, 40), 95.0), west=0.0, north=40.0, cell_m=1.0)
-        self.assertEqual(lot_volumes(box(5, 5, 25, 25), 95.0, flat), (0.0, 0.0))
+        self.assertEqual(lot_volumes(box(5, 5, 25, 25), level(95.0), flat), (0.0, 0.0))
 
-    def test_ground_above_the_pad_is_cut_and_ground_below_is_fill(self):
-        cut, fill = lot_volumes(box(10, 10, 20, 20), 101.5, sloped_terrain())
+    def test_ground_above_the_design_surface_is_cut_and_ground_below_is_fill(self):
+        cut, fill = lot_volumes(box(10, 10, 20, 20), level(101.5), sloped_terrain())
         self.assertAlmostEqual(cut, 12.5)
         self.assertAlmostEqual(fill, 12.5)
 
-    def test_a_raised_pad_only_needs_fill(self):
-        cut, fill = lot_volumes(box(10, 10, 20, 20), 103.0, sloped_terrain())
+    def test_a_design_surface_above_the_ground_only_needs_fill(self):
+        cut, fill = lot_volumes(box(10, 10, 20, 20), level(103.0), sloped_terrain())
         self.assertEqual(cut, 0.0)
         self.assertAlmostEqual(fill, 150.0)
+
+    def test_a_sloped_design_surface_matching_the_ground_needs_no_earthwork(self):
+        labels = [{'value': 100+0.1*east, 'easting': east, 'northing': north}
+                  for east, north in ((5.0, 5.0), (30.0, 5.0), (5.0, 30.0), (30.0, 30.0))]
+        cut, fill = lot_volumes(box(10, 10, 20, 20), fit_surface(labels), sloped_terrain())
+        self.assertAlmostEqual(cut, 0.0)
+        self.assertAlmostEqual(fill, 0.0)
 
 
 class SavedEarthworkTests(unittest.TestCase):
@@ -78,6 +92,12 @@ class SavedEarthworkTests(unittest.TestCase):
         digest = hashlib.sha256((ROOT/HOMES_FILE).read_bytes()).hexdigest()
         self.assertEqual(self.saved['status'], 'screening_estimate')
         self.assertEqual(validate_earthwork(self.saved, {lot['lot']: lot['phase'] for lot in self.lots}, digest), [])
+
+    def test_pads_follow_the_engineers_grades_and_keep_the_existing_ground(self):
+        for record in self.saved['lots']:
+            self.assertIsInstance(record['existing_ground_m'], float, record['lot'])
+            self.assertGreaterEqual(record['label_count'], 1, record['lot'])
+        self.assertIn('sheet 4', self.saved['method'])
 
     def test_saved_estimate_reports_true_one_metre_terrain(self):
         self.assertEqual(self.saved['dem']['resolution_m'], 1.0)

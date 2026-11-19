@@ -7,7 +7,7 @@ Updated November 18, 2026. The project is a private 3D planning and evidence vie
 This is the active sequence agreed with the owner. Use it for PR scope and handoffs. Mark a task complete only when its listed evidence is recorded here or in the linked review.
 
 1. **Align the plan image and finish lot/street review. Complete in PR 5.** All 178 lots, the street centerlines and the printed-dimension comparison are done. Evidence is in the [registration review](sheet3-registration-review.md#step-1-result-november-18-2026). Printed lengths on lots 33, 53 and 189 are listed for the engineer to confirm.
-2. **Rebuild home placement and grading. Complete as a document-based screening in PR 11.** Driveway access, the review of lot 53 and the seven tight homes, and the aligned Summary/PDF are in the [aligned home review](aligned-home-review.md). Pads, cut/fill and the grading sheet comparison are in the [earthwork review](earthwork-review.md). Legal setbacks remain unverified, and the engineer has not reviewed these results. The new site-cost workbook supports later pricing once scope and quantities are reconciled.
+2. **Rebuild home placement and grading. Complete as a document-based screening in PR 11.** Driveway access, the review of lot 53 and the seven tight homes, and the aligned Summary/PDF are in the [aligned home review](aligned-home-review.md). Earthwork to the engineer's grades is in the [earthwork review](earthwork-review.md). Legal setbacks remain unverified, and the engineer has not reviewed these results. The new site-cost workbook supports later pricing once scope and quantities are reconciled.
 3. **Complete infrastructure layers.** Validate the sanitary sheet/profile registration and transcribe supported sizes, slopes and inverts. Add storm drainage, potable water, electrical routes and easements from the source sheets. Record planned/existing status where evidenced and keep unknowns visible.
 4. **Close permit and financing gaps in parallel.** Verify current issued documents, Phase 2 commencement conditions and the Kahlua/TIPS building-system question. Reconcile both monthly financial workbooks, including the pending draw assumptions identified in Muse’s handoff. Build the 151-home site estimate from quantities and the new rates, then reconcile it with existing infrastructure/pad budgets. See [site cost intake](site-cost-intake.md).
 5. **Finish presentation.** Add north-up orthographic viewing and a scale bar, simplify layer navigation, update Summary/PDF for the reviewed geometry, and include the reconciled financial outputs. Preserve visible source and accuracy information.
@@ -18,7 +18,7 @@ This is the active sequence agreed with the owner. Use it for PR scope and hando
 - Where printed dimensions and the area table disagree, follow the printed dimensions if they are the best fit. Lot 197 prints 27.00 × 13.50 m with a 3.50 m corner radius, about 361.87 m², against 351.87 m² in the table.
 - No field check is available. Results remain document-based.
 - PR 5 stays open until step 1 is complete and checked.
-- Earthwork uses USGS 1 m terrain data, with each pad at the median existing ground under its home. Pads are then compared with sheet 4.
+- Earthwork is measured from USGS 1 m lidar ground to the engineer's grades on sheet 4. This replaces the first estimate, which held each pad at existing ground.
 - Steps 3 and 4 are with anita6483 while step 2 finishes.
 
 ### Alignment with Muse
@@ -30,8 +30,8 @@ Reviewed against `mvp-spec-3d-site-plan-tool.md` (November 11, 2026) and section
 | Terrain, georeferenced lots and click inspection | Built and expanded with 178 recovered lots, document control checks and an aligned source overlay | Engineer confirmation of printed lengths on lots 33, 53 and 189 |
 | Home massing, views and layers | Concept massing fitted to all 178 recovered lots with driveway access screened, plus original comparison | Engineer review of lot 53's orientation, detailed Kahlua model, setbacks and grading |
 | Live phase economics | Inputs, phase totals and simple scenarios built | Monthly financing reconciliation, per-home cost stack, site estimate integration and timeline |
-| Cut/fill and measuring | Measuring built. Screening pads and cut/fill rebuilt for the recovered lots and compared with sheet 4 | Engineer review, and a design-based earthwork estimate if needed |
-| Screenshot and summary | Aligned Summary/PDF lists the recovered lots, access, earthwork, the sheet 4 comparison and accuracy limits | Add reconciled financial figures |
+| Cut/fill and measuring | Measuring built. Cut/fill measured from lidar ground to the engineer's sheet 4 grades on the recovered lots | Engineer review and confirmation of the vertical datum |
+| Screenshot and summary | Aligned Summary/PDF lists the recovered lots, access, earthwork to the engineer's grades and accuracy limits | Add reconciled financial figures |
 | Expansion features | Source reader, permit register, route layers and geometry audit added | Flood/wetland/soil screening, zoning-fit checks, detailed utilities and month-by-month staging |
 
 Muse’s original viewer milestones are largely implemented. Its remaining expansion work still applies, and the new geometry review requires the dependent home/earthwork calculations to be reassessed. Layout generation and multi-project support remain later optional work from the handoff. The handoff’s original accuracy statements and money figures are historical inputs to the current review. Its unresolved Phase 2 draw decision and possible double-counted infrastructure equity still require reconciliation.
@@ -86,8 +86,8 @@ All 178 lots are recovered from the engineer's sheet and registered to the surve
 ## Step 2 result: home placement and grading
 
 1. **Done.** Check driveway access for each home and review lot 53's orientation and the seven homes within 1 m of a side lot line. All 178 driveways reach their street with a 3.0 m lane. No home is now within 1 m of a side lot line.
-2. **Done.** Rebuild the pad and earthwork method in this repository for the recovered lots. Site cut is about 16,999 m³ and fill about 12,571 m³ from 1 m lidar terrain.
-3. **Done.** Compare pad elevations with the grading sheet. 39 of 178 pads are within 0.5 m of the printed elevations, 98 are higher and 41 are lower.
+2. **Done.** Rebuild the pad and earthwork method in this repository for the recovered lots. Bringing the lots from lidar ground to the engineer's grades takes about 87,378 m³ of cut and 27,646 m³ of fill.
+3. **Done.** Compare existing ground with the grading sheet. 40 of 178 homes are within 0.5 m of the engineer's pad, 98 need the ground lowered and 40 need it raised.
 4. **Done.** Update Summary/PDF for the recovered geometry, home layout and earthwork.
 
 Methods, assumptions, exclusions and what could not be read are in the [earthwork review](earthwork-review.md).
@@ -117,4 +117,4 @@ Acceptance: permit status changes are backed by dated evidence; model difference
 
 ## Aligned home overlay continuation
 
-The Homes button stays in the survey-aligned mode, with homes initially visible. The placement search finds each lot's street frontage, follows the direction of the row on corner lots, and sets the home square to that frontage. It checks a full roof/carport rectangular envelope and a 3.5 m front allowance inherited from the handoff. The owner accepted that allowance as the planning assumption on November 18, 2026. Amber massing marks a home turned more than 15 degrees from its frontage, which currently applies to lot 53. See the [aligned home review](aligned-home-review.md). The viewer seats models above sampled terrain for inspection. Pad elevations and earthwork volumes are screening estimates, described in the [earthwork review](earthwork-review.md).
+The Homes button stays in the survey-aligned mode, with homes initially visible. The placement search finds each lot's street frontage, follows the direction of the row on corner lots, and sets the home square to that frontage. It checks a full roof/carport rectangular envelope and a 3.5 m front allowance inherited from the handoff. The owner accepted that allowance as the planning assumption on November 18, 2026. Amber massing marks a home turned more than 15 degrees from its frontage, which currently applies to lot 53. See the [aligned home review](aligned-home-review.md). The viewer seats models above sampled terrain for inspection. Pad elevations and earthwork volumes follow the engineer's sheet 4 grades, as described in the [earthwork review](earthwork-review.md).

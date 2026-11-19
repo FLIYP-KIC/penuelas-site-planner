@@ -21,8 +21,9 @@ def ready(**changes):
             'source_sha256': {HOMES_FILE: HOMES_SHA},
             'totals_m3': {'phase_1': {'cut': 1.0, 'fill': 2.0}, 'phase_2': {'cut': 3.0, 'fill': 4.0},
                           'site': {'cut': 4.0, 'fill': 6.0}},
-            'lots': [{'lot': 1, 'pad_elevation_m': 90.0, 'cut_m3': 1.0, 'fill_m3': 2.0},
-                     {'lot': 2, 'pad_elevation_m': 91.0, 'cut_m3': 3.0, 'fill_m3': 4.0}], **changes}
+            'lots': [{'lot': 1, 'pad_elevation_m': 90.0, 'existing_ground_m': 89.0, 'cut_m3': 1.0, 'fill_m3': 2.0},
+                     {'lot': 2, 'pad_elevation_m': 91.0, 'existing_ground_m': 92.0, 'cut_m3': 3.0, 'fill_m3': 4.0}],
+            **changes}
 
 
 def problems(data):
@@ -52,6 +53,11 @@ class ContractTests(unittest.TestCase):
 
     def test_negative_volume_is_rejected(self):
         lots = [{**ready()['lots'][0], 'cut_m3': -1.0}, ready()['lots'][1]]
+        self.assertTrue(problems(ready(lots=lots)))
+
+    def test_existing_ground_is_required_for_each_lot(self):
+        lots = [{key: value for key, value in ready()['lots'][0].items() if key != 'existing_ground_m'},
+                ready()['lots'][1]]
         self.assertTrue(problems(ready(lots=lots)))
 
     def test_totals_must_match_the_lots(self):

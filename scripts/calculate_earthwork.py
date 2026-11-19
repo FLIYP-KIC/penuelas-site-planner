@@ -1,7 +1,7 @@
-"""Screening pad elevations and cut/fill for the recovered lots.
+"""Earthwork needed to bring the recovered lots from existing ground to the engineer's grades.
 
-Each pad sits at the median existing ground under its concept home. Each lot is then graded flat to that
-pad. The results are planning estimates from lidar terrain. They are not a grading design.
+Existing ground comes from 1 m lidar. The finished surface of each lot comes from the elevations printed
+on grading sheet 4. The results are planning estimates and have not been reviewed by the engineer.
 """
 from __future__ import annotations
 
@@ -14,6 +14,14 @@ from pathlib import Path
 import numpy as np
 import shapely
 from data_tolerance import differences
+from design_grades import (
+    GRADES_FILE,
+    DesignSurface,
+    fit_surface,
+    labels_around,
+    lot_level_labels,
+    surrounds_point,
+)
 from PIL import Image
 from place_aligned_homes import to_ll
 from pyproj import Transformer
@@ -30,17 +38,18 @@ MAX_STORED_VALUE = 65535
 PAD_CELL_SHARE = 0.5  # a cell counts as under the home when at least this share of it is covered
 FROM_GEOGRAPHIC = Transformer.from_crs('EPSG:4326', 'EPSG:32161', always_xy=True)
 
-METHOD = ('Each pad is the median lidar ground elevation under the concept home envelope. '
-          'Each lot is then graded flat to its pad, and every 1 m terrain cell counts by the share of it inside the lot.')
+METHOD = ("Each lot's finished surface is a plane through the elevations sheet 4 prints for that lot. "
+          'Cut and fill are the differences between that surface and the lidar ground, measured across the whole lot '
+          'on a 1 m grid. The pad elevation is the finished surface at the center of the concept home.')
 ASSUMPTIONS = [
-    'Each lot is graded flat and independently of its neighbors.',
-    'Pads follow existing ground. They do not follow the design elevations on sheet 4.',
+    'Where sheet 4 stacks two elevations at a front corner, the higher one is the lot grade and the lower one is the street edge.',
+    'Between printed elevations the finished lot surface is a plane, held within the range printed for that lot.',
+    'Sheet 4 and the lidar are assumed to share one vertical datum.',
     'Volumes are in-place and take no account of soil swell or compaction.',
-    'Home positions are the concept placements, which are not field verified.',
 ]
 EXCLUSIONS = [
     'Streets, sidewalks, the retention pond, parks and other common areas.',
-    'Retaining walls, slopes and transitions between lots.',
+    'Retaining walls and the slopes between lots.',
     'Topsoil stripping, foundations, utility trenches and rock excavation.',
 ]
 
@@ -92,18 +101,20 @@ def cell_coverage(shape: Polygon, terrain: Terrain) -> tuple[np.ndarray, np.ndar
     return row[touched], column[touched], shares[touched]
 
 
-def pad_elevation(envelope: Polygon, terrain: Terrain) -> float:
-    """The median ground elevation under a home."""
+def median_ground(envelope: Polygon, terrain: Terrain) -> float:
+    """The median existing ground elevation under a home."""
     rows, columns, shares = cell_coverage(envelope, terrain)
     under = shares >= PAD_CELL_SHARE
     return float(np.median(terrain.heights[rows[under], columns[under]]))
 
 
-def lot_volumes(lot: Polygon, pad: float, terrain: Terrain) -> tuple[float, float]:
-    """Cut and fill in cubic metres to grade a whole lot flat to its pad."""
+def lot_volumes(lot: Polygon, surface: DesignSurface, terrain: Terrain) -> tuple[float, float]:
+    """Cut and fill in cubic metres to bring a whole lot to its finished surface."""
     rows, columns, shares = cell_coverage(lot, terrain)
-    change = (terrain.heights[rows, columns]-pad)*shares*terrain.cell_m**2
-    return float(change[change > 0].sum()), float(-change[change < 0].sum())
+    east = terrain.west+(columns+0.5)*terrain.cell_m
+    north = terrain.north-(rows+0.5)*terrain.cell_m
+    change = (terrain.heights[rows, columns]-surface.height_at(east, north))*shares*terrain.cell_m**2
+    return float(change[change > 0].sum()), float(abs(change[change < 0].sum()))
 
 
 def survey_polygon(points_lat_lon: list[list[float]]) -> Polygon:
@@ -128,15 +139,24 @@ def build(root: Path = ROOT) -> dict:
     homes = {home['lot']: home for home in json.loads((root/HOMES_FILE).read_text())['homes']}
     record = json.loads((root/TERRAIN_RECORD).read_text())
     terrain = load_terrain(root)
+    labels = json.loads((root/GRADES_FILE).read_text())['labels']
     results, phases = [], {1: [], 2: []}
     for lot in sorted(lots, key=lambda item: item['lot']):
+        shape = survey_polygon(lot['poly'])
         envelope = survey_polygon([to_ll(x, z, meta) for x, z in homes[lot['lot']]['envelope']])
-        pad = round(pad_elevation(envelope, terrain), 2)
-        cut, fill = lot_volumes(survey_polygon(lot['poly']), pad, terrain)
-        result = {'lot': lot['lot'], 'pad_elevation_m': pad, 'cut_m3': round(cut, 1), 'fill_m3': round(fill, 1)}
+        home = envelope.centroid
+        printed = lot_level_labels(labels_around(shape, labels))
+        surface = fit_surface(printed)
+        pad = float(surface.height_at(np.array([home.x]), np.array([home.y]))[0])
+        cut, fill = lot_volumes(shape, surface, terrain)
+        result = {'lot': lot['lot'], 'pad_elevation_m': round(pad, 2),
+                  'existing_ground_m': round(median_ground(envelope, terrain), 2),
+                  'cut_m3': round(cut, 1), 'fill_m3': round(fill, 1), 'label_count': len(printed),
+                  'surrounds_home': surrounds_point(printed, home)}
         results.append(result)
         phases[lot['phase']].append(result)
-    sources = [HOMES_FILE, 'src/data/registered_candidates.json', TERRAIN_IMAGE, 'scripts/calculate_earthwork.py']
+    sources = [HOMES_FILE, 'src/data/registered_candidates.json', TERRAIN_IMAGE, GRADES_FILE,
+               'scripts/design_grades.py', 'scripts/calculate_earthwork.py']
     return {'status': READY, 'method': METHOD,
             'dem': {'source': record['source'], 'resolution_m': record['cell_m'], 'retrieved': record['retrieved'],
                     'acquired': record['acquired'], 'vertical_datum_reported': record['vertical_datum_reported'],

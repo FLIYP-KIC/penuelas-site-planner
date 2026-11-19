@@ -15,13 +15,13 @@ import numpy as np
 import pymupdf
 import read_sheet_dimensions as reader
 from data_tolerance import differences
+from design_grades import GRADES_FILE
 from extract_sheet_lots import PLAN_PDF
 from register_sheet_lots import project_point
 
 ROOT = Path(__file__).resolve().parents[1]
 REBUILD_TOLERANCE = 0.02  # positions are rounded to the centimetre
 TEMPLATES_FILE = 'scripts/data/sheet4-digit-templates.json'
-GRADES_FILE = 'scripts/data/sheet4-grades.json'
 SHEET3_PAGE, SHEET4_PAGE = 3, 4
 LABEL_GAP_PT = 4.6  # tighter than sheet 3, because elevations are printed in stacked pairs
 MIN_DIGITS, MAX_DIGITS = 4, 5  # 96.83 and 100.34

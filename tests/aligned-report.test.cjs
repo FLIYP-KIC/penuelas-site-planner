@@ -19,18 +19,17 @@ const READY = {
   assumptions: ['Pad is flat.'],
   exclusions: ['Streets are excluded.'],
   totals_m3: { phase_1: { cut: 100, fill: 200 }, phase_2: { cut: 1300, fill: 1400 }, site: { cut: 1400, fill: 1600 } },
-  lots: [{ lot: 7, pad_elevation_m: 95.2, cut_m3: 12.4, fill_m3: 30.6 }],
+  lots: [{ lot: 7, pad_elevation_m: 95.2, existing_ground_m: 97.43, cut_m3: 12.4, fill_m3: 30.6, label_count: 4, surrounds_home: true }],
 };
 const SHEET4 = {
-  status: 'document_comparison', agreement_limit_m: 0.5, method: 'Weighted average of printed elevations.',
-  limits: ['Sheet 4 gives no pad elevation for each home.'],
-  summary: { counts: { agrees: 39, pad_higher: 98, pad_lower: 41, not_compared: 0 }, median_difference_m: 0.92,
-    middle_90_percent_m: [-2.1, 3.58], largest: [{ lot: 145, difference_m: 4.99 }], home_not_surrounded_by_labels: [4, 5],
+  status: 'document_comparison', agreement_limit_m: 0.5, method: "Engineer's pad minus existing ground.",
+  limits: ['Sheet 4 prints elevations along lot lines.'],
+  summary: { counts: { near_design: 40, raise_ground: 40, lower_ground: 98 }, median_change_m: -0.83,
+    middle_90_percent_m: [-3.52, 2.16], largest: [{ lot: 145, change_m: -4.81 }], home_not_surrounded_by_labels: [4, 5],
     labels_read: 528, labels_set_aside: [{ printed_as_read: '10.79', reason: 'Outside the elevations found on this site.', lots: [46, 47] }] },
-  lots: [{ lot: 7, sheet_grade_m: 94.5, difference_m: 0.7, status: 'pad_higher', label_count: 4, surrounds_home: true },
-    { lot: 8, sheet_grade_m: 94.5, difference_m: -0.9, status: 'pad_lower', label_count: 2, surrounds_home: false },
-    { lot: 9, sheet_grade_m: 94.5, difference_m: 0.2, status: 'agrees', label_count: 4, surrounds_home: true },
-    { lot: 10, sheet_grade_m: null, difference_m: null, status: 'not_compared', label_count: 0, surrounds_home: false }],
+  lots: [{ lot: 7, design_pad_m: 95.2, existing_ground_m: 97.43, change_m: -2.23, status: 'lower_ground', label_count: 4, surrounds_home: true },
+    { lot: 8, design_pad_m: 94.5, existing_ground_m: 93.6, change_m: 0.9, status: 'raise_ground', label_count: 2, surrounds_home: false },
+    { lot: 9, design_pad_m: 94.5, existing_ground_m: 94.3, change_m: 0.2, status: 'near_design', label_count: 4, surrounds_home: true }],
 };
 const HOME = {
   lot: 7, street: 'Calle 1', status: 'placed', front_allowance_m: 3.5, side_clearance_m: 2.26,
@@ -72,10 +71,13 @@ test('a missing or unrecognized earthwork file counts as pending', () => {
 
 test('a calculated lot shows its pad, cut and fill as estimates', () => {
   const card = lotEarthworkCard(READY, 7);
+  assert.match(card, /Engineer's pad/);
   assert.match(card, /95\.20 m/);
+  assert.match(card, /Existing ground/);
+  assert.match(card, /97\.43 m/);
   assert.match(card, /12 m³/);
   assert.match(card, /31 m³/);
-  assert.match(card, /screening estimate/i);
+  assert.match(card, /estimate/i);
 });
 
 test('a lot left out of a calculated file stays pending instead of showing zero', () => {
@@ -84,7 +86,7 @@ test('a lot left out of a calculated file stays pending instead of showing zero'
 });
 
 test('the map readout matches the lot card', () => {
-  assert.match(lotEarthworkReadout(READY, 7), /Pad EL\. 95\.20 m · Cut ≈ 12 m³ · Fill ≈ 31 m³/);
+  assert.match(lotEarthworkReadout(READY, 7), /Engineer's pad 95\.20 m · Cut ≈ 12 m³ · Fill ≈ 31 m³/);
   assert.match(lotEarthworkReadout(PENDING, 7), /not calculated/);
 });
 
@@ -168,16 +170,15 @@ test('the summary describes driveway access as a screening result', () => {
   assert.match(alignedSummaryHtml(summaryModel()), /reach their street in a geometric screening/);
 });
 
-test('a pad above the sheet says how far', () => {
-  assert.match(lotSheet4Note(SHEET4, 7), /about 94\.50 m/);
-  assert.match(lotSheet4Note(SHEET4, 7), /0\.70 m higher/);
+test('ground above the engineer\'s pad says how far it must come down', () => {
+  assert.match(lotSheet4Note(SHEET4, 7), /lowered about 2\.23 m/);
 });
 
-test('a pad below the sheet says how far', () => {
-  assert.match(lotSheet4Note(SHEET4, 8), /0\.90 m lower/);
+test('ground below the engineer\'s pad says how far it must come up', () => {
+  assert.match(lotSheet4Note(SHEET4, 8), /raised about 0\.90 m/);
 });
 
-test('a pad near the sheet says it agrees within the limit', () => {
+test('ground near the engineer\'s pad says it is within the limit', () => {
   assert.match(lotSheet4Note(SHEET4, 9), /within 0\.5 m/);
 });
 
@@ -193,15 +194,15 @@ test('a lot without a sheet comparison says so', () => {
 
 test('the summary reports the sheet 4 comparison and what could not be read', () => {
   const html = alignedSummaryHtml(summaryModel({ earthwork: READY, sheet4: SHEET4 }));
-  assert.match(html, /Comparison with grading sheet 4/);
-  assert.match(html, /39 of 178/);
+  assert.match(html, /Existing ground against the engineer's pads/);
+  assert.match(html, /40 of 178/);
   assert.match(html, /10\.79/);
-  assert.match(html, /Sheet 4 gives no pad elevation/);
-  assert.match(html, /<td>0\.70<\/td>/);
+  assert.match(html, /Sheet 4 prints elevations along lot lines/);
+  assert.match(html, /<td>-2\.23<\/td>/);
 });
 
 test('the summary leaves out the comparison until it exists', () => {
-  assert.doesNotMatch(alignedSummaryHtml(summaryModel()), /Comparison with grading sheet 4/);
+  assert.doesNotMatch(alignedSummaryHtml(summaryModel()), /Existing ground against the engineer's pads/);
 });
 
 test('the summary reports how the lidar compares with the survey stations', () => {
@@ -212,13 +213,13 @@ test('the data panel gives site totals once they exist', () => {
   const html = earthworkPanelHtml(READY, SHEET4);
   assert.match(html, /1,400 m³/);
   assert.match(html, /1,600 m³/);
-  assert.match(html, /39 of 178/);
+  assert.match(html, /40 of 178/);
   assert.match(earthworkPanelHtml(PENDING, undefined), /not been calculated/);
 });
 
 test('the data panel sentence follows the earthwork status', () => {
   assert.match(earthworkStatusSentence(PENDING), /not been calculated/);
-  assert.match(earthworkStatusSentence(READY), /screening estimates/);
+  assert.match(earthworkStatusSentence(READY), /engineer's grades/);
 });
 
 test('the summary claims a metre of side clearance only when every home has it', () => {

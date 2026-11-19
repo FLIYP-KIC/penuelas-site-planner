@@ -58,6 +58,8 @@ def lot_problems(data: dict, phases: dict[int, int]) -> list[str]:
     for lot, record in records.items():
         if not is_number(record.get('pad_elevation_m')):
             found.append(f'lot {lot} needs a pad elevation')
+        if not is_number(record.get('existing_ground_m')):
+            found.append(f'lot {lot} needs an existing ground elevation')
         if not is_volume(record.get('cut_m3')) or not is_volume(record.get('fill_m3')):
             found.append(f'lot {lot} needs cut and fill volumes of zero or more')
     return found
