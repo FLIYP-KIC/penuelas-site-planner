@@ -46,6 +46,7 @@ node --test tests/*.test.cjs
 .venv/bin/python scripts/identify_sheet_lots.py
 .venv/bin/python scripts/register_sheet_lots.py
 .venv/bin/python scripts/financing_workbooks.py --check
+.venv/bin/python scripts/site_estimate.py --check
 ```
 
 The audit writes `reports/geometry/audit.json`, `repair-queue.csv`, `homes-outside-lot.csv` and `lots-review.geojson`. Besides lot areas, overlaps and parcel containment, it compares each modeled home with its own lot, measures how much traced street centerline runs inside lots, and totals drawn against plan area per phase. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.

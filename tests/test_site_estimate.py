@@ -1,0 +1,87 @@
+"""Guard the Phase 2 site estimate: Phase 1 reproduces, each line keeps its basis, measurements are calibrated."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import site_estimate
+
+
+class SiteEstimateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.record = site_estimate.build()
+        cls.rows = {row['row']: row for row in cls.record['rows']}
+
+    def test_record_is_current(self):
+        saved = json.loads((ROOT / site_estimate.RECORD).read_text(encoding='utf-8'))
+        self.assertEqual(site_estimate.differences(saved, self.record), [])
+
+    def test_check_tolerates_roundoff_but_not_changes(self):
+        saved = json.loads((ROOT / site_estimate.RECORD).read_text(encoding='utf-8'))
+        nudged = json.loads(json.dumps(saved))
+        nudged['measured']['2']['street_m'] += 0.1
+        self.assertEqual(site_estimate.differences(saved, nudged), [])
+        for change in (lambda r: r['rows'][0].update(basis='lot frontage'),
+                       lambda r: r['rows'][5].update(phase2_quantity=r['rows'][5]['phase2_quantity'] + 1),
+                       lambda r: r.update(phase2_total=r['phase2_total'] + 1000.0)):
+            changed = json.loads(json.dumps(saved))
+            change(changed)
+            self.assertTrue(site_estimate.differences(saved, changed))
+
+    def test_phase_1_lines_reproduce_the_workbook_total(self):
+        self.assertAlmostEqual(self.record['phase1_total'], self.record['phase1_total_in_workbook'], places=2)
+        self.assertEqual(self.record['phase1_total'], 555863)
+
+    def test_every_priced_line_has_a_basis(self):
+        source = json.loads((ROOT / site_estimate.SOURCE).read_text(encoding='utf-8'))['cells']
+        priced = {int(ref[1:]) for ref in source if ref.startswith('F') and ref[1:].isdigit()
+                  and isinstance(source[ref]['value'], (int, float)) and 'SUM' not in (source[ref]['formula'] or '')}
+        self.assertEqual(priced - {6}, set(self.rows))  # F6 is a sub-total
+
+    def test_per_home_lines_are_one_per_home(self):
+        for row in (2, 9, 10, 11, 12, 16, 46, 48, 49, 50):
+            self.assertEqual(self.rows[row]['phase2_quantity'], 151, self.rows[row]['item'])
+        self.assertEqual(self.rows[51]['phase2_quantity'], 17)  # 3 transformers per 27 homes, rounded up
+
+    def test_measured_lines_follow_the_measured_ratios(self):
+        measured = self.record['measured']
+        frontage = measured['2']['frontage_m'] / measured['1']['frontage_m']
+        street = measured['2']['street_m'] / measured['1']['street_m']
+        for row in (17, 18):
+            self.assertAlmostEqual(self.rows[row]['phase2_quantity'], 1872 * frontage, delta=0.01)
+        for row in (24, 29, 33, 34):
+            self.assertAlmostEqual(self.rows[row]['phase2_quantity'], 262 * street, delta=0.01)
+        self.assertEqual(self.rows[32]['phase2_quantity'], 24)  # 4 manholes per 262 m, rounded up
+
+    def test_measurements_are_calibrated_against_phase_1(self):
+        checks, ratios = self.record['checks'], self.record['ratios']
+        # Phase 1's measured frontage is within 5% of the workbook's sidewalk and curb length.
+        self.assertLess(abs(checks['phase1_frontage_ft'] / checks['phase1_workbook_sidewalk_ft'] - 1), 0.05)
+        # The traced sewer routes scale like the streets.
+        self.assertLess(abs(checks['sewer_trace_ratio'] / ratios['street length'] - 1), 0.05)
+        measured = self.record['measured']
+        self.assertEqual((measured['1']['lots'], measured['2']['lots']), (27, 151))
+
+    def test_unestimated_and_unpriced_lines_stay_out_of_the_total(self):
+        for row in self.record['rows']:
+            if row['basis'] in ('not estimated', 'unpriced'):
+                self.assertIsNone(row['phase2_cost'], row['item'])
+            if row['basis'] == 'not estimated':
+                self.assertTrue(row['reason'], row['item'])
+        self.assertEqual(set(self.record['not_estimated']), {'Retention Pond', 'Pocetos de 4.5 (H)'})
+        costs = sum(row['phase2_cost'] for row in self.record['rows'] if row['phase2_cost'] is not None)
+        self.assertAlmostEqual(costs, self.record['phase2_total'], places=2)
+        self.assertAlmostEqual(sum(self.record['phase2_by_confidence'].values()), self.record['phase2_total'], places=2)
+
+    def test_comparison_with_the_workbook_budget(self):
+        comparison = self.record['comparison']
+        self.assertEqual(comparison['workbook_site_budget'], 151 * 20500)
+        self.assertAlmostEqual(comparison['estimate_minus_budget'],
+                               self.record['phase2_total'] - comparison['workbook_site_budget'], places=2)
+
+
+if __name__ == '__main__':
+    unittest.main()
