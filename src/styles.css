@@ -103,3 +103,5 @@ body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height
 
 #alignedPlanControls { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 #alignedPlanOpacity { flex: 1; min-width: 0; }
+/* On phones the storm run table scrolls sideways in its box rather than overlapping its columns. */
+@media(max-width:550px){.stormRuns{min-width:200px}}

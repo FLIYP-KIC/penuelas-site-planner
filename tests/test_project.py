@@ -42,12 +42,13 @@ class ProjectTests(unittest.TestCase):
         html=assemble();self.assertNotIn('@@FILE:',html);self.assertNotIn('@@BASE64:',html)
         doc=Document();doc.feed(html)
         self.assertEqual(len(doc.ids),len(set(doc.ids)),'Duplicate DOM IDs')
-        self.assertEqual(doc.scripts,10)
+        self.assertEqual(doc.scripts,11)
         self.assertLess(html.index('function ringMiterOffsets'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function isClickGesture'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function sewerFeatures'),html.index('const META='),'Helpers must load before the viewer')
+        self.assertLess(html.index('function stormFeatures'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function loanSummary'),html.index('const META='),'Helpers must load before the viewer')
-        for key in ['lotcard','reviewRoads','reviewSewer','permitDrawer','sheetImage','auditBody','togglePanel','loanOut']:
+        for key in ['lotcard','reviewRoads','reviewSewer','reviewStorm','permitDrawer','sheetImage','auditBody','togglePanel','loanOut']:
             self.assertIn(key,doc.ids)
     def test_tab_panes_can_be_hidden(self):
         html=assemble()

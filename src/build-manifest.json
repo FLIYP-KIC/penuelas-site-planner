@@ -13,6 +13,8 @@
     "@@FILE:src/interaction.js@@": "src/interaction.js",
     "@@FILE:src/sewer.js@@": "src/sewer.js",
     "@@FILE:scripts/data/sewer-network.json@@": "scripts/data/sewer-network.json",
+    "@@FILE:src/storm.js@@": "src/storm.js",
+    "@@FILE:scripts/data/storm-network.json@@": "scripts/data/storm-network.json",
     "@@FILE:src/loans.js@@": "src/loans.js",
     "@@FILE:scripts/data/financing-workbooks.json@@": "scripts/data/financing-workbooks.json",
     "@@FILE:src/aligned-report.js@@": "src/aligned-report.js",

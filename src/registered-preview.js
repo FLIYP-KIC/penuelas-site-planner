@@ -128,7 +128,7 @@ function syncCandidateLots(){
 seatCandidateLots();exEl.addEventListener('input',()=>{seatCandidateLots();syncCandidateLots();});
 controls.addEventListener('change',syncCandidateLots);
 const priorApplyVis=applyVis;applyVis=function(){priorApplyVis();syncCandidateLots();};window.__applyVis=applyVis;
-window.displayedInfrastructure=()=>previewEnabled()?REGISTERED_PLAN.features.filter(f=>f.kind!=='sewer').concat(sewerFeatures(SEWER_NETWORK)):PLANINFRA.features;
+window.displayedInfrastructure=()=>previewEnabled()?REGISTERED_PLAN.features.filter(f=>f.kind!=='sewer').concat(sewerFeatures(SEWER_NETWORK),stormFeatures(STORM_NETWORK)):PLANINFRA.features;
 window.findDisplayedLot=(lon,lat)=>previewEnabled()?lotByNumber.get(candidatePolygons.find(c=>inPoly(lon,lat,c.points))?.lot):LOTS[LOTSP.findIndex(p=>inPoly(lon,lat,p))];
 window.displayedLotScreeningNote=L=>previewEnabled()?lotEarthworkReadout(ALIGNED_EARTHWORK,L.lot):' · Pad EL. '+L.pad.toFixed(2)+' m · Cut ≈ '+L.cut.toLocaleString()+' m³ · Fill ≈ '+L.fill.toLocaleString()+' m³';
 window.displayedHitReadout=(message,L,elevation)=>previewEnabled()&&L?`Lot ${L.lot} · Recovered ${candidateByLot.get(L.lot).registered_area_m2.toFixed(2)} m² · Elev. ${elevation.toFixed(1)} m`:message;
@@ -183,7 +183,7 @@ function changePreview(){
  }
  document.getElementById('previewStatus').textContent=enabled?`${REGISTERED_PLAN.summary.project_lots} lots recovered from the engineer's sheet · ${REGISTERED_PLAN.summary.lots_with_review_flags} geometry flags. ${earthworkStatusSentence(ALIGNED_EARTHWORK)} Turn off to compare inherited traces.`:'Showing inherited traces, home placement and terrain estimates.';
  document.getElementById('auditLegend').textContent=enabled?'Amber: area or parcel-edge review. Area discrepancy colors agreeing candidates green. Document alignment is not field verification.':legacyAuditLegend;
- const sources=document.getElementById('sourcesBox');sources.innerHTML=enabled?previewDataPanel()+sewerDataHtml(SEWER_NETWORK):legacySourcesHTML;sources.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(Number(b.dataset.sheet)));
+ const sources=document.getElementById('sourcesBox');sources.innerHTML=enabled?previewDataPanel()+sewerDataHtml(SEWER_NETWORK)+stormDataHtml(STORM_NETWORK):legacySourcesHTML;sources.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(Number(b.dataset.sheet)));
  select.querySelectorAll('option').forEach(o=>{const L=lotByNumber.get(Number(o.value));if(L)o.textContent=`Lot ${L.lot} · ${L.block}${(enabled?candidateByLot.get(L.lot).flags.length:isAreaFlagged(L.lot))?' · review':''}`;});
  updateTerrainSurface();
  drawInfrastructure();applyVis();syncToggleButtons();
