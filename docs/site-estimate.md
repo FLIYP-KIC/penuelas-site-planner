@@ -85,7 +85,7 @@ Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per
    - Street and common-area earthwork, hauling Phase 2's surplus cut, and whether Phase 2 needs any imported fill.
    - The sheet 4 datum and the stacked-pair question. When the engineer answers, regenerate the earthwork and then this estimate, in the order given under [Reproduce](earthwork-review.md#reproduce) in the earthwork review.
 2. **Storm drainage and retention.** Phase 1 prices one inlet and carries the storm pipe at about $0. The one retention basin on the plan lies beside Phase 1, 18 m from its lots and 188 m from Phase 2's. The stormwater sheet decides whether Phase 2 needs its own.
-3. **Traced pipe lengths.** Step 3 replaces street-length scaling with measured water and sewer routes and counts from the drawings.
+3. **Traced pipe lengths.** Step 3 replaces street-length scaling with measured water and sewer routes and counts from the drawings. Sheet 17's sewer network is now read (48 manholes and 2,527 m of main for the whole site; see [utility layers](utility-layers.md)) but not yet used here. Water, from sheet 18, is still to come.
 4. **The Phase 1 workbook's open items** from the site cost intake carry over:
    - 26 pads priced for 27 homes. Phase 2 uses one per home.
    - Near-zero prices.
