@@ -60,13 +60,13 @@ The check is geometric only. It does not test driveway slope, curb cuts, sight d
 
 Amber homes mark lot 53. The owner accepted the 3.5 m front setback as the planning assumption on November 18, 2026. It is not a verified legal setback. A text search of the Kahlua plans and permit documents found no setback rule, and the 30-sheet plan set has no searchable text. Side and rear setbacks, building coverage and utilities still need source review.
 
-For rendering, models sit above the maximum terrain sample at their envelope corners and center, with a small visualization lift so lot fills remain readable. This is visual seating. Pad elevations and cut/fill are open work, described in the [earthwork handoff](earthwork-handoff.md). The original pad slabs and decorative cars are excluded from the aligned layer.
+For rendering, models sit above the maximum terrain sample at their envelope corners and center, with a small visualization lift so lot fills remain readable. This is visual seating and differs from the screening pad elevations in the [earthwork review](earthwork-review.md). The original pad slabs and decorative cars are excluded from the aligned layer.
 
 The script records the selected street, frontage length, angle, envelope, allowance, side clearance and driveway result per home in `src/data/aligned_homes.json`. Source hashes make geometry changes invalidate the stored placements.
 
 ## Summary/PDF
 
-**Summary / PDF** works again in the aligned view. It lists the recovered lots, placement and driveway results, the Money tab's current figures and the accuracy limits. It shows no pad or cut/fill figure until `src/data/aligned_earthwork.json` holds a complete estimate, and it never reuses the earthwork from the old lot traces.
+**Summary / PDF** works again in the aligned view. It lists the recovered lots, placement and driveway results, screening pads and cut/fill, the sheet 4 comparison, the Money tab's current figures and the accuracy limits. It never reuses the earthwork from the old lot traces.
 
 ## Reproduce
 
