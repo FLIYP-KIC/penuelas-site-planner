@@ -86,7 +86,7 @@ Each decided change on its own, then together.
 
 1. **Phase 2 bank inspections** draw $750 a month, $22,500 in all, against a $40,000 budget.
 2. **Phase 1 municipal taxes** draw $60,680 against a $50,175 loan allocation, an extra $10,505 typed into J20 and M20.
-3. **Construction cost per home differs between sources.** The Phase 1 workbook has $135,000, the one-pager $125,000 turnkey, the JV proposal $100,000 direct plus 10% overhead, and the Phase 2 workbook $99,338. On November 19 the owner gave $100,000 per home as the TIPS build estimate; TIPS approval is still being sought (see [permit readiness](permit-readiness.md)). Only the sale price has been reconciled so far.
+3. **Construction cost per home differs between sources.** The Phase 1 workbook has $135,000, the one-pager $125,000 turnkey, the JV proposal $100,000 direct plus 10% overhead, and the Phase 2 workbook $99,338. On November 19 the owner gave $100,000 per home as the TIPS build estimate, and the Money tab's Phase 1 vertical cost now uses it in place of the one-pager's $125,000. TIPS approval is still being sought (see [permit readiness](permit-readiness.md)). The workbooks are unchanged and still carry their own figures.
 
 The fees labelled "Loan Peak × 1.5%" were open until November 19. Phase 2's bank commission ($110,250) is 1.5% of a stale $7.35M peak, and Phase 1's financing fee ($48,450) is below 1.5% of its peak. Both stay as typed, by decision. The 1.5% versions remain in the scenario tables for reference.
 
