@@ -42,12 +42,13 @@ class ProjectTests(unittest.TestCase):
         html=assemble();self.assertNotIn('@@FILE:',html);self.assertNotIn('@@BASE64:',html)
         doc=Document();doc.feed(html)
         self.assertEqual(len(doc.ids),len(set(doc.ids)),'Duplicate DOM IDs')
-        self.assertEqual(doc.scripts,10)
+        self.assertEqual(doc.scripts,11)
         self.assertLess(html.index('function ringMiterOffsets'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function isClickGesture'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function sewerFeatures'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function loanSummary'),html.index('const META='),'Helpers must load before the viewer')
-        for key in ['lotcard','reviewRoads','reviewSewer','permitDrawer','sheetImage','auditBody','togglePanel','loanOut']:
+        self.assertLess(html.index('function planScaleBar'),html.index('const META='),'Helpers must load before the viewer')
+        for key in ['lotcard','reviewRoads','reviewSewer','permitDrawer','sheetImage','auditBody','togglePanel','loanOut','planCamera','planKey']:
             self.assertIn(key,doc.ids)
     def test_tab_panes_can_be_hidden(self):
         html=assemble()
@@ -55,11 +56,16 @@ class ProjectTests(unittest.TestCase):
         self.assertTrue('[hidden]{display:none!important}' in html,'Hidden panes need a rule that outranks component display styles')
     def test_toggle_buttons_expose_pressed_state(self):
         doc=Document();doc.feed(assemble())
-        self.assertEqual(doc.pressable,{'tex','ovl','hme','msr','orbit','utilities'})
+        self.assertEqual(doc.pressable,{'tex','ovl','hme','msr','orbit','utilities','planCamera'})
     def test_viewer_guards_clicks_and_renders_at_device_resolution(self):
         viewer=assemble().split('const META=')[1]
         self.assertTrue('isClickGesture(' in viewer,'Map clicks must ignore the end of a drag')
         self.assertTrue('setPixelRatio(' in viewer,'Renderer must not stay at 1x on high-density screens')
+    def test_plan_view_renders_and_picks_through_the_active_camera(self):
+        viewer=assemble().split('const META=')[1]
+        self.assertTrue('renderer.render(scene,viewCamera())' in viewer,'The render loop must draw the plan camera in plan view')
+        self.assertTrue('ray.setFromCamera(mouse, viewCamera())' in viewer,'Clicks must pick through the camera that drew the frame')
+        self.assertFalse("getElementById('planCamera').onclick=()=>{controls.autoRotate=false;camera.position.set(" in viewer,'The old perspective top-down handler would override the plan view')
     def test_missing_build_token_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);(p/'src').mkdir();(p/'src/index.html').write_text('@@FILE:missing@@')

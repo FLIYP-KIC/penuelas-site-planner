@@ -195,10 +195,9 @@ function alignedSummaryModel() {
  const moneyRow=phase=>{const P=money[phase];return {label:`Phase ${phase}`,homes:P.h,price:mfmt(P.price),sales:mfmt(P.s),costs:mfmt(P.c),profit:mfmt(P.p),margin:P.s?`${(100*P.p/P.s).toFixed(1)}%`:'n/a'};};
  const phases=[1,2].map(phase=>{const lots=REGISTERED_PLAN.lots.filter(c=>c.phase===phase);return {phase,lots:lots.length,recoveredM2:lots.reduce((sum,c)=>sum+c.registered_area_m2,0)};});
  const confirm=LOT_REVIEW.dimension_notes.filter(note=>note.status==='confirm').map(note=>`Lot ${note.lot}: ${note.note}`);
- renderer.render(scene,camera);
  return {
   generatedOn:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),
-  image:renderer.domElement.toDataURL('image/jpeg',.86),
+  image:captureViewImage('image/jpeg',.86),
   parcelAreaM2:SURVEY_PARCEL_AREA_M2,
   phases,
   registration:{checkRmsCm:REGISTERED_PLAN.registration.metrics.check.rms_m*100,checkPoints:REGISTERED_PLAN.registration.metrics.check.count},
