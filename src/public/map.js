@@ -52,7 +52,7 @@ function webglView(renderer) {
   scene.background = new THREE.Color(0xdce7dc);
   const ground = new THREE.BufferGeometry();
   const pos = [], col = [], faces = [];
-  const low = new THREE.Color(0x93aa8c), high = new THREE.Color(0x547863);
+  const low = new THREE.Color(0x758d76), high = new THREE.Color(0x415d51);
   for (let j = 0; j < terrain.rows; j++) {
     for (let i = 0; i < terrain.cols; i++) {
       const k = j * terrain.cols + i, y = terrain.heightDm[k] / 10;
@@ -69,8 +69,8 @@ function webglView(renderer) {
   ground.setIndex(faces);
   ground.computeVertexNormals();
   scene.add(new THREE.Mesh(ground, new THREE.MeshLambertMaterial({vertexColors: true})));
-  scene.add(new THREE.HemisphereLight(0xfffcf0, 0x687c71, .95));
-  const sun = new THREE.DirectionalLight(0xfff5df, .8);
+  scene.add(new THREE.HemisphereLight(0xfffcf0, 0x687c71, .82));
+  const sun = new THREE.DirectionalLight(0xfff5df, .57);
   sun.position.set(-350, 620, -200);
   scene.add(sun);
 
@@ -90,7 +90,26 @@ function webglView(renderer) {
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), new THREE.LineBasicMaterial({color:colour})));
   }
   line(model.boundary, '#27574b', true, 1.9);
-  model.streets.forEach(s => line(s, '#eee9d6', false, 1.4));
+  // Give the traced street centreline a symbolic width so it is readable at site scale.
+  const roadVertices = [];
+  const roadFaces = [];
+  for (const street of model.streets) {
+    for (let i=1; i<street.length; i++) {
+      const [ax,az]=street[i-1], [bx,bz]=street[i];
+      const length=Math.hypot(bx-ax,bz-az);
+      if (!length) continue;
+      const steps=Math.ceil(length/6), ox=1.8*(bz-az)/length, oz=-1.8*(bx-ax)/length;
+      for (let j=0; j<=steps; j++) {
+        const x=ax+(bx-ax)*j/steps, z=az+(bz-az)*j/steps, k=roadVertices.length/3;
+        roadVertices.push(x+ox,heightAt(x+ox,z+oz)+1.3,z+oz,x-ox,heightAt(x-ox,z-oz)+1.3,z-oz);
+        if(j) roadFaces.push(k-2,k-1,k,k,k-1,k+1);
+      }
+    }
+  }
+  const roadGeometry=new THREE.BufferGeometry();
+  roadGeometry.setAttribute('position',new THREE.Float32BufferAttribute(roadVertices,3));
+  roadGeometry.setIndex(roadFaces);
+  scene.add(new THREE.Mesh(roadGeometry,new THREE.MeshBasicMaterial({color:0x6d786b,side:THREE.DoubleSide})));
   const tiles = [];
   const walls = new THREE.MeshLambertMaterial({color:0xe3ded0, side:THREE.DoubleSide});
   const roof = new THREE.MeshLambertMaterial({color:0xfff6dd, side:THREE.DoubleSide});
