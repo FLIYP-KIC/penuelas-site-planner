@@ -42,13 +42,14 @@ class ProjectTests(unittest.TestCase):
         html=assemble();self.assertNotIn('@@FILE:',html);self.assertNotIn('@@BASE64:',html)
         doc=Document();doc.feed(html)
         self.assertEqual(len(doc.ids),len(set(doc.ids)),'Duplicate DOM IDs')
-        self.assertEqual(doc.scripts,11)
+        self.assertEqual(doc.scripts,12)
         self.assertLess(html.index('function ringMiterOffsets'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function isClickGesture'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function sewerFeatures'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function stormFeatures'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function loanSummary'),html.index('const META='),'Helpers must load before the viewer')
-        for key in ['lotcard','reviewRoads','reviewSewer','reviewStorm','permitDrawer','sheetImage','auditBody','togglePanel','loanOut']:
+        self.assertLess(html.index('function planScaleBar'),html.index('const META='),'Helpers must load before the viewer')
+        for key in ['lotcard','reviewRoads','reviewSewer','reviewStorm','permitDrawer','sheetImage','auditBody','togglePanel','loanOut','planCamera','planKey','siteEstimateOut']:
             self.assertIn(key,doc.ids)
     def test_tab_panes_can_be_hidden(self):
         html=assemble()
@@ -56,11 +57,25 @@ class ProjectTests(unittest.TestCase):
         self.assertTrue('[hidden]{display:none!important}' in html,'Hidden panes need a rule that outranks component display styles')
     def test_toggle_buttons_expose_pressed_state(self):
         doc=Document();doc.feed(assemble())
-        self.assertEqual(doc.pressable,{'tex','ovl','hme','msr','orbit','utilities'})
+        self.assertEqual(doc.pressable,{'tex','ovl','hme','msr','orbit','utilities','planCamera'})
     def test_viewer_guards_clicks_and_renders_at_device_resolution(self):
         viewer=assemble().split('const META=')[1]
         self.assertTrue('isClickGesture(' in viewer,'Map clicks must ignore the end of a drag')
         self.assertTrue('setPixelRatio(' in viewer,'Renderer must not stay at 1x on high-density screens')
+    def test_summary_is_always_the_survey_aligned_one(self):
+        html=assemble();viewer=html.split('const META=')[1]
+        self.assertFalse('inheritedSummary' in html,'Summary/PDF must not fall back to the inherited-trace summary')
+        self.assertFalse('const SUMIMG=' in viewer,'The inherited summary image is no longer used')
+        self.assertTrue('capturePlanImage(' in html,'The summary image must be the fitted north-up plan')
+    def test_step_4_outputs_are_embedded_from_their_records(self):
+        viewer=assemble().split('const META=')[1]
+        self.assertTrue('const SITE_ESTIMATE={' in viewer,'The site estimate must come from scripts/data/site-estimate.json')
+        self.assertTrue('PERMIT_REGISTER={' in viewer,'Permit timing must come from scripts/data/permit-register.json')
+    def test_plan_view_renders_and_picks_through_the_active_camera(self):
+        viewer=assemble().split('const META=')[1]
+        self.assertTrue('renderer.render(scene,viewCamera())' in viewer,'The render loop must draw the plan camera in plan view')
+        self.assertTrue('ray.setFromCamera(mouse, viewCamera())' in viewer,'Clicks must pick through the camera that drew the frame')
+        self.assertFalse("getElementById('planCamera').onclick=()=>{controls.autoRotate=false;camera.position.set(" in viewer,'The old perspective top-down handler would override the plan view')
     def test_missing_build_token_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);(p/'src').mkdir();(p/'src/index.html').write_text('@@FILE:missing@@')

@@ -13,6 +13,12 @@ const MAX_PIXEL_RATIO=2; // sharp on Retina screens without quadrupling the work
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, MAX_PIXEL_RATIO));
 renderer.setSize(innerWidth, innerHeight); document.getElementById('app').appendChild(renderer.domElement);
 const controls=new THREE.OrbitControls(camera, renderer.domElement);
+/* North-up plan view (step 5). An orthographic camera follows the orbit controls' target and distance, so
+   panning, zooming, lot picking and lot-number distances work as in the 3D views, but nothing can tilt or
+   turn the map: screen-up stays north and the scale bar stays true. Helpers are in src/plan-view.js. */
+const planCam=new THREE.OrthographicCamera(-1,1,1,-1,1,2);
+let planMode=false;
+function viewCamera(){ return planMode?planCam:camera; }
 scene.add(new THREE.HemisphereLight(0xffffff,0x334433,0.9));
 const sun=new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(-600,900,300); scene.add(sun);
 const pos=new Float32Array(COLS*ROWS*3), uv=new Float32Array(COLS*ROWS*2), idx=[];
@@ -55,6 +61,7 @@ MARKERS.forEach(m=>{
 });
 const site={x:80, z:-60};
 function view(name){
+  if(planMode) setPlanMode(false);
   controls.autoRotate=false;
   if(name==='aerial'){ camera.position.set(site.x, 950, site.z+420); controls.target.set(site.x,0,site.z); }
   if(name==='entrance'){ camera.position.set(240, 40, 760); controls.target.set(60,30,-260); }
@@ -62,10 +69,86 @@ function view(name){
   controls.update();
 }
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ 
-  if(b.dataset.v==='orbit'){ controls.autoRotate=!controls.autoRotate; controls.autoRotateSpeed=0.7; return; }
-  if(b.dataset.v==='utilities'){ pressTerrainButton('elevation'); if(terrain.elevation) view('aerial'); return; }
+  if(b.dataset.v==='orbit'){ if(planMode) view('aerial'); controls.autoRotate=!controls.autoRotate; controls.autoRotateSpeed=0.7; return; }
+  if(b.dataset.v==='utilities'){ pressTerrainButton('elevation'); if(terrain.elevation&&!planMode) view('aerial'); return; }
   view(b.dataset.v);
 });
+const PLAN_FIT_MARGIN=0.06;
+const planOffset=new THREE.Vector3();
+let planKeyState='';
+function parcelBounds(){
+  return BND.reduce(function(b,p){ const xz=lonLatToXZ(p.lon,p.lat); return {minX:Math.min(b.minX,xz[0]), maxX:Math.max(b.maxX,xz[0]), minZ:Math.min(b.minZ,xz[1]), maxZ:Math.max(b.maxZ,xz[1])}; },
+    {minX:Infinity, maxX:-Infinity, minZ:Infinity, maxZ:-Infinity});
+}
+/* The perspective camera is kept straight above the target, so the controls pan north-south and east-west. */
+function holdTopDown(distance){ const p=topDownPosition(controls.target, distance); camera.position.set(p.x, p.y, p.z); controls.update(); }
+function setPlanMode(on){
+  planMode=on; controls.autoRotate=false; controls.enableRotate=!on;
+  controls.mouseButtons.LEFT=on?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;
+  controls.touches.ONE=on?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;
+  document.body.classList.toggle('planMode',on);
+  document.getElementById('planCamera').setAttribute('aria-pressed',String(on));
+  document.getElementById('planKey').hidden=!on;
+  if(!on) return;
+  const b=parcelBounds();
+  controls.target.set((b.minX+b.maxX)/2, 0, (b.minZ+b.maxZ)/2);
+  holdTopDown(planFitDistance(b, innerWidth/innerHeight, camera.fov, PLAN_FIT_MARGIN));
+  syncPlanView();
+}
+function planKeyMaxPx(){ return innerWidth<=550?80:120; }
+function planScaleNow(){ return planViewScale(camera.position.distanceTo(controls.target), camera.fov, innerHeight); }
+function updatePlanKey(){
+  const mpp=planScaleNow().metresPerPixel, maxPx=planKeyMaxPx(), state=mpp.toPrecision(8)+'|'+maxPx;
+  if(state===planKeyState) return;
+  planKeyState=state;
+  const bar=planScaleBar(mpp, maxPx); if(!bar) return;
+  document.getElementById('planScaleLabel').textContent=bar.label;
+  document.getElementById('planScaleBar').style.width=bar.px+'px';
+  document.getElementById('planKey').setAttribute('aria-label','North arrow: up is north. Scale bar: '+bar.label+'.');
+}
+/* Each frame: return the camera to vertical if a lot pick moved it, then aim the plan camera to match. */
+function syncPlanView(){
+  const distance=camera.position.distanceTo(controls.target);
+  planOffset.copy(camera.position).sub(controls.target);
+  if(Math.abs(planOffset.x)>distance*1e-3 || Math.abs(planOffset.z)>distance*1e-3) holdTopDown(distance);
+  aimPlanCamera(planCam, controls.target, planScaleNow().halfHeight, innerWidth/innerHeight);
+  updatePlanKey();
+}
+/* Render the current view for saving. In plan view the north arrow, scale bar and accuracy note are drawn into the image. */
+function captureViewCanvas(){
+  if(planMode) syncPlanView();
+  renderer.render(scene,viewCamera());
+  const src=renderer.domElement; if(!planMode) return src;
+  const out=document.createElement('canvas'); out.width=src.width; out.height=src.height;
+  const ctx=out.getContext('2d'); ctx.drawImage(src,0,0);
+  drawPlanKey(ctx, planScaleBar(planScaleNow().metresPerPixel, planKeyMaxPx()), {width:out.width, height:out.height, pixelRatio:src.width/innerWidth});
+  return out;
+}
+window.captureViewImage=function(type,quality){ return captureViewCanvas().toDataURL(type,quality); };
+/* The summary's plan image: the whole parcel, north up, at a fixed size, with the key drawn larger for print.
+   It uses the plan camera only, so the view on screen is left as it was. */
+const SUMMARY_KEY_SCALE=1.6;
+function capturePlanImage(type,quality){
+  const size=SUMMARY_PLAN_SIZE, framing=summaryPlanFraming(parcelBounds(), size, PLAN_FIT_MARGIN);
+  const ratio=renderer.getPixelRatio();
+  const out=document.createElement('canvas'); out.width=size.width; out.height=size.height;
+  try {
+    renderer.setPixelRatio(1); renderer.setSize(size.width, size.height, false); lotLineViewport.value=size.height;
+    aimPlanCamera(planCam, {x:framing.centre.x, y:0, z:framing.centre.z}, framing.halfHeight, size.width/size.height);
+    renderer.render(scene,planCam);
+    const ctx=out.getContext('2d'); ctx.drawImage(renderer.domElement,0,0);
+    drawPlanKey(ctx, planScaleBar(framing.metresPerPixel*SUMMARY_KEY_SCALE, 160), {width:size.width, height:size.height, pixelRatio:SUMMARY_KEY_SCALE});
+  } finally {
+    // Put the on-screen view back even if drawing failed.
+    renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight, false); lotLineViewport.value=innerHeight;
+    if(planMode) syncPlanView();
+    renderer.render(scene,viewCamera());
+  }
+  return out.toDataURL(type,quality);
+}
+document.getElementById('planCamera').onclick=function(){ if(planMode) view('aerial'); else setPlanMode(true); };
+/* The Money tab's bottom bar changes height with the window; the plan key sits above it. */
+new ResizeObserver(function(){ document.documentElement.style.setProperty('--bottombar-height', document.getElementById('bottombar').offsetHeight+'px'); }).observe(document.getElementById('bottombar'));
 let terrain={satellite:true, overlay:false, elevation:false};
 const LOTS=@@FILE:src/data/lots.json@@;
 const LOTSP=LOTS.map(function(L){ return L.poly.map(function(pr){ return {lat:pr[0], lon:pr[1]}; }); });
@@ -165,6 +248,9 @@ document.getElementById('hme').onclick=function(){ homeGroup.visible=!homeGroup.
 function mv(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
 function mfmt(x){ return "$"+Math.round(x).toLocaleString("en-US"); }
 const FINANCING=@@FILE:scripts/data/financing-workbooks.json@@, LOANS=loanSummary(FINANCING);
+/* Step 4 records shown read-only on the Money tab and in the Summary/PDF (step 5). */
+const SITE_ESTIMATE=@@FILE:scripts/data/site-estimate.json@@, PERMIT_REGISTER=@@FILE:scripts/data/permit-register.json@@;
+document.getElementById('siteEstimateOut').innerHTML=siteEstimateMoneyHtml(SITE_ESTIMATE, FINANCING.workbooks.phase2.file);
 document.getElementById("loanOut").innerHTML=loanPanelHtml(LOANS);
 function mcalc(){
   let totS=0, totC=0, cum=0, peak=0, out="";
@@ -197,26 +283,8 @@ function seatMeasure(){
   if(mLine && mPts.length===2){ mLine.geometry.setFromPoints(mPts.map(function(p){ return new THREE.Vector3(p._xz[0],p._xz[1],p._xz[2]); })); }
 }
 exEl.addEventListener('input', seatMeasure);
-const SUMIMG="data:image/jpeg;base64,@@BASE64:c43a970387cbc48a4940f14d4898c25ec26144e93504f31d8c6bfd6538deb054@@";
-document.getElementById('shot').onclick=function(){ renderer.render(scene,camera); renderer.domElement.toBlob(function(b){ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='sagrado-corazon-ii-view.png'; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000); }); };
+document.getElementById('shot').onclick=function(){ const name=planMode?'sagrado-corazon-ii-plan.png':'sagrado-corazon-ii-view.png'; captureViewCanvas().toBlob(function(b){ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000); }); };
 function moneyVals(){ const r={}; [1,2].forEach(function(i){ const h=mv('m_h'+i), s=h*mv('m_price'+i), c=mv('m_land'+i)+h*(mv('m_paper'+i)+mv('m_pad'+i)+mv('m_vert'+i))+mv('m_soft'+i); r[i]={h:h, price:mv('m_price'+i), s:s, c:c, p:s-c}; }); let cum=0, peak=0; [1,2].forEach(function(i){ cum-=r[i].c; peak=Math.min(peak,cum); cum+=r[i].s; }); r.totS=r[1].s+r[2].s; r.totC=r[1].c+r[2].c; r.peak=Math.abs(peak); return r; }
-document.getElementById('sum').onclick=function(){
-  const M=moneyVals();
-  const rows=LOTS.map(function(L){ return '<tr><td>'+L.lot+'</td><td>'+L.phase+'</td><td>'+L.block+'</td><td>'+L.area_table_m2.toFixed(2)+'</td><td>'+Math.round(L.area_table_m2*10.7639).toLocaleString()+'</td><td>'+(L.area_table_m2/3930.5).toFixed(3)+'</td><td>'+L.pad.toFixed(2)+'</td><td>'+L.cut.toLocaleString()+'</td><td>'+L.fill.toLocaleString()+'</td></tr>'; }).join('');
-  const mg=function(x){ return x? (100*x).toFixed(1)+'%':'—'; };
-  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sagrado Corazón II — Summary</title><style>@page{size:Letter;margin:11mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:11px}h1{font-size:19px;margin:0 0 2px}h2{font-size:13px;margin:12px 0 4px}.sub{color:#444;margin-bottom:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:2.5px 5px;text-align:right}td:first-child,th:first-child{text-align:left}.flex{display:flex;gap:12px}.flex img{width:46%}.kf{flex:1}.note{color:#555;font-size:9.5px;margin-top:8px;line-height:1.5}</style></head><body>'
-  +'<h1>Urb. Sagrado Corazón II — Peñuelas, Puerto Rico</h1><div class="sub">Carr. PR-132 Km 11.0, Bo. Coto · 3D site plan &amp; pro-forma summary · '+new Date().toLocaleDateString()+'</div>'
-  +'<div class="flex"><img src="'+SUMIMG+'"><div class="kf"><b>Land:</b> mother parcel 152,470 m² (38.79 cuerdas), survey of record 2013.<br><b>Phase 1:</b> finish 27 lots (181–207), 11,337.10 m² — 24 homes already built next door.<br><b>Home:</b> Casa Modelo Kahlua, 3 bd / 2 ba, TIPS panel, footprint 25 ft 3 in x 54 ft 6 in.<br><b>Phase 2:</b> 151 lots (blocks A–J, lots 1–151), 56,095.36 m², west behind Escuela Josefa Vélez Bauza — all placed on the terrain.<br><b>Earthwork (DEM est.):</b> Phase 1 — cut ≈ 1,673 m³ · fill ≈ 2,376 m³ · net import ≈ 703 m³. Phase 2 — cut ≈ 10,422 m³ · fill ≈ 9,799 m³ · net cut ≈ 623 m³.</div></div>'
-  +'<h2>Money</h2><table><tr><th>Phase</th><th>Homes</th><th>Price</th><th>Sales</th><th>Costs</th><th>Profit</th><th>Margin</th></tr>'
-  +[1,2].map(function(i){ const P=M[i]; return '<tr><td>Phase '+i+'</td><td>'+P.h+'</td><td>'+mfmt(P.price)+'</td><td>'+mfmt(P.s)+'</td><td>'+mfmt(P.c)+'</td><td>'+mfmt(P.p)+'</td><td>'+mg(P.s?P.p/P.s:0)+'</td></tr>'; }).join('')
-  +'<tr><td><b>Total</b></td><td></td><td></td><td><b>'+mfmt(M.totS)+'</b></td><td><b>'+mfmt(M.totC)+'</b></td><td><b>'+mfmt(M.totS-M.totC)+'</b></td><td></td></tr></table>'
-  +'<div style="margin-top:4px">'+loanSummaryLine(LOANS)+' Phase-block cash exposure of '+mfmt(M.peak)+' is a screening figure, not a loan or equity requirement.</div>'
-  +'<h2>All lots (178)</h2><table><tr><th>Lot</th><th>Ph</th><th>Block</th><th>Area m²</th><th>Sq ft</th><th>Cuerdas</th><th>Pad EL. m</th><th>Cut m³</th><th>Fill m³</th></tr>'+rows+'</table>'
-  +'<div class="note">Sources &amp; limits: terrain USGS 3DEP 1 m LiDAR DEM; parcel boundary transcribed from the 2013 survey table (sheet 2), not independently certified. Lot polygons: 200–207 placed from owner-supplied corner pins (±~2 m); 181–199 traced from the drawn plan lines (±~3 m); 1–151 (Phase 2) traced from the same plan placement (±~3–5 m, ±5–10 m far NW; a few curve-corner overlaps up to ~73 m²; wedge lots 33/47/53/67/68/75 drawn smaller than the real lots) — not survey-grade; areas shown are the plan table values. Geometry audit: '+flaggedLotCount+' of '+LOTS.length+' traced lot outlines differ from their plan-table area by more than '+AREA_FLAG_PCT+'%, so lot positions, home placement and cut/fill stay screening estimates until the boundaries are corrected. Money: Phase 1 per the Oct 2025 one-pager ($250K basis) with the $100K TIPS build estimate (November 19, 2026); Phase 2 per its cash-flow workbook. Loan peaks: both monthly loan workbooks, rebuilt month by month with decisions through '+dateLabel(LOANS.decidedThrough)+'. Cut/fill are DEM screening estimates, not a grading plan.</div>'
-  +'</body></html>';
-  const w=window.open('','_blank'); if(!w){ alert('Popup blocked — allow popups to open the summary.'); return; }
-  w.document.write(html); w.document.close(); w.onload=function(){ w.focus(); w.print(); };
-};
 document.getElementById('msr').onclick=function(){ measureMode=!measureMode; this.textContent=measureMode?'Measuring… click 2 points':'Measure two points'; if(!measureMode){ mPts.length=0; mGroup.clear(); mSpheres.length=0; mLine=null; } };
 const matOvl=new THREE.MeshStandardMaterial({map:texOvl, roughness:1, metalness:0});
 let terrainMaterialFor = surface => ({elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat})[surface];
@@ -245,7 +313,7 @@ renderer.domElement.addEventListener('click', e=>{
   const pressed=pressedAt; pressedAt=null;
   if(!isClickGesture(pressed, {x:e.clientX, y:e.clientY})) return;
   mouse.x=(e.clientX/innerWidth)*2-1; mouse.y=-(e.clientY/innerHeight)*2+1;
-  ray.setFromCamera(mouse, camera);
+  ray.setFromCamera(mouse, viewCamera());
   const hit=ray.intersectObject(mesh)[0]; if(!hit) return;
   const p=hit.point;
   const c=Math.max(0,Math.min(COLS-1,Math.round((p.x+W/2)/dx))), r=Math.max(0,Math.min(ROWS-1,Math.round((p.z+D/2)/dz)));
@@ -457,7 +525,7 @@ applyVis();
   ptab('site');
 })();
 
-(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+(function loop(){ requestAnimationFrame(loop); controls.update(); if(planMode) syncPlanView(); renderer.render(scene,viewCamera()); })();
 
 /* Step 12: keep visible prices synchronized with financial assumptions. */
 window.refreshScenarioLabels=function(){

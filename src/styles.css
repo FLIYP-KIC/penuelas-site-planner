@@ -105,3 +105,24 @@ body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height
 #alignedPlanOpacity { flex: 1; min-width: 0; }
 /* On phones the storm run table scrolls sideways in its box rather than overlapping its columns. */
 @media(max-width:550px){.stormRuns{min-width:200px}}
+
+/* North-up plan view key (step 5): north arrow and true scale bar, bottom right, below the lot card. */
+#planKey{position:absolute;right:16px;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;padding:5px 12px;background:rgba(14,27,24,.95);border:1px solid #ffffff24;border-radius:8px;box-shadow:0 8px 32px #0003;color:#eef7f3;font-size:11px;pointer-events:none}
+#planKey svg{width:13px;height:22px;fill:#eef7f3;flex:none}
+#planKey svg text{font:700 10px system-ui,sans-serif}
+#planKey .scaleBlock{display:flex;flex-direction:column;gap:3px;white-space:nowrap}
+#planScaleBar{display:flex;height:6px;border:1px solid #eef7f3;box-sizing:border-box}
+#planScaleBar i{flex:1;background:#eef7f3}
+#planScaleBar i+i{background:#10231f}
+body.planMode #readout{max-width:calc(100vw - 230px)}
+body.planMode #layers{max-height:calc(100vh - 143px)}
+body.moneyMode #planKey{bottom:calc(var(--bottombar-height,56px) + 22px)}
+body.planMode.moneyMode #layers{max-height:calc(100vh - 142px - var(--bottombar-height,56px))}
+@media(max-width:850px){#planKey{right:10px;bottom:10px}}
+@media(max-width:550px){#planKey{bottom:8px;padding:4px 8px;gap:7px}
+body.moneyMode #planKey{display:none}
+#planKey svg{height:20px}
+body.planMode #readout{max-width:calc(100vw - 170px)}}
+
+/* Money tab on phones: end the panel above the bottom bar, whose height the viewer measures (step 5). */
+@media(max-width:550px){body.moneyMode #panel{max-height:calc(100vh - 110px - var(--bottombar-height,99px))}}

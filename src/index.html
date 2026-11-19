@@ -14,7 +14,7 @@
 <tr><td>Kahlua model approval<br><span class="status">Concrete/block approved · TIPS approval sought</span></td><td>2021-APS-003847; document explicitly distinguishes model approval from construction permission. Gross area 1,462 sf; reinforced concrete/block listed. Both Kahlua plan sets, including the February 2023 update, show block walls. TIPS panels appear only in investor materials.</td><td>No supplied document approves this model in TIPS panels. The owner reports a TIPS approval is being sought (November 19, 2026); attach it when issued, before building in TIPS, along with project-specific authorization. Separate gross covered area, enclosed living area and carport; the investment summary cites 1,200 sf.</td></tr>
 <tr><td>Lot scope / registration<br><span class="status">Deal scope identified</span></td><td>215 plan lots: 64 east + 151 west. Deal includes 181–207 and 1–151. Memo also cites 248 approved lots.</td><td>Reconcile the 248 figure to the approval record. Model approval lists lot-registration approval as an occupancy condition, so it is needed before the first closings in July 2027.</td></tr>
 </tbody></table><h3>Source documents</h3><p><a href="source-docs/permit-summary.pdf" target="_blank" rel="noopener">April 20, 2025 permits summary</a> · <a href="source-docs/engineer-letter.pdf" target="_blank" rel="noopener">February 7, 2025 engineer letter</a> · <a href="source-docs/kahlua-approval.pdf" target="_blank" rel="noopener">Kahlua model approval</a></p><p class="noteText">Source links work from the project folder/local viewer. A standalone HTML copy retains this register but needs the accompanying source-docs folder for linked PDFs.</p></div></section>
-<div id="tabs"><button id="togglePanel">Hide panel</button><button id="planCamera">Top-down</button>
+<div id="tabs"><button id="togglePanel">Hide panel</button><button id="planCamera" aria-pressed="false" title="North-up map at true scale">Plan view</button>
  <button data-v="aerial">Aerial</button>
  <button data-v="entrance">Entrance</button>
  <button data-v="street">Street level</button>
@@ -87,13 +87,16 @@
 </table>
 <div id="mOut" style="margin-top:6px"></div>
 <div id="loanOut" style="margin-top:8px;border-top:1px solid #333;padding-top:6px"></div>
+<div id="siteEstimateOut" style="margin-top:8px;border-top:1px solid #333;padding-top:6px"></div>
 <div style="color:#9a9da1;margin-top:4px">Phase 1 = the one-pager basis ($74K/home deed allocation in Land, $12.5K/home in Soft), with the $100K TIPS build estimate in Vertical (owner, November 19, 2026; it replaces the one-pager's $125K turnkey). Phase 2 = its workbook. Phase-block cash exposure spends each phase's costs before its sales, phases in order. It is a screening figure, not a loan or equity requirement; the loan peaks come from the monthly workbooks. Phase 2's lots (1–151, west behind the school) are placed on the terrain; the Phase buttons dim the other phase's lots and hide its homes.</div>
 </div></div>
 <div id="readout">Click the terrain for elevation…</div>
+<div id="planKey" hidden role="img" aria-label="North arrow and scale bar"><svg viewBox="0 0 20 34" aria-hidden="true"><text x="10" y="10" text-anchor="middle">N</text><path d="M10 13 L17 33 L10 27 L3 33 Z"/></svg><div class="scaleBlock"><span id="planScaleLabel"></span><span id="planScaleBar"><i></i><i></i></span></div></div>
 <script>@@FILE:vendor/three.min.js@@</script>
 <script>@@FILE:vendor/orbit-controls.js@@</script>
 <script>@@FILE:src/outline.js@@</script>
 <script>@@FILE:src/interaction.js@@</script>
+<script>@@FILE:src/plan-view.js@@</script>
 <script>@@FILE:src/sewer.js@@</script>
 <script>@@FILE:src/storm.js@@</script>
 <script>@@FILE:src/loans.js@@</script>
