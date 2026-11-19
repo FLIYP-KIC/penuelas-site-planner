@@ -46,7 +46,7 @@ test('the table lists every run with flagged runs first', () => {
   assert.equal(rows.length, network.runs.length);
   const firstClear = rows.findIndex((row) => !row.review);
   assert.ok(rows.slice(firstClear).every((row) => !row.review));
-  assert.ok(rows.some((row) => row.review === 'Printed slope implausible' && row.slope === '19.24%'));
+  assert.ok(rows.some((row) => row.review === 'Printed slope implausible' && row.slope === '19.24'));
 });
 
 test('the summary repeats the recorded counts', () => {

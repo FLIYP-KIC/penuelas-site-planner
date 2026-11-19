@@ -174,6 +174,7 @@ function changePreview(){
    : 'Original layout shown. Home positions and grading use the earlier lot traces.';
  restoreAlignedPreview.hidden = enabled;
  const carsToggle=document.getElementById('layCars');carsToggle.disabled=enabled;carsToggle.title=enabled?'Cars belong to the inherited layout.':'';
+ const stormToggle=document.getElementById('reviewStorm');stormToggle.disabled=!enabled;stormToggle.title=enabled?'':'Storm drainage is read for the survey-aligned view only.';
  if (enabled) {
    layerCars = false;
    document.getElementById('layCars').checked = false;

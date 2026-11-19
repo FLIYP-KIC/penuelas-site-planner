@@ -54,6 +54,16 @@ class ProjectTests(unittest.TestCase):
         html=assemble()
         self.assertIsNone(re.search(r'#toolsRow\{[^}]*display:[^;}]*!important',html),'An !important display rule keeps the tools row visible on every tab')
         self.assertTrue('[hidden]{display:none!important}' in html,'Hidden panes need a rule that outranks component display styles')
+    def test_layer_panel_groups_layers_with_their_legends(self):
+        html=(ROOT/'src/index.html').read_text(encoding='utf-8')
+        panel=html[html.index('<div id="layerControls">'):html.index('<div id="bottombar">')]
+        self.assertEqual(re.findall(r'class="layerGroupTitle"[^>]*>([^<]+)<',panel),['Lots','Streets &amp; utilities','Buildings &amp; context'])
+        for layer in ('layLots','reviewAudit','reviewRoads','reviewSewer','reviewStorm','reviewAreas'):
+            self.assertRegex(panel,rf'id="{layer}"[^\n]*</label>\n<div class="noteText layerLegend"',f'{layer} needs its legend right after its label')
+        css=(ROOT/'src/styles.css').read_text(encoding='utf-8')
+        self.assertIn('label:has(>input:not(:checked))+.layerLegend',css,'A legend shows only while its layer is on')
+        self.assertIn("stormToggle.disabled=!enabled",(ROOT/'src/registered-preview.js').read_text(encoding='utf-8'),
+                      'Storm drainage has data only in the survey-aligned view')
     def test_toggle_buttons_expose_pressed_state(self):
         doc=Document();doc.feed(assemble())
         self.assertEqual(doc.pressable,{'tex','ovl','hme','msr','orbit','utilities'})
