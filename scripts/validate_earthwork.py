@@ -1,6 +1,6 @@
 """Check `src/data/aligned_earthwork.json` against the contract the viewer relies on.
 
-See docs/earthwork-handoff.md. Figures must belong to the current home placements.
+See docs/earthwork-review.md. Figures must belong to the current home placements.
 """
 from __future__ import annotations
 
