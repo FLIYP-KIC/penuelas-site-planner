@@ -154,6 +154,14 @@ test('the summary keeps its accuracy limits and money labels', () => {
   assert.match(html, /Lot 33: parcel-line edge/);
 });
 
+test('the summary leads its money section with the workbook loan peaks when given', () => {
+  const money = { ...summaryModel().money, loans: 'Loan peaks from the monthly workbooks: both loans at once $9,643,087 (Jun 2027).' };
+  const html = alignedSummaryHtml(summaryModel({ money }));
+  assert.match(html, /<b>Loan peaks from the monthly workbooks: both loans at once \$9,643,087 \(Jun 2027\)\.<\/b>/);
+  assert.ok(html.indexOf('Loan peaks') < html.indexOf('Phase-block peak cash'));
+  assert.doesNotMatch(alignedSummaryHtml(summaryModel()), /Loan peaks/);
+});
+
 test('the summary omits the wedge-lot line when no home needs orientation review', () => {
   const homes = { ...summaryModel().homes, orientationReview: [] };
   assert.doesNotMatch(alignedSummaryHtml(summaryModel({ homes })), /wedge lot/);

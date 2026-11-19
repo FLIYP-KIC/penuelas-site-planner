@@ -63,6 +63,15 @@ function loanPanelHtml(summary) {
     + dateLabel(summary.decidedThrough) + '. The inputs above do not change these figures.</span>';
 }
 
+/** The same line as plain text, for reports that escape their values. */
+function loanSummaryText(summary) {
+  return 'Loan peaks from the monthly workbooks: '
+    + summary.phases.map(function (p) {
+      return 'Phase ' + p.phase + ' ' + dollars(p.peak) + ' (' + monthLabel(p.month) + ')';
+    }).join(' · ')
+    + ' · both loans at once ' + dollars(summary.both.amount) + ' (' + monthLabel(summary.both.month) + ').';
+}
+
 /** One line for the printed summary. */
 function loanSummaryLine(summary) {
   return '<b>Loan peaks (monthly workbooks):</b> '

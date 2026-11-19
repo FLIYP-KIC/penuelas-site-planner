@@ -7,7 +7,7 @@ const vm = require('node:vm');
 // The viewer ships as classic scripts, so load the helper file the way the browser does.
 const context = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../src/loans.js'), 'utf8'), context);
-const { loanSummary, monthLabel, dollars, millions, loanPanelHtml, loanSummaryLine, loanBarTitle } = context;
+const { loanSummary, monthLabel, dollars, millions, loanPanelHtml, loanSummaryLine, loanSummaryText, loanBarTitle } = context;
 const record = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../scripts/data/financing-workbooks.json'), 'utf8'));
 
 test('month labels read as the workbook months', () => {
@@ -49,5 +49,7 @@ test('the panel, summary line and bar hover text carry the adopted figures', () 
   }
   assert.equal(loanSummaryLine(summary),
     '<b>Loan peaks (monthly workbooks):</b> Phase 1 $3,698,527 (Jun 2027) · Phase 2 $6,341,621 (Sep 2027) · both loans at once $9,643,087 (Jun 2027).');
+  assert.equal(loanSummaryText(summary),
+    'Loan peaks from the monthly workbooks: Phase 1 $3,698,527 (Jun 2027) · Phase 2 $6,341,621 (Sep 2027) · both loans at once $9,643,087 (Jun 2027).');
   assert.match(loanBarTitle(summary), /^Most owed on the two phase loans at once, Jun 2027, .* price scenarios do not change it\.$/);
 });
