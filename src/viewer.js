@@ -164,6 +164,8 @@ exEl.addEventListener('input', seatHomes);
 document.getElementById('hme').onclick=function(){ homeGroup.visible=!homeGroup.visible; };
 function mv(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; }
 function mfmt(x){ return "$"+Math.round(x).toLocaleString("en-US"); }
+const FINANCING=@@FILE:scripts/data/financing-workbooks.json@@, LOANS=loanSummary(FINANCING);
+document.getElementById("loanOut").innerHTML=loanPanelHtml(LOANS);
 function mcalc(){
   let totS=0, totC=0, cum=0, peak=0, out="";
   [1,2].forEach(function(i){
@@ -171,10 +173,10 @@ function mcalc(){
     const p=s-c; totS+=s; totC+=c; cum-=c; peak=Math.min(peak,cum); cum+=s;
     out+="Phase "+i+": sales "+mfmt(s)+" · costs "+mfmt(c)+" · profit <b>"+mfmt(p)+"</b> ("+(s?(100*p/s).toFixed(1):"0")+"% margin)<br>";
   });
-  out+="Total: sales "+mfmt(totS)+" · costs "+mfmt(totC)+" · profit <b>"+mfmt(totS-totC)+"</b><br><b>Phase-block peak cash: "+mfmt(Math.abs(peak))+"</b>";
+  out+="Total: sales "+mfmt(totS)+" · costs "+mfmt(totC)+" · profit <b>"+mfmt(totS-totC)+"</b><br>Phase-block cash exposure: "+mfmt(Math.abs(peak))+' <span class="noteText">(screening only, not a loan figure)</span>';
   document.getElementById("mOut").innerHTML=out;
   if(window.refreshScenarioLabels) window.refreshScenarioLabels();
-  const bb=document.getElementById("barOut"); if(bb) bb.innerHTML="Sales <b>"+mfmt(totS)+"</b> · Profit <b>"+mfmt(totS-totC)+"</b> · Phase-block peak <b>"+mfmt(Math.abs(peak))+"</b>";
+  const bb=document.getElementById("barOut"); if(bb){ bb.innerHTML="Sales <b>"+mfmt(totS)+"</b> · Profit <b>"+mfmt(totS-totC)+"</b> · Loan peak <b>"+mfmt(LOANS.both.amount)+"</b>"; bb.title=loanBarTitle(LOANS); }
 }
 document.querySelectorAll("#money input").forEach(function(el){ el.addEventListener("input", mcalc); });
 mcalc();
@@ -208,9 +210,9 @@ document.getElementById('sum').onclick=function(){
   +'<h2>Money</h2><table><tr><th>Phase</th><th>Homes</th><th>Price</th><th>Sales</th><th>Costs</th><th>Profit</th><th>Margin</th></tr>'
   +[1,2].map(function(i){ const P=M[i]; return '<tr><td>Phase '+i+'</td><td>'+P.h+'</td><td>'+mfmt(P.price)+'</td><td>'+mfmt(P.s)+'</td><td>'+mfmt(P.c)+'</td><td>'+mfmt(P.p)+'</td><td>'+mg(P.s?P.p/P.s:0)+'</td></tr>'; }).join('')
   +'<tr><td><b>Total</b></td><td></td><td></td><td><b>'+mfmt(M.totS)+'</b></td><td><b>'+mfmt(M.totC)+'</b></td><td><b>'+mfmt(M.totS-M.totC)+'</b></td><td></td></tr></table>'
-  +'<div style="margin-top:4px"><b>Phase-block peak cash: '+mfmt(M.peak)+'</b> (phase-block model: phase costs land before sales; the workbook monthly loan models peak lower).</div>'
+  +'<div style="margin-top:4px">'+loanSummaryLine(LOANS)+' Phase-block cash exposure of '+mfmt(M.peak)+' is a screening figure, not a loan or equity requirement.</div>'
   +'<h2>All lots (178)</h2><table><tr><th>Lot</th><th>Ph</th><th>Block</th><th>Area m²</th><th>Sq ft</th><th>Cuerdas</th><th>Pad EL. m</th><th>Cut m³</th><th>Fill m³</th></tr>'+rows+'</table>'
-  +'<div class="note">Sources &amp; limits: terrain USGS 3DEP 1 m LiDAR DEM; parcel boundary transcribed from the 2013 survey table (sheet 2), not independently certified. Lot polygons: 200–207 placed from owner-supplied corner pins (±~2 m); 181–199 traced from the drawn plan lines (±~3 m); 1–151 (Phase 2) traced from the same plan placement (±~3–5 m, ±5–10 m far NW; a few curve-corner overlaps up to ~73 m²; wedge lots 33/47/53/67/68/75 drawn smaller than the real lots) — not survey-grade; areas shown are the plan table values. Geometry audit: '+flaggedLotCount+' of '+LOTS.length+' traced lot outlines differ from their plan-table area by more than '+AREA_FLAG_PCT+'%, so lot positions, home placement and cut/fill stay screening estimates until the boundaries are corrected. Money: Phase 1 per the Oct 2025 one-pager ($250K basis); Phase 2 per its cash-flow workbook. Cut/fill are DEM screening estimates, not a grading plan.</div>'
+  +'<div class="note">Sources &amp; limits: terrain USGS 3DEP 1 m LiDAR DEM; parcel boundary transcribed from the 2013 survey table (sheet 2), not independently certified. Lot polygons: 200–207 placed from owner-supplied corner pins (±~2 m); 181–199 traced from the drawn plan lines (±~3 m); 1–151 (Phase 2) traced from the same plan placement (±~3–5 m, ±5–10 m far NW; a few curve-corner overlaps up to ~73 m²; wedge lots 33/47/53/67/68/75 drawn smaller than the real lots) — not survey-grade; areas shown are the plan table values. Geometry audit: '+flaggedLotCount+' of '+LOTS.length+' traced lot outlines differ from their plan-table area by more than '+AREA_FLAG_PCT+'%, so lot positions, home placement and cut/fill stay screening estimates until the boundaries are corrected. Money: Phase 1 per the Oct 2025 one-pager ($250K basis); Phase 2 per its cash-flow workbook. Loan peaks: both monthly loan workbooks, rebuilt month by month with decisions through '+dateLabel(LOANS.decidedThrough)+'. Cut/fill are DEM screening estimates, not a grading plan.</div>'
   +'</body></html>';
   const w=window.open('','_blank'); if(!w){ alert('Popup blocked — allow popups to open the summary.'); return; }
   w.document.write(html); w.document.close(); w.onload=function(){ w.focus(); w.print(); };

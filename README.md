@@ -20,7 +20,7 @@ To view the preserved baseline directly, serve the repository root and open `/te
 ## What is in this repository
 
 - `src/index.html`, `src/styles.css`, `src/viewer.js`, `src/review.js`, `src/registered-preview.js`: editable viewer source. The HTML and JavaScript contain build tokens, so run the build before opening them.
-- `src/outline.js`, `src/interaction.js`: small helpers with no browser dependencies (outline geometry, click-versus-drag, lot-number visibility). They are unit-tested in Node.
+- `src/outline.js`, `src/interaction.js`, `src/loans.js`: small helpers with no browser dependencies (outline geometry, click-versus-drag, lot-number visibility, Money tab loan figures). They are unit-tested in Node.
 - `src/data/`: extracted viewer data; `src/build-manifest.json` maps source and binary assets into the standalone build.
 - `assets/embedded/`, `vendor/`: extracted imagery, terrain data and the original bundled Three.js/OrbitControls, with their existing license notices.
 - `terrain-step1.html` through `terrain-step13.html`: preserved implementation history from Muse and continuation work.
@@ -45,6 +45,7 @@ node --test tests/*.test.cjs
 .venv/bin/python scripts/extract_sheet_lots.py
 .venv/bin/python scripts/identify_sheet_lots.py
 .venv/bin/python scripts/register_sheet_lots.py
+.venv/bin/python scripts/financing_workbooks.py --check
 ```
 
 The audit writes `reports/geometry/audit.json`, `repair-queue.csv`, `homes-outside-lot.csv` and `lots-review.geojson`. Besides lot areas, overlaps and parcel containment, it compares each modeled home with its own lot, measures how much traced street centerline runs inside lots, and totals drawn against plan area per phase. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
@@ -65,7 +66,7 @@ The inherited-geometry audit finds **43 lots needing review**, including 28 with
 
 The audit also reports disagreements between layers: 24 of 178 modeled homes extend beyond their own lot, 29% of the traced street centerline runs through lot polygons, and Phase 1 lots are drawn 21% smaller in total than their plan-table areas. These show that the layers disagree, not which one is wrong. The measurements and their limits are in [the roadmap](docs/roadmap.md#findings-from-the-november-16-2026-review).
 
-Streets and sewer routes are approximate traces. Road widths and buried pipe elevations are not modeled. Water, drainage and electrical drawings are available in the sheet reader but their networks are not yet traced. Permit summaries distinguish historical documents from open requirements; they do not establish current authorization. Monthly financing reconciliation is still pending; phase-block peak cash is distinct from the workbooks' monthly borrowing peaks.
+Streets and sewer routes are approximate traces. Road widths and buried pipe elevations are not modeled. Water, drainage and electrical drawings are available in the sheet reader but their networks are not yet traced. Permit summaries distinguish historical documents from open requirements; they do not establish current authorization. The Money tab's loan peaks come from both monthly loan workbooks, rebuilt month by month by `scripts/financing_workbooks.py` (see the [financing reconciliation](docs/financing-reconciliation.md)). Its phase-block cash exposure is a screening figure, not a borrowing requirement.
 
 The next implementation sequence is documented in [the roadmap](docs/roadmap.md). The [Step 13 review](docs/Step-13-review-and-next-steps.md) contains the detailed source review and limitations.
 

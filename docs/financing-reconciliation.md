@@ -21,7 +21,7 @@ These apply the decisions below to each workbook's monthly schedule. Every month
 
 The loan peak is the most the bank has lent at any month end. Each phase has its own loan, so the combined figure adds what is owed on each and doesn't offset one phase's surplus against the other's balance. It assumes both phases start in December 2026, as both workbooks do.
 
-The viewer's Money tab headlines a "peak cash" of $24.7M. That figure comes from its phase-block model, which spends both phases' full costs before any home sells, and it is not a loan or equity requirement. Replacing that headline with these figures is the next pull request.
+The viewer's Money tab used to headline a "peak cash" of $24.7M. That figure comes from its phase-block model, which spends both phases' full costs before any home sells, and it is not a loan or equity requirement. The Money tab, bottom bar and Summary/PDF now show the loan peaks above, read from `scripts/data/financing-workbooks.json` at build time. The phase-block figure remains in the panel, labelled as a screening estimate.
 
 ## Decisions
 
@@ -97,5 +97,4 @@ Each decided change on its own, then together.
 
 ## Next
 
-- Show the adopted loan peaks and the combined figure on the Money tab in place of the phase-block headline, with their sources.
 - The remaining step 4 work: permits, and the 151-home site estimate from the [site cost intake](site-cost-intake.md).
