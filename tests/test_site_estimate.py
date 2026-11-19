@@ -7,7 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+import read_water_sheet
 import site_estimate
+from data_tolerance import differences
 
 
 class SiteEstimateTests(unittest.TestCase):
@@ -53,8 +55,37 @@ class SiteEstimateTests(unittest.TestCase):
         street = measured['2']['street_m'] / measured['1']['street_m']
         for row in (17, 18):
             self.assertAlmostEqual(self.rows[row]['phase2_quantity'], 1872 * frontage, delta=0.01)
+        for row, phase1_count in ((20, 3), (52, 5)):
+            self.assertEqual(self.rows[row]['phase2_quantity'], math.ceil(phase1_count * street))
+
+    def test_water_lines_follow_the_sheet_18_takeoff(self):
+        water = self.record['water_network']
+        self.assertEqual((water['sheet'], water['page']), ('PS102', 18))
+        self.assertEqual((water['main_m'], water['hydrants']), (1781.9, 11))
         for row in (24, 29):
-            self.assertAlmostEqual(self.rows[row]['phase2_quantity'], 262 * street, delta=0.01)
+            self.assertEqual(self.rows[row]['basis'], 'water main')
+            self.assertEqual(self.rows[row]['phase2_quantity'], water['main_m'])
+        self.assertEqual(self.rows[25]['basis'], 'water hydrants')
+        self.assertEqual(self.rows[25]['phase2_quantity'], water['hydrants'])
+        ratio = water['main_m'] / self.rows[24]['phase1_quantity']
+        for row in (26, 27, 28):
+            line = self.rows[row]
+            self.assertEqual(line['basis'], 'water main ratio')
+            quantity = line['phase1_quantity'] * ratio
+            if line['unit'] in site_estimate.COUNTED_UNITS:
+                quantity = math.ceil(quantity)
+            self.assertAlmostEqual(line['phase2_quantity'], quantity, delta=0.01)
+        self.assertEqual(self.rows[26]['unit'], 'ml')  # retain the workbook's unconfirmed fittings unit
+        self.assertIn('Shared potable water approach (112.7 m from sheet 18, phase allocation open)', self.record['unpriced'])
+
+    def test_water_takeoff_rebuilds_from_the_reviewed_drawing(self):
+        saved = json.loads((ROOT / read_water_sheet.RECORD).read_text(encoding='utf-8'))
+        takeoff = read_water_sheet.build()
+        self.assertEqual(differences(saved, takeoff, read_water_sheet.TOLERANCE), [])
+        self.assertEqual(takeoff['fit']['matches'], 100)
+        self.assertAlmostEqual(takeoff['fit']['sheet18_match_bounds_pt'][1][0], 1541.04, places=2)
+        self.assertEqual(takeoff['drawn_hydrant_count'], 15)
+        self.assertEqual(takeoff['printed_materials']['hydrants'], 13)
 
     def test_sewer_lines_follow_the_sheet_17_network(self):
         sewer = self.record['sewer_network']

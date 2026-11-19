@@ -107,4 +107,4 @@ The layer is the planned network as drawn, at the ground surface, not at pipe de
 
 1. Read the profile sheets for diameters and to confirm the drop manholes and the `.1924` labels.
 2. Storm drainage (sheet 12), whose registration is as strong as the sewer sheet's.
-3. Read the electrical (26 and 27) and easement (30) sheets. Carry the Phase 2 water takeoff into the site estimate.
+3. Read the electrical (26 and 27) and easement (30) sheets.

@@ -41,7 +41,8 @@
  "ratios": {
   "homes ratio": 5.5926,
   "lot frontage": 5.6197,
-  "street length": 5.7817
+  "street length": 5.7817,
+  "water main ratio": 6.8011
  },
  "sewer_network": {
   "file": "scripts/data/sewer-network.json",
@@ -60,6 +61,15 @@
   },
   "east_trunk_m": 370.5,
   "rule": "A run serves the phase whose lots lie within 20 m of most of it, and of at least a quarter of it. Runs past neither phase join Phase 2 only when they connect to Phase 2's runs alone, as its outlet run toward PR-132 does. The east trunk to PR-132 also carries the 37 east-section lots outside the deal and is kept apart. The 12.7 m unlabelled link is counted, to stay on the cautious side."
+ },
+ "water_network": {
+  "file": "scripts/data/water-network.json",
+  "sha256": "9f456c5aef3f2758c2c4a6e39d441e12691917e0a104b5b82a72211dd4a3311e",
+  "page": 18,
+  "sheet": "PS102",
+  "main_m": 1781.9,
+  "hydrants": 11,
+  "shared_feed_m": 112.73
  },
  "earthwork": {
   "file": "src/data/aligned_earthwork.json",
@@ -280,9 +290,9 @@
    "rate": 35.0,
    "phase1_quantity": 262.0,
    "phase1_cost": 9170.0,
-   "basis": "street length",
-   "phase2_quantity": 1514.8,
-   "phase2_cost": 53018.16
+   "basis": "water main",
+   "phase2_quantity": 1781.9,
+   "phase2_cost": 62366.5
   },
   {
    "row": 25,
@@ -291,9 +301,9 @@
    "rate": 2479.0,
    "phase1_quantity": 1.0,
    "phase1_cost": 2479.0,
-   "basis": "street length",
-   "phase2_quantity": 6,
-   "phase2_cost": 14874.0
+   "basis": "water hydrants",
+   "phase2_quantity": 11,
+   "phase2_cost": 27269.0
   },
   {
    "row": 26,
@@ -302,9 +312,9 @@
    "rate": 1000.0,
    "phase1_quantity": 8.0,
    "phase1_cost": 8000.0,
-   "basis": "street length",
-   "phase2_quantity": 46.25,
-   "phase2_cost": 46253.57
+   "basis": "water main ratio",
+   "phase2_quantity": 54.41,
+   "phase2_cost": 54409.16
   },
   {
    "row": 27,
@@ -313,9 +323,9 @@
    "rate": 400.0,
    "phase1_quantity": 3.0,
    "phase1_cost": 1200.0,
-   "basis": "street length",
-   "phase2_quantity": 18,
-   "phase2_cost": 7200.0
+   "basis": "water main ratio",
+   "phase2_quantity": 21,
+   "phase2_cost": 8400.0
   },
   {
    "row": 28,
@@ -324,9 +334,9 @@
    "rate": 70.0,
    "phase1_quantity": 99.0,
    "phase1_cost": 6930.0,
-   "basis": "street length",
-   "phase2_quantity": 572.39,
-   "phase2_cost": 40067.16
+   "basis": "water main ratio",
+   "phase2_quantity": 673.31,
+   "phase2_cost": 47131.94
   },
   {
    "row": 29,
@@ -335,9 +345,9 @@
    "rate": 1.0,
    "phase1_quantity": 262.0,
    "phase1_cost": 262.0,
-   "basis": "street length",
-   "phase2_quantity": 1514.8,
-   "phase2_cost": 1514.8
+   "basis": "water main",
+   "phase2_quantity": 1781.9,
+   "phase2_cost": 1781.9
   },
   {
    "row": 32,
@@ -530,19 +540,19 @@
  ],
  "phase1_total": 555863.0,
  "phase1_total_in_workbook": 555863.000000004,
- "phase2_total": 3039692.04,
- "phase2_per_home": 20130.41,
+ "phase2_total": 3078122.85,
+ "phase2_per_home": 20384.92,
  "phase2_range": {
-  "low": 2868271.85,
-  "high": 3039692.04,
-  "low_per_home": 18995.18,
-  "high_per_home": 20130.41,
+  "low": 2906702.66,
+  "high": 3078122.85,
+  "low_per_home": 19249.69,
+  "high_per_home": 20384.92,
   "note": "Cut and fill is priced two ways: per home, as the Phase 1 workbook prices it (low), and by the earth the lots move at Phase 1's cost per m³ (high). Phase 1's lots are mostly fill and Phase 2's mostly cut, and no source prices cut and fill apart, so neither price is confirmed for Phase 2. The range lies between those two prices; it is not a bound on the cost, and hauling the surplus cut is outside both. Not a contractor quote."
  },
  "phase2_by_confidence": {
   "per home": 1155200.0,
-  "benchmark": 371706.35,
-  "measured": 1512785.69
+  "benchmark": 481647.45,
+  "measured": 1441275.4
  },
  "not_estimated": [
   "Retention Pond",
@@ -554,13 +564,14 @@
   "4\" Ф Tapping",
   "Tuberia N-12 Corrugada",
   "Excavations",
+  "Shared potable water approach (112.7 m from sheet 18, phase allocation open)",
   "Hauling Phase 2's surplus cut (69,519 m³ more cut than fill on its lots)"
  ],
  "comparison": {
   "workbook_site_budget": 3095500.0,
   "workbook_site_budget_per_home": 20500.0,
-  "estimate_minus_budget": -55807.96,
-  "low_minus_budget": -227228.15,
+  "estimate_minus_budget": -17377.15,
+  "low_minus_budget": -188797.34,
   "phase1_scaled_by_homes": 3108715.3
  }
 }
