@@ -2,11 +2,13 @@
 
 The 27-home site workbook (scripts/data/site-cost-source.json) supplies every rate. Each line's
 Phase 2 quantity comes from the basis recorded in BASIS: one per home, lot frontage or street
-length measured on the recovered plan (src/data/registered_candidates.json), or the Phase 1
-amount carried as a benchmark. Lines with no usable price or no Phase 2 scope are listed but
+length measured on the recovered plan (src/data/registered_candidates.json), lot earthwork
+volumes from step 2 (src/data/aligned_earthwork.json), or the Phase 1 amount carried as a
+benchmark. Lines with no usable price or no Phase 2 scope are listed but
 left out of the total. The result is written to scripts/data/site-estimate.json.
 """
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -21,6 +23,7 @@ from shapely.ops import unary_union
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'scripts/data/site-cost-source.json'
 CANDIDATES = 'src/data/registered_candidates.json'
+EARTHWORK = 'src/data/aligned_earthwork.json'
 RECORD = 'scripts/data/site-estimate.json'
 HOMES = {1: 27, 2: 151}
 STREET_REACH_M = 15.0  # centreline within this distance of a phase's lots serves that phase
@@ -31,7 +34,7 @@ UNPRICED = 0.01  # the workbook carries some prices of about $0.000000001
 # How each workbook row's Phase 2 quantity is found.
 BASIS = {
     2: 'per home', 3: 'unpriced', 4: 'one per contract', 5: 'unpriced',
-    8: 'one per contract', 9: 'per home', 10: 'per home, no volume basis', 11: 'per home',
+    8: 'one per contract', 9: 'per home', 10: 'earthwork volume', 11: 'per home',
     12: 'per home, no volume basis', 13: 'not estimated',
     16: 'per home', 17: 'lot frontage', 18: 'lot frontage', 19: 'street length, scaled lump sum', 20: 'street length',
     23: 'unpriced', 24: 'street length', 25: 'street length', 26: 'street length', 27: 'street length',
@@ -45,7 +48,8 @@ BASIS = {
 SECTIONS = [(2, 5), (8, 13), (16, 20), (23, 29), (32, 37), (40, 42), (45, 52)]
 # Grouping for the totals: how much of the estimate rests on measurement, counts or benchmarks.
 CONFIDENCE = {
-    'lot frontage': 'measured', 'street length': 'measured', 'per home': 'per home', 'homes ratio': 'per home',
+    'lot frontage': 'measured', 'street length': 'measured', 'earthwork volume': 'measured',
+    'per home': 'per home', 'homes ratio': 'per home',
     'per home, no volume basis': 'benchmark', 'street length, scaled lump sum': 'benchmark',
     'one per contract': 'benchmark',
 }
@@ -86,11 +90,24 @@ def measure(root=ROOT):
     return result
 
 
+def earthwork(root=ROOT):
+    """Lot cut and fill per phase from step 2, and the earth each phase moves (cut plus fill), in m³."""
+    path = root / EARTHWORK
+    totals = json.loads(path.read_text(encoding='utf-8'))['totals_m3']
+    phases = {ph: totals[f'phase_{ph}'] for ph in HOMES}
+    return {'file': EARTHWORK, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+            **{str(ph): {**v, 'moved': round(v['cut'] + v['fill'], 1), 'fill_minus_cut': round(v['fill'] - v['cut'], 1)}
+               for ph, v in phases.items()}}
+
+
 def build(root=ROOT):
     source = json.loads((root / SOURCE).read_text(encoding='utf-8'))
     cells = source['cells']
     value = lambda ref: (cells.get(ref) or {}).get('value')
     lengths = measure(root)
+    earth = earthwork(root)
+    # Phase 1 prices cut and fill per home with no volumes; spread its total over the earth its lots move.
+    rate_per_m3 = value('D10') * value('F10') / earth['1']['moved']
     ratio = {
         'homes ratio': HOMES[2] / HOMES[1],
         'lot frontage': lengths[2]['frontage_m'] / lengths[1]['frontage_m'],
@@ -102,12 +119,15 @@ def build(root=ROOT):
             basis = BASIS[row]
             quantity, unit, price = value(f'D{row}'), value(f'E{row}'), value(f'F{row}')
             phase1 = quantity * price
+            phase2_unit, phase2_price = unit.strip(), price
             if basis in ('unpriced', 'not estimated') or price < UNPRICED:
                 phase2_quantity = None
             elif basis == 'one per contract':
                 phase2_quantity = quantity
             elif basis.startswith('per home'):
                 phase2_quantity = HOMES[2]  # one per home, whatever count Phase 1 priced
+            elif basis == 'earthwork volume':
+                phase2_quantity, phase2_unit, phase2_price = earth['2']['moved'], 'm3', rate_per_m3
             else:
                 key = 'street length' if basis.startswith('street') else basis
                 phase2_quantity = quantity * ratio[key]
@@ -116,7 +136,9 @@ def build(root=ROOT):
             entry = {'row': row, 'item': value(f'A{row}').strip(), 'unit': unit.strip(), 'rate': price if price >= UNPRICED else 0,
                      'phase1_quantity': quantity, 'phase1_cost': money(phase1), 'basis': basis,
                      'phase2_quantity': None if phase2_quantity is None else round(phase2_quantity, 2),
-                     'phase2_cost': None if phase2_quantity is None else money(phase2_quantity * price)}
+                     'phase2_cost': None if phase2_quantity is None else money(phase2_quantity * phase2_price)}
+            if phase2_unit != unit.strip():
+                entry.update(phase2_unit=phase2_unit, phase2_rate=round(phase2_price, 4))
             if basis == 'not estimated':
                 entry['reason'] = NOT_ESTIMATED_REASON[row]
             rows.append(entry)
@@ -134,6 +156,9 @@ def build(root=ROOT):
         'homes': {'phase1': HOMES[1], 'phase2': HOMES[2]},
         'measured': {str(k): v for k, v in lengths.items()},
         'ratios': {k: round(v, 4) for k, v in ratio.items()},
+        'earthwork': {**earth, 'phase1_rate_per_m3': round(rate_per_m3, 4),
+                      'phase2_surplus_cut_m3': round(-earth['2']['fill_minus_cut'], 1),
+                      'covers': 'Lots only. Streets, the pond, common areas, walls, slopes, topsoil and rock are excluded.'},
         'checks': {
             'phase1_frontage_ft': round(lengths[1]['frontage_m'] * 3.28084),
             'phase1_workbook_sidewalk_ft': value('D17'),
@@ -146,7 +171,8 @@ def build(root=ROOT):
         'phase2_per_home': money(phase2_total / HOMES[2]),
         'phase2_by_confidence': totals,
         'not_estimated': [r['item'] for r in rows if r['basis'] == 'not estimated'],
-        'unpriced': [r['item'] for r in rows if r['basis'] == 'unpriced' or (r['phase2_cost'] is None and r['basis'] != 'not estimated')],
+        'unpriced': [r['item'] for r in rows if r['basis'] == 'unpriced' or (r['phase2_cost'] is None and r['basis'] != 'not estimated')]
+                    + [f"Hauling Phase 2's surplus cut ({-earth['2']['fill_minus_cut']:,.0f} m³ more cut than fill on its lots)"],
         'comparison': {
             'workbook_site_budget': money(budget['cost']),
             'workbook_site_budget_per_home': money(budget['cost'] / HOMES[2]),

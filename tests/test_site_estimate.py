@@ -42,7 +42,7 @@ class SiteEstimateTests(unittest.TestCase):
         self.assertEqual(priced - {6}, set(self.rows))  # F6 is a sub-total
 
     def test_per_home_lines_are_one_per_home(self):
-        for row in (2, 9, 10, 11, 12, 16, 46, 48, 49, 50):
+        for row in (2, 9, 11, 12, 16, 46, 48, 49, 50):
             self.assertEqual(self.rows[row]['phase2_quantity'], 151, self.rows[row]['item'])
         self.assertEqual(self.rows[51]['phase2_quantity'], 17)  # 3 transformers per 27 homes, rounded up
 
@@ -55,6 +55,18 @@ class SiteEstimateTests(unittest.TestCase):
         for row in (24, 29, 33, 34):
             self.assertAlmostEqual(self.rows[row]['phase2_quantity'], 262 * street, delta=0.01)
         self.assertEqual(self.rows[32]['phase2_quantity'], 24)  # 4 manholes per 262 m, rounded up
+
+    def test_cut_and_fill_uses_step_2_volumes_at_the_phase_1_rate(self):
+        earth = json.loads((ROOT / site_estimate.EARTHWORK).read_text(encoding='utf-8'))['totals_m3']
+        moved = {ph: earth[f'phase_{ph}']['cut'] + earth[f'phase_{ph}']['fill'] for ph in (1, 2)}
+        row = self.rows[10]
+        self.assertEqual((row['unit'], row['phase1_quantity'], row['phase1_cost']), ('ea', 27, 113400))
+        self.assertEqual(row['phase2_unit'], 'm3')
+        self.assertAlmostEqual(row['phase2_quantity'], moved[2], places=1)
+        self.assertAlmostEqual(row['phase2_cost'], moved[2] * 113400 / moved[1], delta=0.01)
+        self.assertEqual(self.record['earthwork']['phase2_surplus_cut_m3'],
+                         round(earth['phase_2']['cut'] - earth['phase_2']['fill'], 1))
+        self.assertTrue(any(item.startswith("Hauling Phase 2's surplus cut") for item in self.record['unpriced']))
 
     def test_measurements_are_calibrated_against_phase_1(self):
         checks, ratios = self.record['checks'], self.record['ratios']

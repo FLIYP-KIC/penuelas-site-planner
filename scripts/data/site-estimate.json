@@ -43,6 +43,25 @@
   "lot frontage": 5.6197,
   "street length": 5.7817
  },
+ "earthwork": {
+  "file": "src/data/aligned_earthwork.json",
+  "sha256": "5a5a9ff2ad052def072c8825b3f87b32c88e6f26731f29537e886c28f4964133",
+  "1": {
+   "cut": 2203.3,
+   "fill": 11989.7,
+   "moved": 14193.0,
+   "fill_minus_cut": 9786.4
+  },
+  "2": {
+   "cut": 85174.5,
+   "fill": 15655.9,
+   "moved": 100830.4,
+   "fill_minus_cut": -69518.6
+  },
+  "phase1_rate_per_m3": 7.9899,
+  "phase2_surplus_cut_m3": 69518.6,
+  "covers": "Lots only. Streets, the pond, common areas, walls, slopes, topsoil and rock are excluded."
+ },
  "checks": {
   "phase1_frontage_ft": 1955,
   "phase1_workbook_sidewalk_ft": 1872.0,
@@ -122,9 +141,11 @@
    "rate": 4200.0,
    "phase1_quantity": 27.0,
    "phase1_cost": 113400.0,
-   "basis": "per home, no volume basis",
-   "phase2_quantity": 151,
-   "phase2_cost": 634200.0
+   "basis": "earthwork volume",
+   "phase2_quantity": 100830.4,
+   "phase2_cost": 805620.19,
+   "phase2_unit": "m3",
+   "phase2_rate": 7.9899
   },
   {
    "row": 11,
@@ -483,12 +504,12 @@
  ],
  "phase1_total": 555863.0,
  "phase1_total_in_workbook": 555863.000000004,
- "phase2_total": 2813038.29,
- "phase2_per_home": 18629.39,
+ "phase2_total": 2984458.48,
+ "phase2_per_home": 19764.63,
  "phase2_by_confidence": {
   "per home": 1155200.0,
-  "benchmark": 1005906.35,
-  "measured": 651931.94
+  "benchmark": 371706.35,
+  "measured": 1457552.13
  },
  "not_estimated": [
   "Retention Pond",
@@ -499,12 +520,13 @@
   "Demobilization",
   "4\" Ф Tapping",
   "Tuberia N-12 Corrugada",
-  "Excavations"
+  "Excavations",
+  "Hauling Phase 2's surplus cut (69,519 m³ more cut than fill on its lots)"
  ],
  "comparison": {
   "workbook_site_budget": 3095500.0,
   "workbook_site_budget_per_home": 20500.0,
-  "estimate_minus_budget": -282461.71,
+  "estimate_minus_budget": -111041.52,
   "phase1_scaled_by_homes": 3108715.3
  }
 }
