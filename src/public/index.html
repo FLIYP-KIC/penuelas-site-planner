@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sagrado Corazón II · Peñuelas site plan</title>
+<style>@@STYLES@@</style></head><body>
+<header><div><p class="location">PEÑUELAS · PUERTO RICO</p><h1>Sagrado Corazón II</h1></div>
+<div class="project"><strong>178</strong><span>proposed homes</span></div></header>
+<main id="map" aria-label="Interactive site plan"><div class="switch" aria-label="Map view"><button id="orbit" aria-pressed="true">3D view</button><button id="plan" aria-pressed="false">North-up plan</button></div>
+<button id="reset" type="button">Fit site</button>
+<div id="mapKey" hidden><b>↑ N</b><span id="scale"></span></div></main>
+<section class="toolbar" aria-label="Map details"><div class="lookup"><label for="lot">Inspect a lot</label><select id="lot"><option value="">Choose a lot</option></select></div>
+<p id="detail" aria-live="polite">Select a lot on the map to see its area.</p>
+<div class="legend"><span><i class="p1"></i>Phase 1 · 27</span><span><i class="p2"></i>Phase 2 · 151</span></div></section>
+<footer><span>Concept site plan · Sheet 3 aligned to the 2013 survey; terrain from USGS 3DEP. Locations have not been field verified.</span><span id="gesture">Drag to rotate · scroll or pinch to zoom</span></footer>
+<script id="geometry" type="application/json">@@MODEL@@</script>
+<script>@@THREE@@</script><script>@@ORBIT@@</script><script>@@PLAN@@</script><script>@@VIEW@@</script>
+</body></html>
