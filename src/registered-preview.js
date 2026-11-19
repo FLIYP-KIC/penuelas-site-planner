@@ -195,10 +195,9 @@ function alignedSummaryModel() {
  const moneyRow=phase=>{const P=money[phase];return {label:`Phase ${phase}`,homes:P.h,price:mfmt(P.price),sales:mfmt(P.s),costs:mfmt(P.c),profit:mfmt(P.p),margin:P.s?`${(100*P.p/P.s).toFixed(1)}%`:'n/a'};};
  const phases=[1,2].map(phase=>{const lots=REGISTERED_PLAN.lots.filter(c=>c.phase===phase);return {phase,lots:lots.length,recoveredM2:lots.reduce((sum,c)=>sum+c.registered_area_m2,0)};});
  const confirm=LOT_REVIEW.dimension_notes.filter(note=>note.status==='confirm').map(note=>`Lot ${note.lot}: ${note.note}`);
- renderer.render(scene,camera);
  return {
   generatedOn:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),
-  image:renderer.domElement.toDataURL('image/jpeg',.86),
+  image:capturePlanImage('image/jpeg',.88),
   parcelAreaM2:SURVEY_PARCEL_AREA_M2,
   phases,
   registration:{checkRmsCm:REGISTERED_PLAN.registration.metrics.check.rms_m*100,checkPoints:REGISTERED_PLAN.registration.metrics.check.count},
@@ -207,15 +206,21 @@ function alignedSummaryModel() {
   earthwork:ALIGNED_EARTHWORK,
   sheet4:ALIGNED_SHEET4,
   money:{rows:[moneyRow(1),moneyRow(2)],total:{sales:mfmt(money.totS),costs:mfmt(money.totC),profit:mfmt(money.totS-money.totC)},peak:mfmt(money.peak),loans:loanSummaryText(LOANS)},
+  siteEstimate:SITE_ESTIMATE,
+  siteBudgetFile:FINANCING.workbooks.phase2.file,
+  permits:PERMIT_REGISTER,
+  sewer:sewerSummaryModel(SEWER_NETWORK),
   lots:REGISTERED_PLAN.lots.slice().sort((a,b)=>a.phase-b.phase||a.lot-b.lot).map(c=>{const home=alignedHomeByLot.get(c.lot);return {lot:c.lot,phase:c.phase,block:lotByNumber.get(c.lot).block,printedM2:c.reference_area_m2,recoveredM2:c.registered_area_m2,street:home.street,sideClearanceM:home.side_clearance_m,access:home.access,review:c.flags.length>0||home.frontage_review};})
  };
 }
-const inheritedSummary=document.getElementById('sum').onclick;
-document.getElementById('sum').onclick=function(event){
- if(!previewEnabled()){inheritedSummary.call(this,event);return;}
+/* Summary/PDF always reports the survey-aligned review; the inherited traces' figures can't be regenerated. */
+document.getElementById('sum').onclick=function(){
+ if(!previewEnabled()){previewSwitch.checked=true;changePreview();}
+ // Build the page first, so a failure cannot leave an empty tab open.
+ const html=alignedSummaryHtml(alignedSummaryModel());
  const report=window.open('','_blank');
  if(!report){alert('Popup blocked. Allow popups to open the summary.');return;}
- report.document.write(alignedSummaryHtml(alignedSummaryModel()));report.document.close();
+ report.document.write(html);report.document.close();
  report.onload=()=>{report.focus();report.print();};
 };
 restoreAlignedPreview.onclick = () => {

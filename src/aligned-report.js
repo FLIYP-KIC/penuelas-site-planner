@@ -125,9 +125,10 @@ header{border-bottom:3px solid #245c50;padding-bottom:7px;margin-bottom:10px}
 .kicker{color:#245c50;font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 h1{font-size:23px;line-height:1.1;margin:2px 0}
 h2{color:#245c50;font-size:12px;margin:15px 0 5px;break-after:avoid}
-.lead{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
-.lead img{display:block;width:100%;height:205px;object-fit:cover;border:1px solid #9fb3ac}
-.figures{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.lead{display:grid;gap:8px}
+.lead img{display:block;width:100%;height:auto;border:1px solid #9fb3ac}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start}
+.note{color:#50625c;font-size:9px}
 .figure{border-left:3px solid #245c50;background:#eef3f0;padding:5px 7px}
 .figure span{display:block;color:#50625c;font-size:8.5px}
 .figure strong{font-size:15px}
@@ -229,7 +230,156 @@ function accuracySection(model) {
 <li>The ${model.homes.frontAllowanceM} m front allowance is the owner's planning assumption and not a verified legal setback. Side and rear setbacks and building coverage have not been checked against a source rule.</li>
 <li>The driveway check is geometric. It uses an assumed ${model.homes.laneWidthM.toFixed(1)} m lane and traced street centerlines, because the supplied drawings give no driveway rule. Driveway slopes are not checked.</li>
 <li>Homes are concept massing of the Casa Modelo Kahlua. This summary is not a construction or staking document.</li>
+<li>The plan is north-up: up is true north, about 0.09° from the grid north of EPSG:32161. Its scale bar is true for horizontal distances to within 0.04%. Satellite imagery is about 1 m per pixel.</li>
 ${confirm}</ul>`;
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "2027-01" → "January 2027"; "2027-06-22" → "June 22, 2027". Other text, such as "undated", is returned as is. */
+function scheduleDateText(value) {
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(String(value))) return String(value);
+  const [year, month, day] = String(value).split('-');
+  const name = MONTHS[Number(month) - 1];
+  return day ? `${name} ${Number(day)}, ${year}` : `${name} ${year}`;
+}
+
+function wholeDollars(value) {
+  return `$${Math.round(value).toLocaleString('en-US')}`;
+}
+
+function fileName(file) {
+  const parts = String(file).split('/');
+  return parts[parts.length - 1];
+}
+
+/** "This leaves out hauling … and N other items": what the estimate does not cover, in one clause. */
+function siteEstimateGap(estimate) {
+  const others = estimate.not_estimated.length + estimate.unpriced.length - 1;
+  return `This leaves out hauling Phase 2's surplus cut and ${others} other items listed below`;
+}
+
+/** The budget sentence. The budget is the site improvements line of the Phase 2 cash-flow workbook. */
+function siteBudgetText(estimate, budgetFile) {
+  const budget = estimate.comparison;
+  const source = budgetFile ? ` (${escapeHtml(fileName(budgetFile))})` : '';
+  return `The Phase 2 cash-flow workbook${source} budgets ${wholeDollars(budget.workbook_site_budget)} for site improvements (${wholeDollars(budget.workbook_site_budget_per_home)} per lot). Because the estimate leaves those items out, the two are not yet comparable like for like.`;
+}
+
+/**
+ * The Phase 2 site estimate from scripts/data/site-estimate.json, as the summary presents it.
+ * @param {object} estimate the site estimate record
+ * @param {string} [budgetFile] the Phase 2 cash-flow workbook that holds the site budget
+ */
+function siteEstimateSection(estimate, budgetFile) {
+  if (!estimate) return '';
+  const range = estimate.phase2_range;
+  const list = (items) => items.map(escapeHtml).join('; ');
+  return `<h2>Phase 2 site estimate (screening estimate)</h2>
+<p><b>${wholeDollars(range.low)} to ${wholeDollars(range.high)}</b> for Phase 2, or ${wholeDollars(range.low_per_home)} to ${wholeDollars(range.high_per_home)} per home. <b>${siteEstimateGap(estimate)}.</b> ${siteBudgetText(estimate, budgetFile)}</p>
+<p>${escapeHtml(range.note)}</p>
+<ul><li>Not yet estimated: ${list(estimate.not_estimated)}.</li><li>Workbook lines not priced: ${list(estimate.unpriced)}.</li></ul>
+<p class="note">Built by scripts/site_estimate.py from measured quantities and the rates in ${escapeHtml(fileName(estimate.source.file))}. A screening estimate, not a contractor quote, and not a loan or equity figure.</p>`;
+}
+
+/** The read-only Money tab block for the same estimate. It has no inputs and changes none. */
+function siteEstimateMoneyHtml(estimate, budgetFile) {
+  const range = estimate.phase2_range;
+  return `<b>Phase 2 site estimate (screening)</b><br>${wholeDollars(range.low)} to ${wholeDollars(range.high)} · ${wholeDollars(range.low_per_home)} to ${wholeDollars(range.high_per_home)} per home. ${siteEstimateGap(estimate).replace(' listed below', '')}.
+<div class="noteText">${siteBudgetText(estimate, budgetFile)} Measured quantities priced at the 27-home site workbook's rates. Not yet estimated: ${estimate.not_estimated.map(escapeHtml).join(', ')}. Not a contractor quote. It does not change the Pad / lot input above. Details are in the Summary/PDF.</div>`;
+}
+
+/** Schedule keys as the end of "January 2027, when …". */
+const SCHEDULE_START_LABELS = {
+  phase1_work_starts: 'Phase 1 work starts',
+  phase2_work_starts: 'Phase 2 work starts',
+  phase2_site_and_construction_start: 'Phase 2 site work starts',
+  phase2_cfse_first_draw: 'the first Phase 2 CFSE draw is due',
+  phase2_clearing_starts: 'Phase 2 clearing starts',
+  first_closings: 'the first closings are due',
+  phase1_closings: 'Phase 1 closings begin',
+};
+/** Schedule keys as the start of "… to December 2027". */
+const SCHEDULE_SPAN_LABELS = {
+  phase1_last_site_draw: 'Phase 1 site work runs',
+  phase1_last_construction_draw: 'Phase 1 construction runs',
+  phase1_closings: 'Phase 1 closings run',
+};
+
+function scheduleLabel(labels, key) {
+  return labels[key] || key.split('_').join(' ');
+}
+
+/** The last date in a schedule value such as "2027-07" or "2027-07 to 2027-12". */
+function lastScheduleDate(value) {
+  const parts = String(value).split(' to ');
+  return parts[parts.length - 1];
+}
+
+/** The register requires {how, date, by} on a verified entry; null means nothing has been confirmed. */
+function verifiedText(verified) {
+  if (!verified) return 'Not verified';
+  const date = verified.date ? ` ${scheduleDateText(verified.date)}` : '';
+  return `Verified${date}${verified.how ? ` (${verified.how})` : ''}`;
+}
+
+/** The first supplied document behind an item, as "the <description> of <date>". */
+function historicalSourceText(register, entry) {
+  const source = register.sources?.[entry.historical?.[0]?.source];
+  return source ? `the ${source.description} of ${scheduleDateText(source.date)}` : 'the supplied documents';
+}
+
+/** Whether a schedule date runs past an expiry date. A month-only date covers its whole month. */
+function runsPast(end, expires) {
+  return end.length === 7 ? end >= expires.slice(0, 7) : end > expires;
+}
+
+/** When an expiring item runs out, which document says so, and the latest scheduled date that falls after it. */
+function expiryNeeded(schedule, source) {
+  const expires = schedule.expires;
+  const later = Object.keys(schedule).filter((key) => key !== 'expires')
+    .map((key) => ({ key, end: lastScheduleDate(schedule[key]) }))
+    .filter((item) => runsPast(item.end, expires))
+    .sort((a, b) => b.end.localeCompare(a.end))[0];
+  return `Expires ${scheduleDateText(expires)}, per ${source}${later ? `; ${scheduleLabel(SCHEDULE_SPAN_LABELS, later.key)} to ${scheduleDateText(later.end)}` : ''}`;
+}
+
+/**
+ * Dated items from scripts/data/permit-register.json, earliest first: when each is needed and what is still missing.
+ * @returns {{item:string, date:string, needed:string, missing:string[], status:string}[]}
+ */
+function permitTimingRows(register) {
+  return register.items.filter((entry) => Object.keys(entry.schedule || {}).length).map((entry) => {
+    const schedule = entry.schedule;
+    if (schedule.expires) {
+      return { item: entry.item, date: schedule.expires, needed: expiryNeeded(schedule, historicalSourceText(register, entry)), missing: entry.open, status: verifiedText(entry.verified) };
+    }
+    const [key, value] = Object.entries(schedule).map(([k, v]) => [k, String(v).split(' to ')[0]]).sort((a, b) => a[1].localeCompare(b[1]))[0];
+    return { item: entry.item, date: value, needed: `${scheduleDateText(value)}, when ${scheduleLabel(SCHEDULE_START_LABELS, key)}`, missing: entry.open, status: verifiedText(entry.verified) };
+  }).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function permitTimingSection(register) {
+  if (!register) return '';
+  const rows = permitTimingRows(register).map((row) => `<tr><td class="text">${escapeHtml(row.item)}</td><td class="text">${escapeHtml(row.needed)}</td><td class="text">${row.missing.map(escapeHtml).join('<br>')}</td><td class="text">${escapeHtml(row.status)}</td></tr>`).join('');
+  const undated = register.items.filter((entry) => !Object.keys(entry.schedule || {}).length).map((entry) => escapeHtml(entry.item));
+  return `<h2>Permit timing against the loan schedule</h2>
+<table><thead><tr><th class="text">Item</th><th class="text">Needed by</th><th class="text">Not yet evidenced</th><th class="text">Status</th></tr></thead><tbody>${rows}</tbody></table>
+<p>Also open, with no schedule date: ${undated.join('; ')}.</p>
+<p class="note">From the document review of ${escapeHtml(scheduleDateText(register.reviewed))}: what the supplied documents state, and what no supplied document shows complete. Owner answers are recorded separately. ${register.items.some((entry) => entry.verified)
+    ? 'Rows marked Verified were independently confirmed as shown; the rest are not.'
+    : 'None of these items is independently verified as current agency status.'} Schedule dates come from the monthly loan workbooks.</p>`;
+}
+
+/** Figures for the sewer section, taken from the sheet 17 network read in step 3. */
+function sewerSummaryModel(network) {
+  return { summary: sewerSummaryText(network), reviewRuns: sewerRunRows(network).filter((row) => row.review).length };
+}
+
+function sewerSection(sewer) {
+  if (!sewer) return '';
+  return `<h2>Sanitary sewer (sheet 17)</h2><p>${escapeHtml(sewer.summary)} ${sewer.reviewRuns} runs are marked for the engineer's review.</p>
+<p class="note">The planned network as drawn on sheet 17 in February 2014, with lengths, slopes and elevations as printed. Not field verified. Pipe sizes are not printed on the sheet.</p>`;
 }
 
 /**
@@ -240,8 +390,8 @@ ${confirm}</ul>`;
 function alignedSummaryHtml(model) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sagrado Corazón II: recovered lot summary</title><style>${summaryStyles()}</style></head><body>
 <header><div class="kicker">Site planning summary · ${escapeHtml(model.generatedOn)}</div><h1>Urb. Sagrado Corazón II</h1><div>Peñuelas, Puerto Rico · 178 proposed homes on the lots recovered from the engineer's sheet 3</div></header>
-<section class="lead"><img src="${escapeHtml(model.image)}" alt="Current 3D view of the recovered lots"><div class="figures">${summaryFigures(model)}</div></section>
-${placementSection(model)}${earthworkSection(model.earthwork)}${sheet4Section(model.sheet4)}${moneySection(model.money)}${accuracySection(model)}
+<section class="lead"><img src="${escapeHtml(model.image)}" alt="North-up plan of the site with the layers shown in the viewer, a north arrow and scale bar"><p class="note">North-up plan of the whole parcel. Layers as shown in the viewer when this summary was made.</p><div class="figures">${summaryFigures(model)}</div></section>
+${placementSection(model)}${earthworkSection(model.earthwork)}${sheet4Section(model.sheet4)}${sewerSection(model.sewer)}${moneySection(model.money)}${siteEstimateSection(model.siteEstimate, model.siteBudgetFile)}${permitTimingSection(model.permits)}${accuracySection(model)}
 <h2>All lots</h2><table><thead><tr><th>Lot</th><th>Ph</th><th>Block</th><th>Printed m²</th><th>Recovered m²</th><th class="text">Street</th><th>Side m</th><th>Driveway</th><th>Pad m</th><th>Existing m</th><th>Change m</th><th>Cut m³</th><th>Fill m³</th></tr></thead><tbody>${lotRows(model)}</tbody></table>
 <p>* Geometry or orientation review. n/c: not calculated.</p></body></html>`;
 }
