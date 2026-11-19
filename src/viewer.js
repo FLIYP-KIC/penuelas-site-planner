@@ -13,6 +13,12 @@ const MAX_PIXEL_RATIO=2; // sharp on Retina screens without quadrupling the work
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, MAX_PIXEL_RATIO));
 renderer.setSize(innerWidth, innerHeight); document.getElementById('app').appendChild(renderer.domElement);
 const controls=new THREE.OrbitControls(camera, renderer.domElement);
+/* North-up plan view (step 5). An orthographic camera follows the orbit controls' target and distance, so
+   panning, zooming, lot picking and lot-number distances work as in the 3D views, but nothing can tilt or
+   turn the map: screen-up stays north and the scale bar stays true. Helpers are in src/plan-view.js. */
+const planCam=new THREE.OrthographicCamera(-1,1,1,-1,1,2);
+let planMode=false;
+function viewCamera(){ return planMode?planCam:camera; }
 scene.add(new THREE.HemisphereLight(0xffffff,0x334433,0.9));
 const sun=new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(-600,900,300); scene.add(sun);
 const pos=new Float32Array(COLS*ROWS*3), uv=new Float32Array(COLS*ROWS*2), idx=[];
@@ -55,6 +61,7 @@ MARKERS.forEach(m=>{
 });
 const site={x:80, z:-60};
 function view(name){
+  if(planMode) setPlanMode(false);
   controls.autoRotate=false;
   if(name==='aerial'){ camera.position.set(site.x, 950, site.z+420); controls.target.set(site.x,0,site.z); }
   if(name==='entrance'){ camera.position.set(240, 40, 760); controls.target.set(60,30,-260); }
@@ -62,10 +69,65 @@ function view(name){
   controls.update();
 }
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ 
-  if(b.dataset.v==='orbit'){ controls.autoRotate=!controls.autoRotate; controls.autoRotateSpeed=0.7; return; }
-  if(b.dataset.v==='utilities'){ pressTerrainButton('elevation'); if(terrain.elevation) view('aerial'); return; }
+  if(b.dataset.v==='orbit'){ if(planMode) view('aerial'); controls.autoRotate=!controls.autoRotate; controls.autoRotateSpeed=0.7; return; }
+  if(b.dataset.v==='utilities'){ pressTerrainButton('elevation'); if(terrain.elevation&&!planMode) view('aerial'); return; }
   view(b.dataset.v);
 });
+const PLAN_FIT_MARGIN=0.06;
+const planOffset=new THREE.Vector3();
+let planKeyState='';
+function parcelBounds(){
+  return BND.reduce(function(b,p){ const xz=lonLatToXZ(p.lon,p.lat); return {minX:Math.min(b.minX,xz[0]), maxX:Math.max(b.maxX,xz[0]), minZ:Math.min(b.minZ,xz[1]), maxZ:Math.max(b.maxZ,xz[1])}; },
+    {minX:Infinity, maxX:-Infinity, minZ:Infinity, maxZ:-Infinity});
+}
+/* The perspective camera is kept straight above the target, so the controls pan north-south and east-west. */
+function holdTopDown(distance){ const p=topDownPosition(controls.target, distance); camera.position.set(p.x, p.y, p.z); controls.update(); }
+function setPlanMode(on){
+  planMode=on; controls.autoRotate=false; controls.enableRotate=!on;
+  controls.mouseButtons.LEFT=on?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;
+  controls.touches.ONE=on?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;
+  document.body.classList.toggle('planMode',on);
+  document.getElementById('planCamera').setAttribute('aria-pressed',String(on));
+  document.getElementById('planKey').hidden=!on;
+  if(!on) return;
+  const b=parcelBounds();
+  controls.target.set((b.minX+b.maxX)/2, 0, (b.minZ+b.maxZ)/2);
+  holdTopDown(planFitDistance(b, innerWidth/innerHeight, camera.fov, PLAN_FIT_MARGIN));
+  syncPlanView();
+}
+function planKeyMaxPx(){ return innerWidth<=550?80:120; }
+function planScaleNow(){ return planViewScale(camera.position.distanceTo(controls.target), camera.fov, innerHeight); }
+function updatePlanKey(){
+  const mpp=planScaleNow().metresPerPixel, maxPx=planKeyMaxPx(), state=mpp.toPrecision(8)+'|'+maxPx;
+  if(state===planKeyState) return;
+  planKeyState=state;
+  const bar=planScaleBar(mpp, maxPx); if(!bar) return;
+  document.getElementById('planScaleLabel').textContent=bar.label;
+  document.getElementById('planScaleBar').style.width=bar.px+'px';
+  document.getElementById('planKey').setAttribute('aria-label','North arrow: up is north. Scale bar: '+bar.label+'.');
+}
+/* Each frame: return the camera to vertical if a lot pick moved it, then aim the plan camera to match. */
+function syncPlanView(){
+  const distance=camera.position.distanceTo(controls.target);
+  planOffset.copy(camera.position).sub(controls.target);
+  if(Math.abs(planOffset.x)>distance*1e-3 || Math.abs(planOffset.z)>distance*1e-3) holdTopDown(distance);
+  aimPlanCamera(planCam, controls.target, planScaleNow().halfHeight, innerWidth/innerHeight);
+  updatePlanKey();
+}
+/* Render the current view for saving. In plan view the north arrow, scale bar and accuracy note are drawn into the image. */
+function captureViewCanvas(){
+  if(planMode) syncPlanView();
+  renderer.render(scene,viewCamera());
+  const src=renderer.domElement; if(!planMode) return src;
+  const out=document.createElement('canvas'); out.width=src.width; out.height=src.height;
+  const ctx=out.getContext('2d'); ctx.drawImage(src,0,0);
+  drawPlanKey(ctx, planScaleBar(planScaleNow().metresPerPixel, planKeyMaxPx()), {width:out.width, height:out.height, pixelRatio:src.width/innerWidth});
+  return out;
+}
+window.captureViewImage=function(type,quality){ return captureViewCanvas().toDataURL(type,quality); };
+document.getElementById('planCamera').onclick=function(){ if(planMode) view('aerial'); else setPlanMode(true); };
+/* The Money tab's bottom bar changes height with the window; the plan key sits above it. */
+new ResizeObserver(function(){ document.documentElement.style.setProperty('--bottombar-height', document.getElementById('bottombar').offsetHeight+'px'); }).observe(document.getElementById('bottombar'));
 let terrain={satellite:true, overlay:false, elevation:false};
 const LOTS=@@FILE:src/data/lots.json@@;
 const LOTSP=LOTS.map(function(L){ return L.poly.map(function(pr){ return {lat:pr[0], lon:pr[1]}; }); });
@@ -198,7 +260,7 @@ function seatMeasure(){
 }
 exEl.addEventListener('input', seatMeasure);
 const SUMIMG="data:image/jpeg;base64,@@BASE64:c43a970387cbc48a4940f14d4898c25ec26144e93504f31d8c6bfd6538deb054@@";
-document.getElementById('shot').onclick=function(){ renderer.render(scene,camera); renderer.domElement.toBlob(function(b){ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='sagrado-corazon-ii-view.png'; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000); }); };
+document.getElementById('shot').onclick=function(){ const name=planMode?'sagrado-corazon-ii-plan.png':'sagrado-corazon-ii-view.png'; captureViewCanvas().toBlob(function(b){ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000); }); };
 function moneyVals(){ const r={}; [1,2].forEach(function(i){ const h=mv('m_h'+i), s=h*mv('m_price'+i), c=mv('m_land'+i)+h*(mv('m_paper'+i)+mv('m_pad'+i)+mv('m_vert'+i))+mv('m_soft'+i); r[i]={h:h, price:mv('m_price'+i), s:s, c:c, p:s-c}; }); let cum=0, peak=0; [1,2].forEach(function(i){ cum-=r[i].c; peak=Math.min(peak,cum); cum+=r[i].s; }); r.totS=r[1].s+r[2].s; r.totC=r[1].c+r[2].c; r.peak=Math.abs(peak); return r; }
 document.getElementById('sum').onclick=function(){
   const M=moneyVals();
@@ -245,7 +307,7 @@ renderer.domElement.addEventListener('click', e=>{
   const pressed=pressedAt; pressedAt=null;
   if(!isClickGesture(pressed, {x:e.clientX, y:e.clientY})) return;
   mouse.x=(e.clientX/innerWidth)*2-1; mouse.y=-(e.clientY/innerHeight)*2+1;
-  ray.setFromCamera(mouse, camera);
+  ray.setFromCamera(mouse, viewCamera());
   const hit=ray.intersectObject(mesh)[0]; if(!hit) return;
   const p=hit.point;
   const c=Math.max(0,Math.min(COLS-1,Math.round((p.x+W/2)/dx))), r=Math.max(0,Math.min(ROWS-1,Math.round((p.z+D/2)/dz)));
@@ -457,7 +519,7 @@ applyVis();
   ptab('site');
 })();
 
-(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+(function loop(){ requestAnimationFrame(loop); controls.update(); if(planMode) syncPlanView(); renderer.render(scene,viewCamera()); })();
 
 /* Step 12: keep visible prices synchronized with financial assumptions. */
 window.refreshScenarioLabels=function(){

@@ -11,6 +11,7 @@
     "@@FILE:src/data/homes.json@@": "src/data/homes.json",
     "@@FILE:src/outline.js@@": "src/outline.js",
     "@@FILE:src/interaction.js@@": "src/interaction.js",
+    "@@FILE:src/plan-view.js@@": "src/plan-view.js",
     "@@FILE:src/sewer.js@@": "src/sewer.js",
     "@@FILE:scripts/data/sewer-network.json@@": "scripts/data/sewer-network.json",
     "@@FILE:src/loans.js@@": "src/loans.js",
