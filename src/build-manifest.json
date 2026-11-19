@@ -15,6 +15,7 @@
     "@@FILE:scripts/data/sewer-network.json@@": "scripts/data/sewer-network.json",
     "@@FILE:src/storm.js@@": "src/storm.js",
     "@@FILE:scripts/data/storm-network.json@@": "scripts/data/storm-network.json",
+    "@@FILE:scripts/data/home-economics.json@@": "scripts/data/home-economics.json",
     "@@FILE:src/loans.js@@": "src/loans.js",
     "@@FILE:scripts/data/financing-workbooks.json@@": "scripts/data/financing-workbooks.json",
     "@@FILE:src/aligned-report.js@@": "src/aligned-report.js",

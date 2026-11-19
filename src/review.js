@@ -4,6 +4,7 @@ const PLAN_SHEETS=@@FILE:src/data/plan_sheets.json@@;
 const AUDITED_LOTS=@@FILE:src/data/audited_lots.json@@;
 const SEWER_NETWORK=@@FILE:scripts/data/sewer-network.json@@;
 const STORM_NETWORK=@@FILE:scripts/data/storm-network.json@@;
+const HOME_ECONOMICS=@@FILE:scripts/data/home-economics.json@@;
 const byAudit=new Map(AUDITED_LOTS.map(l=>[l.lot,l]));
 const lotByNumber=new Map(LOTS.map(l=>[l.lot,l]));
 /* Area-difference bands, in percent of the plan-table area. */
@@ -87,7 +88,7 @@ const originalApplyVis=applyVis;applyVis=function(){originalApplyVis();syncRevie
 const originalShowLot=showLotCard;
 showLotCard=function(L){
  window.selectedLotForCard=L;const a=byAudit.get(L.lot),delta=a.area_delta_pct;
- const card=document.getElementById('lotcard');card.innerHTML=`<button class="x" id="closeLot" aria-label="Close lot">×</button><div class="eyebrow">LOT REVIEW · PHASE ${L.phase}</div><h3>Lot ${L.lot} / Block ${L.block}</h3><div class="lotStats"><div>Plan table<strong>${L.area_table_m2.toLocaleString()} m²</strong></div><div>Drawn polygon<strong>${a.computed_area_m2.toLocaleString()} m²</strong></div></div><p class="${isAreaFlagged(L.lot)?'flag':'noteText'}">${delta>0?'+':''}${delta}% area difference. ${isAreaFlagged(L.lot)?'Boundary retrace required.':'Area agreement does not verify location.'}</p><p>Current price <b>${mfmt(mv('m_price'+L.phase))}</b></p><details><summary>Terrain screening</summary><p>Pad ${L.pad.toFixed(2)} m · cut ≈ ${L.cut} m³ · fill ≈ ${L.fill} m³. Inherited estimates for the existing trace, not design grading.</p></details><p class="noteText">Approximate traced geometry. Original lotification and field control govern.</p><button id="lotSource">Open lotification sheet</button>`;
+ const card=document.getElementById('lotcard');card.innerHTML=`<button class="x" id="closeLot" aria-label="Close lot">×</button><div class="eyebrow">LOT REVIEW · PHASE ${L.phase}</div><h3>Lot ${L.lot} / Block ${L.block}</h3><div class="lotStats"><div>Plan table<strong>${L.area_table_m2.toLocaleString()} m²</strong></div><div>Drawn polygon<strong>${a.computed_area_m2.toLocaleString()} m²</strong></div></div><p class="${isAreaFlagged(L.lot)?'flag':'noteText'}">${delta>0?'+':''}${delta}% area difference. ${isAreaFlagged(L.lot)?'Boundary retrace required.':'Area agreement does not verify location.'}</p>${homeEconomicsHtml(HOME_ECONOMICS,L.lot,L.phase,mv('m_price'+L.phase))}<details><summary>Terrain screening</summary><p>Pad ${L.pad.toFixed(2)} m · cut ≈ ${L.cut} m³ · fill ≈ ${L.fill} m³. Inherited estimates for the existing trace, not design grading.</p></details><p class="noteText">Approximate traced geometry. Original lotification and field control govern.</p><button id="lotSource">Open lotification sheet</button>`;
  card.style.display='block';document.getElementById('closeLot').onclick=()=>{card.style.display='none';window.selectedLotForCard=null;syncReviewLayers();};document.getElementById('lotSource').onclick=()=>openSheet(3);syncReviewLayers();
 };
 const select=document.getElementById('lotSelect');

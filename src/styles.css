@@ -113,3 +113,11 @@ details.layerGroup>summary.layerGroupTitle{cursor:pointer}
 #layers .layerLegend{margin:0 0 4px 22px;line-height:1.4}
 #layerControls label:has(>input:not(:checked))+.layerLegend,#layerControls label:has(>input:disabled)+.layerLegend{display:none}
 #layerControls label:has(>input:disabled){opacity:.5;cursor:not-allowed}
+/* Lot card: cost and profit per home. */
+.lotMoney{margin:10px 0}.lotMoney>summary{font-weight:650;cursor:pointer}
+.lotMoneyTable{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.lotMoneyTable td{padding:2px 0;vertical-align:top}.lotMoneyTable td:last-child{text-align:right;white-space:nowrap;padding-left:8px}
+.lotMoneyItem td:first-child{padding-left:10px;color:#b4c8c0}.lotMoneyItem td:last-child{color:#b4c8c0}
+.lotMoneyGroup td{padding-top:6px;font-weight:600}
+.lotMoneySale td,.lotMoneyTotal td,.lotMoneyProfit td{font-weight:650;border-top:1px solid #446357;padding-top:4px}
+.lotMoneyProfit td{color:#9ee0c7}
