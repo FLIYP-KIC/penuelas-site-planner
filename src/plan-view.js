@@ -76,6 +76,23 @@ function planFitDistance(bounds, aspect, fovDeg, margin) {
   return halfHeight / Math.tan((fovDeg * Math.PI) / 360);
 }
 
+/** The summary's plan image is always this size, so the printed page does not depend on the window. */
+const SUMMARY_PLAN_SIZE = { width: 1600, height: 1000 };
+
+/**
+ * Frame the whole of `bounds` in an image of `size` pixels, with `margin` to spare on the tighter side.
+ * @returns {{centre:{x:number,z:number}, halfHeight:number, metresPerPixel:number}}
+ */
+function summaryPlanFraming(bounds, size, margin) {
+  const aspect = size.width / size.height;
+  const halfHeight = Math.max((bounds.maxZ - bounds.minZ) / 2, (bounds.maxX - bounds.minX) / 2 / aspect) * (1 + margin);
+  return {
+    centre: { x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 },
+    halfHeight,
+    metresPerPixel: planMetresPerPixel(halfHeight, size.height),
+  };
+}
+
 /** Point an orthographic camera straight down at `target`, with north (-z) at the top of the screen. */
 function aimPlanCamera(camera, target, halfHeight, aspect) {
   camera.left = -halfHeight * aspect;

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const context = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../vendor/three.min.js'), 'utf8'), context);
 vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../src/plan-view.js'), 'utf8'), context);
-const { THREE, planScaleBar, planHalfHeight, planMetresPerPixel, planFitDistance, aimPlanCamera, drawPlanKey, topDownPosition, planViewScale } = context;
+const { THREE, planScaleBar, planHalfHeight, planMetresPerPixel, planFitDistance, aimPlanCamera, drawPlanKey, topDownPosition, planViewScale, summaryPlanFraming } = context;
 const constant = (name) => vm.runInContext(name, context);
 
 const VIEWPORT = { width: 1440, height: 900 };
@@ -149,6 +149,21 @@ test('a tall screen is fitted by width', () => {
   const portrait = 375 / 812;
   const halfHeight = planHalfHeight(planFitDistance(bounds, portrait, 55, 0), 55);
   assert.ok(Math.abs(halfHeight * portrait - 500) < 1e-9, `half width ${halfHeight * portrait}`);
+});
+
+test('the summary plan frames the whole parcel at a fixed size, whatever the screen shows', () => {
+  const bounds = { minX: -210, maxX: 437, minZ: -272, maxZ: 196 };
+  const size = constant('SUMMARY_PLAN_SIZE');
+  const framing = summaryPlanFraming(bounds, size, 0.06);
+  assert.deepEqual([framing.centre.x, framing.centre.z], [(bounds.minX + bounds.maxX) / 2, (bounds.minZ + bounds.maxZ) / 2]);
+  assert.equal(framing.metresPerPixel, (2 * framing.halfHeight) / size.height);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2);
+  aimPlanCamera(camera, { ...framing.centre, y: 0 }, framing.halfHeight, size.width / size.height);
+  const reach = Math.max(...[[bounds.minX, bounds.minZ], [bounds.maxX, bounds.maxZ]].map(([x, z]) => {
+    const p = new THREE.Vector3(x, 0, z).project(camera);
+    return Math.max(Math.abs(p.x), Math.abs(p.y));
+  }));
+  assert.ok(Math.abs(reach - 1 / 1.06) < 1e-9, `tightest corner at ${reach}`);
 });
 
 /** Records what the key draws; there is no canvas in Node. */
