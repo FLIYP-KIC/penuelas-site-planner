@@ -82,6 +82,7 @@ test('the lot card lists every line, the sale and the profit', () => {
     for (const item of group.items) assert.ok(html.includes('<td>' + item.name + '</td>'), item.name);
   }
   assert.match(html, /Sale price<\/td><td>\$250,000/);
+  assert.ok(html.includes('<span class="lotMoneyHeadline">Sells for $250,000 · profit $33,616 (13.4%)</span></summary>'));
   assert.match(html, /Real estate commission \(1\.25%\)<\/td><td>−\$3,125/);
   assert.match(html, /Profit<\/td><td>\$33,616 · 13\.4%/);
   assert.match(html, /TIPS build estimate, with interest recalculated: cost <b>\$176,849<\/b> and profit <b>\$70,026<\/b>/);

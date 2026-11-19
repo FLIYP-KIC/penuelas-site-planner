@@ -130,7 +130,8 @@ function homeEconomicsHtml(record, lot, phase, moneyPrice) {
     + percent(e.tips.margin_on_price) + '). ' + e.tips.source + '</p>' : '';
   const scenario = moneyPrice && Math.round(moneyPrice) !== Math.round(e.sale)
     ? '<p class="noteText">The Money tab\'s scenario price is ' + dollars(moneyPrice) + '. This breakdown keeps the adopted loan model.</p>' : '';
-  return '<details class="lotMoney" open><summary>Cost and profit per home</summary>'
+  return '<details class="lotMoney" open><summary>Cost and profit per home <span class="lotMoneyHeadline">Sells for '
+    + dollars(e.sale) + ' · profit ' + dollars(e.profit) + ' (' + percent(e.margin) + ')</span></summary>'
     + '<table class="lotMoneyTable">' + rows + '</table>' + tips + scenario
     + '<p class="noteText">Lot ' + lot + ' is one of Phase ' + e.phase + '\'s ' + e.homes + ' homes (lots ' + e.lots[0] + '–' + e.lots[1]
     + '). Each carries an equal share of the phase\'s adopted monthly loan model. A planning breakdown, not an appraisal or a sales quote.</p>'

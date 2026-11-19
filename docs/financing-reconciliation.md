@@ -82,11 +82,34 @@ Each decided change on its own, then together.
 | **Adopted ($250,000 sale price)** | **$3,698,527** | **Jun 2027** | **$907,620** |
 | For reference, not adopted: financing fee at 1.5% of the peak | $3,705,976 | Jun 2027 | $899,904 |
 
+## Cost, sale and profit per home
+
+Added November 19, 2026 at the owner's request, for the lot card: click a lot to see its phase's cost lines, sale price and profit per home. `scripts/home_economics.py` writes `scripts/data/home-economics.json`, and `tests/test_home_economics.py` pins it.
+
+- **Method.** For each line, the script takes what the adopted model actually spends: its equity share plus its loan draws, after the decisions above. It adds the interest the model charges month by month, and divides everything equally among the phase's homes.
+- **Reconciliation.** Sale proceeds less those costs reproduce the adopted workbook profit to the cent. The whole-dollar figures are rounded so that the lines add up exactly.
+
+| Per home | Phase 1 (lots 181–207) | Phase 2 (lots 1–151) |
+|---|---:|---:|
+| Sale price | $250,000 | $275,000 |
+| Real estate commission | −$3,125 (1.25%) | not deducted (added back) |
+| Land and site | $56,211 | $44,322 |
+| Home construction | $135,000 | $99,338 |
+| Soft costs | $13,811 | $21,845 |
+| Financing, including $6,110 and $3,298 of interest | $8,237 | $4,177 |
+| **Total cost** | **$213,259** | **$169,682** |
+| **Profit** | **$33,616 (13.4% of the price)** | **$105,318 (38.3%)** |
+
+- **Phase 1 at the owner's $100,000 TIPS build estimate.** The same model is rerun with construction scaled and every month's interest recalculated. It gives $176,849 cost and $70,026 profit per home (28.0%), and lowers the loan peak to $3,042,444. The lot card shows this as an alternative, because the workbook still budgets $135,000 and TIPS approval is still being sought.
+- **Equal shares.** Every home in a phase gets the same figures, because the workbooks don't price lots individually. Lot-to-lot differences, such as each lot's earthwork, aren't separated.
+- **Money tab prices.** The lot card notes when the Money tab's scenario price differs from the adopted one, and keeps the adopted model.
+
 ## Still open
 
 1. **Phase 2 bank inspections** draw $750 a month, $22,500 in all, against a $40,000 budget.
 2. **Phase 1 municipal taxes** draw $60,680 against a $50,175 loan allocation, an extra $10,505 typed into J20 and M20.
 3. **Construction cost per home differs between sources.** The Phase 1 workbook has $135,000, the one-pager $125,000 turnkey, the JV proposal $100,000 direct plus 10% overhead, and the Phase 2 workbook $99,338. On November 19 the owner gave $100,000 per home as the TIPS build estimate, and the Money tab's Phase 1 vertical cost now uses it in place of the one-pager's $125,000. TIPS approval is still being sought (see [permit readiness](permit-readiness.md)). The workbooks are unchanged and still carry their own figures.
+4. **Phase 2 marketing** is budgeted at $100,000 ($662 a home), but the workbook neither draws it from the loan nor funds it from equity. The workbook's profit therefore leaves it out.
 
 The fees labelled "Loan Peak × 1.5%" were open until November 19. Phase 2's bank commission ($110,250) is 1.5% of a stale $7.35M peak, and Phase 1's financing fee ($48,450) is below 1.5% of its peak. Both stay as typed, by decision. The 1.5% versions remain in the scenario tables for reference.
 
