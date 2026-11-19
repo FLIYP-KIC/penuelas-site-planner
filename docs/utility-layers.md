@@ -71,6 +71,16 @@ The **slope check** compares each run's slope × length with the fall between th
 | Inverts fall less than the slope | 2 | Short by 5 cm and 21 cm |
 | Printed slope implausible | 2 | Both print `S=.1924`, 19%, which would be a 13.9 m fall over 72.5 m. For one, the inverts give 0.0193, which suggests a missing zero (`.01924`). For the other they give 0.0291 |
 
+## 4. The sewer layer on the map
+
+In the survey-aligned view, **Sanitary routes** now draws the network read from sheet 17 in place of the earlier traces. The original layout keeps the inherited traces for comparison.
+
+- **Runs** are 1.2 m ribbons between their manholes. They are **pink**, or **amber** when a run needs review: no length label, a printed length that differs from the drawn run, or a slope check that is not consistent. 13 runs are amber.
+- **Manholes** are discs: **white** where the number or invert was read, **grey** where it was not (17).
+- **The Data tab** has a **Sanitary sewer · sheet 17** section. It gives the summary and one row per run: the manholes at each end (by number, or by invert where the number is unread), printed and drawn length, slope and the review code, with flagged runs first.
+
+The layer is the planned network as drawn, at the ground surface, not at pipe depth. `src/sewer.js` turns `scripts/data/sewer-network.json` into map features and table rows, and `tests/sewer.test.cjs` covers it.
+
 ## Limits
 
 - Elevations and slopes are as printed on the February 2014 sheet. None is field verified.
@@ -80,7 +90,6 @@ The **slope check** compares each run's slope × length with the fall between th
 
 ## Next
 
-1. Show the sewer network on the map as its own layer, labelled with the printed lengths, slopes and inverts, the check results and the page reference. It will replace the approximate traces.
-2. Read the profile sheets for diameters and to confirm the drop manholes and the `.1924` labels.
-3. Storm drainage (sheet 12), whose registration is as strong as the sewer sheet's.
-4. Confirm the water sheet's fit, then read water (sheet 18), electrical (26 and 27) and easements (30).
+1. Read the profile sheets for diameters and to confirm the drop manholes and the `.1924` labels.
+2. Storm drainage (sheet 12), whose registration is as strong as the sewer sheet's.
+3. Confirm the water sheet's fit, then read water (sheet 18), electrical (26 and 27) and easements (30).

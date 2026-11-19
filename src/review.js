@@ -2,6 +2,7 @@
 const PLANINFRA=@@FILE:src/data/planinfra.json@@;
 const PLAN_SHEETS=@@FILE:src/data/plan_sheets.json@@;
 const AUDITED_LOTS=@@FILE:src/data/audited_lots.json@@;
+const SEWER_NETWORK=@@FILE:scripts/data/sewer-network.json@@;
 const byAudit=new Map(AUDITED_LOTS.map(l=>[l.lot,l]));
 const lotByNumber=new Map(LOTS.map(l=>[l.lot,l]));
 /* Area-difference bands, in percent of the plan-table area. */
@@ -28,14 +29,22 @@ function terrainPoint(lat,lon,lift){const xz=lonLatToXZ(lon,lat);return new THRE
 function drawInfrastructure(){
  Object.values(infraGroups).forEach(g=>{while(g.children.length){const o=g.children.pop();o.geometry?.dispose();o.material?.dispose();}});
  (window.displayedInfrastructure ? window.displayedInfrastructure() : PLANINFRA.features).forEach(f=>{
+  if(f.point){const m=new THREE.Mesh(new THREE.CylinderGeometry(f.radius||1.2,f.radius||1.2,.5,16),new THREE.MeshBasicMaterial({color:f.color,depthTest:false,transparent:true,opacity:.95}));m.position.copy(terrainPoint(...f.coordinates[0],3.6));m.renderOrder=6;infraGroups[f.kind].add(m);return;}
   const pts=[];const coords=f.kind==='area'?f.coordinates.concat([f.coordinates[0]]):f.coordinates;
   for(let i=0;i<coords.length-1;i++){
    const a=coords[i],b=coords[i+1];const steps=Math.max(2,Math.ceil(terrainPoint(...a,0).distanceTo(terrainPoint(...b,0))/3));
    for(let j=0;j<steps;j++){let t=j/steps;pts.push(terrainPoint(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,f.kind==='street'?2.1:3.3));}
   }
   pts.push(terrainPoint(...coords[coords.length-1],f.kind==='street'?2.1:3.3));
-  const col=f.kind==='street'?0xe2d3b7:f.kind==='sewer'?0xf472b6:0x78dac6;
+  const col=f.color??(f.kind==='street'?0xe2d3b7:f.kind==='sewer'?0xf472b6:0x78dac6);
   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,depthTest:false,transparent:true,opacity:.9}));line.renderOrder=5;infraGroups[f.kind].add(line);
+  if(f.width){
+   const vs=[],w=f.width/2;
+   for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz)||1,wx=-dz/n*w,wz=dx/n*w;
+    vs.push(a.x+wx,a.y,a.z+wz,a.x-wx,a.y,a.z-wz,b.x+wx,b.y,b.z+wz,b.x+wx,b.y,b.z+wz,a.x-wx,a.y,a.z-wz,b.x-wx,b.y,b.z-wz);}
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));
+   const ribbon=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,depthTest:false,transparent:true,opacity:.95,side:THREE.DoubleSide}));ribbon.renderOrder=6;infraGroups[f.kind].add(ribbon);
+  }
   if(f.kind==='street'){
    const vs=[];
    for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz)||1,wx=-dz/n*2.4,wz=dx/n*2.4;
