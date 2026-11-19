@@ -60,8 +60,7 @@ for (const home of ALIGNED_HOMES.homes) {
  for (const child of [...group.children]) {
    if (child.userData.isCar) group.remove(child);
  }
- group.position.set(home.x, 0, home.z);
- group.rotation.y = home.angle;
+ poseAlignedHome(group, home);
  group.userData = {lot:home.lot, phase:home.phase, conceptual:true};
  const review = home.geometry_review.length || home.front_allowance_m === 0 || home.frontage_review;
  if (review) group.traverse(child => {

@@ -46,6 +46,8 @@ Only these seven homes moved in this review. The other 171 placements are unchan
 
 These seven placements were compared with sheet 3 in the viewer. Placements were earlier compared by eye with sheet 3 in the northwest, southwest and east parts of the site. Lots 114–123 and 136–151 were checked against the lot and street map only.
 
+**Viewer correction, November 18, 2026.** The placement data was correct, but the viewer drew 100 homes turned away from their street. Each model kept part of the rotation from the older layout. The viewer now applies the saved rotation in full, and a test covers it.
+
 ## Driveway access
 
 `scripts/driveway_access.py` runs a corridor forward from the center of each carport's front edge.

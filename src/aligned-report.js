@@ -1,5 +1,16 @@
-/* Lot card text and the printable summary for the survey-aligned view.
-   No DOM or THREE access, so tests/aligned-report.test.cjs can run these in Node. */
+/* Home placement, lot card text and the printable summary for the survey-aligned view.
+   No DOM or THREE global access, so the tests can run these in Node. */
+
+/**
+ * Put a cloned home model at its saved placement. A clone can carry half-turns about the other two axes
+ * from the rotation it was copied from, so all three axes must be set together.
+ * @param {{position: {set: Function}, rotation: {set: Function}}} model
+ * @param {{x: number, z: number, angle: number}} home
+ */
+function poseAlignedHome(model, home) {
+  model.position.set(home.x, 0, home.z);
+  model.rotation.set(0, home.angle, 0);
+}
 
 /** The status of an earthwork file whose figures the viewer may show. */
 const EARTHWORK_READY_STATUS = 'screening_estimate';
