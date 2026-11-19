@@ -1,0 +1,272 @@
+{
+ "note": "Document review of permits and approvals, November 19, 2026. 'historical' entries say what a supplied document states. 'open' entries are requirements that no supplied document shows complete. 'owner' records the owner's own answers, which are not independent confirmation. 'verified' would record independently confirmed present-day status; nothing has been verified. Schedule dates come from scripts/data/financing-workbooks.json and the workbook draws.",
+ "reviewed": "2026-11-19",
+ "sources": {
+  "engineer-letter": {
+   "file": "source-docs/engineer-letter.pdf",
+   "sha256": "7ffdc21a8078f14dabfb4cecf2e395444d1298f016c40ce93274e159cbe612a9",
+   "date": "2025-02-07",
+   "description": "Engineer's letter on the development permit and Phase 2 prerequisites"
+  },
+  "permit-summary": {
+   "file": "source-docs/permit-summary.pdf",
+   "sha256": "57cada82feb2e2df44dabe52dc35ca9c0a3f55337ebdc5dcfeccfc79a1ace955",
+   "date": "2025-04-20",
+   "description": "Permits and endorsements summary memo"
+  },
+  "kahlua-approval": {
+   "file": "source-docs/kahlua-approval.pdf",
+   "sha256": "1127036ea8b98d31d7acdcc4aef349b92afb7ce399eb6620059e566be5890cac",
+   "date": "07-11-2021 as printed",
+   "description": "Aprobación de Plano Seguro, case 2021-APS-003847"
+  },
+  "kahlua-plans": {
+   "file": "source-docs/originals/Penuelas_plans/Plano - Casa Modelo Kahlua.pdf",
+   "sha256": "45c3ce1dc2d08623f0f1e946ea294bac1bce4977a34dfcd7319ba7f7ac93edb7",
+   "date": "undated",
+   "description": "Kahlua model drawings"
+  },
+  "kahlua-plans-2023": {
+   "file": "source-docs/originals/Penuelas_plans/PLANO - 2023.02.08 MODELO KAHLUA ACTUALIZADO.pdf",
+   "sha256": "1dc909ce716cffa6744edb5fcfeb67991aa37523c6d5c9505db670ecfe7cd0fd",
+   "date": "2023-02-08 per file name",
+   "description": "Updated Kahlua model drawings"
+  },
+  "one-pager": {
+   "file": "source-docs/originals/Penuelas_plans/Penuelas_27Lot_OnePager_1.6M investor.pdf",
+   "sha256": "6918a4873f868a67ecce0615d5bacb60d43448b92f10c81d03f433edd16b696c",
+   "date": "2025-10",
+   "description": "27-lot investor one-pager"
+  },
+  "investment-summary": {
+   "file": "source-docs/originals/More_Penuelas_Investment_model_and_permits/Penuelas_27_Lot_Phase1_Investment_Summary_Branded (2).docx",
+   "sha256": "4781f78d117183af3d60b64661b29dce9d7dbab6e6397fc05cb0296915394865",
+   "date": "undated",
+   "description": "Phase 1 investment summary"
+  }
+ },
+ "items": [
+  {
+   "id": "development-permit",
+   "item": "Development and construction permit",
+   "historical": [
+    {
+     "source": "engineer-letter",
+     "says": "Issued by OGPe on September 21, 2016 under case 2013-210390-PCU-38703. The permit and its supporting studies and endorsements remain valid unless construction pauses for a continuous 2 years plus 1 day."
+    },
+    {
+     "source": "permit-summary",
+     "says": "One permit covers both phases. Only the portion for the 64 Phase 1 units has been paid; the 151-unit portion must be paid before applying for the Phase 2 PUI."
+    }
+   ],
+   "open": [
+    "The permit itself has not been supplied, only the letter describing it.",
+    "The date construction last stopped is not documented. The owner reports the project is within the 2-year period.",
+    "Payment of the 151-unit portion is not evidenced."
+   ],
+   "schedule": {
+    "phase1_work_starts": "2027-01",
+    "phase2_work_starts": "2027-01"
+   },
+   "owner": [
+    {
+     "date": "2026-11-19",
+     "by": "@anita6483",
+     "says": "The project is within the 2-year period."
+    }
+   ],
+   "verified": null
+  },
+  {
+   "id": "phase-1-pui",
+   "item": "Phase 1 Permiso Único Incidental (PUI)",
+   "historical": [
+    {
+     "source": "permit-summary",
+     "says": "Phase 1's PUI is valid until June 22, 2027. It is the only permit that expires regardless of construction activity; PUIs are issued for 5 years."
+    }
+   ],
+   "open": [
+    "The issued PUI has not been supplied.",
+    "Phase 1 work continues past the expiry date: renewal, or confirmation that work begun before expiry may continue, is needed."
+   ],
+   "schedule": {
+    "expires": "2027-06-22",
+    "phase1_last_site_draw": "2027-07",
+    "phase1_last_construction_draw": "2027-10",
+    "phase1_closings": "2027-07 to 2027-12"
+   },
+   "owner": [
+    {
+     "date": "2026-11-19",
+     "by": "@anita6483",
+     "says": "No answer yet on covering work after June 22, 2027. The 27 remaining Phase 1 units are understood to be ready to go."
+    }
+   ],
+   "verified": null
+  },
+  {
+   "id": "phase-2-commencement",
+   "item": "Phase 2 prerequisites",
+   "historical": [
+    {
+     "source": "engineer-letter",
+     "says": "Before Phase 2 construction: pay the CFSE workers' compensation policy, pay the permit portion covering the 151 lots, and apply for the Phase 2 PUI."
+    },
+    {
+     "source": "permit-summary",
+     "says": "The PUI must be obtained before site work starts; the 151-unit permit payment must come before the PUI application."
+    }
+   ],
+   "open": [
+    "No receipt for the CFSE policy.",
+    "No receipt for the 151-unit permit payment.",
+    "No Phase 2 PUI application or issued PUI."
+   ],
+   "schedule": {
+    "phase2_site_and_construction_start": "2027-01",
+    "phase2_cfse_first_draw": "2027-01"
+   },
+   "owner": [
+    {
+     "date": "2026-11-19",
+     "by": "@anita6483",
+     "says": "Not sure these have been done; they will have to be done."
+    }
+   ],
+   "verified": null
+  },
+  {
+   "id": "phase-2-trees",
+   "item": "Phase 2 tree inventory and mitigation (DRNA)",
+   "historical": [
+    {
+     "source": "permit-summary",
+     "says": "The Phase 1 tree inventory was completed and a mitigation plan agreed with DRNA. The Phase 2 inventory was not commissioned because DRNA requires a recount after 1 year."
+    }
+   ],
+   "open": [
+    "A Phase 2 inventory and mitigation approval, timed so the count is current when clearing starts."
+   ],
+   "schedule": {
+    "phase2_clearing_starts": "2027-01"
+   },
+   "owner": [],
+   "verified": null
+  },
+  {
+   "id": "traffic-study",
+   "item": "Traffic study (DTOP)",
+   "historical": [
+    {
+     "source": "permit-summary",
+     "says": "DTOP's endorsement required a traffic study before Phase 2 work because of school traffic. The school closed after the January 2020 earthquakes, and a waiver is described as very likely."
+    }
+   ],
+   "open": [
+    "A written waiver or a completed study. An expected waiver is not an approval."
+   ],
+   "schedule": {
+    "phase2_work_starts": "2027-01"
+   },
+   "owner": [],
+   "verified": null
+  },
+  {
+   "id": "endorsements",
+   "item": "Agency and municipal endorsements",
+   "historical": [
+    {
+     "source": "permit-summary",
+     "says": "AAA (water and sewer) approved October 16, 2014, clarified May 2, 2016. PREPA approved December 20, 2013; LUMA has replaced PREPA. Telecom board endorsed the project with a distribution and easement plan that includes Phase 2; Phase 1 easements are deeded. Municipality endorsed February 19, 2014, with a supporting letter in June 2024. The Institute of Culture found no archaeological obstacle. Act 216-2011 buyer exemptions apply."
+    }
+   ],
+   "open": [
+    "The original endorsements are described as available but have not been supplied.",
+    "Current service conditions and capacity confirmation from AAA and LUMA."
+   ],
+   "schedule": {},
+   "owner": [],
+   "verified": null
+  },
+  {
+   "id": "kahlua-model",
+   "item": "Kahlua model approval and building system",
+   "historical": [
+    {
+     "source": "kahlua-approval",
+     "says": "Model plan approval (Aprobación de Plano Seguro) 2021-APS-003847: one storey, 1,462 sq ft gross floor area, two parking spaces, structure of reinforced concrete and block. It is not a construction permit."
+    },
+    {
+     "source": "kahlua-plans",
+     "says": "Drawings show block walls and concrete details."
+    },
+    {
+     "source": "kahlua-plans-2023",
+     "says": "The February 2023 update also shows block walls and concrete details."
+    },
+    {
+     "source": "one-pager",
+     "says": "States the construction system is TIPS panel technology."
+    },
+    {
+     "source": "investment-summary",
+     "says": "States the construction method is TIPS panel technology, for a 1,200 sq ft home."
+    }
+   ],
+   "open": [
+    "No supplied document approves the Kahlua model in TIPS panels. The owner reports a TIPS approval is being sought; the approval itself is still needed before building in TIPS.",
+    "The home's size differs between documents: 1,462 sq ft gross in the approval, 1,200 sq ft in the investment summary. Gross covered area, enclosed living area and carport need separating."
+   ],
+   "schedule": {},
+   "owner": [
+    {
+     "date": "2026-11-19",
+     "by": "@anita6483",
+     "says": "TIPS approval is being sought. The home estimate built with TIPS is $100,000."
+    }
+   ],
+   "verified": null
+  },
+  {
+   "id": "lot-registration",
+   "item": "Lot registration plan (plano de inscripción)",
+   "historical": [
+    {
+     "source": "kahlua-approval",
+     "says": "No construction certificate or use permit will be issued for any home until OGPe approves the registration plan for its lots."
+    }
+   ],
+   "open": [
+    "Registration plan approval for the Phase 1 and Phase 2 lots."
+   ],
+   "schedule": {
+    "first_closings": "2027-07"
+   },
+   "owner": [],
+   "verified": null
+  },
+  {
+   "id": "lot-count",
+   "item": "Approved lot count",
+   "historical": [
+    {
+     "source": "permit-summary",
+     "says": "The development plan covers 215 units, 64 in Phase 1 and 151 in Phase 2; OGPe approved 248 lots in total."
+    }
+   ],
+   "open": [
+    "Reconcile the 248 approved lots with the 215 on the plan."
+   ],
+   "schedule": {},
+   "owner": [
+    {
+     "date": "2026-11-19",
+     "by": "@anita6483",
+     "says": "Not sure. The understanding is that the plans cover finishing the 27 remaining Phase 1 lots (24 already built) and the 151 Phase 2 units."
+    }
+   ],
+   "verified": null
+  }
+ ]
+}

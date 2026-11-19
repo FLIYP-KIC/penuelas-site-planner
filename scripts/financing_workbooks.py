@@ -58,6 +58,8 @@ DECISIONS = {
     'phase1': [
         {'date': '2026-11-12', 'by': 'owner, recorded in project.json',
          'decision': f'Sell at the one-pager price of ${APPROVED_PHASE_1_PRICE:,}, not the workbook\'s $235,000.'},
+        {'date': '2026-11-19', 'by': '@anita6483',
+         'decision': 'The financing fee stays as typed in the workbook ($48,450), not 1.5% of the modelled peak.'},
     ],
     'phase2': [
         {'date': '2026-11-19', 'by': '@anita6483',
@@ -67,6 +69,8 @@ DECISIONS = {
          'decision': 'Consultant fees stay at the $75,000 budget.'},
         {'date': '2026-11-19', 'by': '@anita6483',
          'decision': 'Land stays at the workbook\'s $3,246,500; the one-pager\'s $3,000,000 is superseded.'},
+        {'date': '2026-11-19', 'by': '@anita6483',
+         'decision': 'The bank commission stays as typed in the workbook ($110,250), not 1.5% of the modelled peak.'},
     ],
 }
 COMBINED_DECISIONS = [
@@ -262,7 +266,7 @@ def scenarios(key, spec, model):
     with the still-open peak fee set to 1.5% of its peak."""
     fee_line, _ = peak_fee(model, spec)
     fee_question = (f'{fee_line["label"].title()} is typed in as ${fee_line["cost"]:,.2f}, '
-                    f'not 1.5% of the modelled peak. Still open.')
+                    f'not 1.5% of the modelled peak. Not adopted: the typed fee stands (decided 2026-11-19).')
     fee_change = f'The adopted model, with row {fee_line["row"]} at 1.5% of its own peak, iterated to the cent.'
     if key == 'phase1':
         adopted = {'sale_price': APPROVED_PHASE_1_PRICE}
