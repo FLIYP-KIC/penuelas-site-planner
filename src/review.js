@@ -112,7 +112,6 @@ layerCars=false;layerTrees=false;layerStk=false;layerHomes=false;
 ['layCars','layTrees','layStickers','layHomes'].forEach(id=>document.getElementById(id).checked=false);
 document.getElementById('ex').value='1';document.getElementById('ex').dispatchEvent(new Event('input'));
 syncReviewLayers();applyVis();
-document.getElementById('planCamera').onclick=()=>{controls.autoRotate=false;camera.position.set(site.x,1100,site.z+.01);controls.target.set(site.x,0,site.z);controls.update();};
 
 document.getElementById('togglePanel').onclick=function(){const closed=document.body.classList.toggle('panelClosed');this.textContent=closed?'Show panel':'Hide panel';};
 document.getElementById('toggleLayers').onclick=function(){const closed=document.getElementById('layers').classList.toggle('layersClosed');this.textContent=closed?'Show layers':'Hide layers';};

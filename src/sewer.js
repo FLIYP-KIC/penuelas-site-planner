@@ -83,7 +83,7 @@ function sewerDataHtml(network) {
       + '</td><td>' + r.printed + ' / ' + r.measured + '</td><td>' + r.slope + '</td><td>' + (r.short || '—') + '</td></tr>';
   }).join('');
   return '<details><summary>Sanitary sewer · sheet 17</summary><p class="noteText">' + sewerSummaryText(network) + '</p>'
-    + '<div class="auditScroll"><table class="sewerRuns" style="font-size:10px;width:100%;table-layout:fixed"><colgroup><col style="width:22%">'
+    + '<p class="noteText" hidden>Scroll sideways to see all columns.</p><div class="auditScroll" role="region" aria-label="Sanitary sewer runs" tabindex="0"><table class="sewerRuns" style="font-size:10px;width:100%;table-layout:fixed"><colgroup><col style="width:22%">'
     + '<col style="width:22%"><col style="width:22%"><col style="width:16%"><col style="width:18%"></colgroup>'
     + '<thead><tr><th>From</th><th>To</th><th>Length m</th><th>Slope %</th><th>Review</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     + '<p class="noteText">Length: printed / drawn. Review: <b>Drop?</b> the inverts fall more than the slope, possibly a drop manhole. <b>Falls less</b> the inverts '
