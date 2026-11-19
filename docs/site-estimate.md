@@ -1,13 +1,13 @@
 # Phase 2 site estimate
 
-Prepared November 19, 2026 for step 4 of the [roadmap](roadmap.md). It prices site development for the 151 Phase 2 homes. **Rates** come from the 27-home site workbook described in the [site cost intake](site-cost-intake.md). **Quantities** come from the plan recovered in step 1, from step 2's lot earthwork, or are one per home. `scripts/site_estimate.py` writes the line-by-line result to `scripts/data/site-estimate.json`, and `tests/test_site_estimate.py` pins it. This is not a contractor quote.
+Prepared November 19, 2026 for step 4 of the [roadmap](roadmap.md). It prices site development for the 151 Phase 2 homes. **Rates** come from the 27-home site workbook described in the [site cost intake](site-cost-intake.md). **Quantities** come from the plan recovered in step 1, from step 2's lot earthwork, from step 3's sewer network, or are one per home. `scripts/site_estimate.py` writes the line-by-line result to `scripts/data/site-estimate.json`, and `tests/test_site_estimate.py` pins it. This is not a contractor quote.
 
 ## Result
 
 | | Phase 2 estimate | Phase 2 workbook budget |
 |---|---:|---:|
-| Total | **$2,813,038 to $2,984,458** | $3,095,500 |
-| Per home | **$18,629 to $19,765** | $20,500 |
+| Total | **$2,868,272 to $3,039,692** | $3,095,500 |
+| Per home | **$18,995 to $20,130** | $20,500 |
 
 The range comes from cut and fill alone, priced per home at the low end and by volume at the high end. No source prices cut and fill separately, so neither end is confirmed. See [cut and fill](#cut-and-fill-from-step-2s-volumes).
 
@@ -17,7 +17,7 @@ The range comes from cut and fill alone, priced per home at the low end and by v
 - Items the Phase 1 workbook prices at about $0: materials, demobilization, the water tapping, and the storm pipe and its excavation.
 - Hauling Phase 2's surplus earth: its lots have about 69,500 m³ more cut than fill, and Phase 1 has no line for hauling.
 
-The workbook's **$20,500 per lot** is within 0.5% of Phase 1's **$20,587.52 per home**, so the Phase 2 budget appears to carry the Phase 1 figure across rather than come from Phase 2 quantities. The estimate leaves **$111,042 to $282,462** of that budget for storm drainage, any Phase 2 pond, hauling the surplus cut and the unpriced items. The documents on hand can't show whether that is enough.
+The workbook's **$20,500 per lot** is within 0.5% of Phase 1's **$20,587.52 per home**, so the Phase 2 budget appears to carry the Phase 1 figure across rather than come from Phase 2 quantities. The estimate leaves **$55,808 to $227,228** of that budget for storm drainage, any Phase 2 pond, hauling the surplus cut and the unpriced items. The documents on hand can't show whether that is enough.
 
 | Section | Phase 1 (27 homes) | Phase 2 estimate (151 homes) |
 |---|---:|---:|
@@ -25,10 +25,10 @@ The workbook's **$20,500 per lot** is within 0.5% of Phase 1's **$20,587.52 per 
 | Earthwork | $209,180 | $909,380 to $1,080,800 |
 | Streets, sidewalks and curbs | $100,110 | $569,579 |
 | Water | $28,041 | $162,928 |
-| Sanitary sewer | $35,882 | $210,648 |
+| Sanitary sewer | $35,882 | $265,882 |
 | Storm drainage | $3,400 | not estimated |
 | Electrical and communications | $162,500 | $912,754 |
-| **Total** | **$555,863** | **$2,813,038 to $2,984,458** |
+| **Total** | **$555,863** | **$2,868,272 to $3,039,692** |
 
 ## How each quantity was found
 
@@ -36,8 +36,8 @@ Each workbook line keeps its Phase 1 rate. Its Phase 2 quantity comes from one o
 
 | Basis | Lines | Phase 2 amount | Share |
 |---|---|---:|---:|
-| **Measured** | Sidewalks and curbs by lot frontage. Water and sewer pipe, fittings, excavation, manholes, hydrants, ADA ramps, light poles and utility trenching by street length. Cut and fill by step 2's lot volumes. | $1,457,552 | 49% |
-| **One per home** | Insurance, clearing, pads, driveways, electrical and communication hookups. Transformers at Phase 1's 3 per 27 homes, rounded up to 17. | $1,155,200 | 39% |
+| **Measured** | Sidewalks and curbs by lot frontage. Water pipe, fittings, excavation, hydrants, ADA ramps, light poles and utility trenching by street length. Sewer pipe, manholes, excavation and parts from sheet 17's sewer network. Cut and fill by step 2's lot volumes. | $1,512,786 | 50% |
+| **One per home** | Insurance, clearing, pads, driveways, electrical and communication hookups. Transformers at Phase 1's 3 per 27 homes, rounded up to 17. | $1,155,200 | 38% |
 | **Benchmark** | Additional fill at Phase 1's per-home price. Asphalt as Phase 1's lump sum scaled by street length. Mobilization and the erosion-control plan once each. | $371,706 | 12% |
 
 The biggest benchmark is now **asphalt at $260,176**, which needs a paving area from the street design.
@@ -73,10 +73,17 @@ Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per
 | Street centreline within 15 m of the lots | 328.9 m | 1,901.6 m | 5.78 |
 | Lot frontage, lot boundary within 8 m of a centreline | 595.9 m | 3,348.8 m | 5.62 |
 | Traced sewer routes within 20 m of the lots, as a check | 316.6 m | 1,891.5 m | 5.97 |
+| Sheet 17 sewer runs serving the phase | 356.4 m, 8 manholes | 1,799.6 m, 33 manholes | 5.05 |
 
 - **Sidewalks and curbs.** Phase 1's measured frontage is 1,955 ft against the workbook's 1,872 ft, 4% higher because the measure also picks up the first metres of side lot lines. Phase 2 is scaled by the frontage ratio, so that bias cancels: 10,520 ft.
-- **Pipe.** Phase 1's water and sewer pipe are each 262 m against 328.9 m of street. Scaling by street length gives Phase 2 1,515 m of each. This assumes Phase 2 needs pipe along the same share of its streets.
-- **Counted items** (manholes, hydrants, ramps, light poles) are scaled the same way and rounded up. The water and sewer drawings govern the real counts.
+- **Water pipe.** Phase 1's water pipe is 262 m against 328.9 m of street. Scaling by street length gives Phase 2 1,515 m. This assumes Phase 2 needs pipe along the same share of its streets.
+- **Sewer.** Rows 32–37 take the network read from sheet 17 (see [utility layers](utility-layers.md)). A run serves the phase whose lots lie within 20 m of most of it, and of at least a quarter of it, so no run is counted twice.
+  - Phase 2's outlet run toward PR-132 (37 m) connects only to Phase 2's runs and counts for Phase 2.
+  - The east trunk to PR-132 (7 runs, 371 m) also carries the 37 east-section lots outside the deal, so it is kept apart.
+  - The 12.7 m unlabelled link is counted, to stay cautious.
+  - Pipe and detectable tape follow run length, and manholes the count: **1,800 m and 33 manholes**. Excavation, misc parts and air vents keep the workbook's amount per metre of its 262 m of pipe (181 m³, 24 parts and 1 vent), because the workbook gives no other basis for them.
+  - **Calibration.** Sheet 17 draws 356 m and 8 manholes past Phase 1's lots, against the workbook's 262 m and 4. The workbook therefore prices only part of what the drawing shows there. Phase 1's streets also serve east-section lots outside the deal, which may explain part of the gap. Phase 2's west section has no lots outside the deal, so its drawn runs are used in full.
+- **Counted items** (hydrants, ramps, light poles) are scaled by street length and rounded up. The water drawing governs the real hydrant count.
 
 ## Open items
 
@@ -89,7 +96,9 @@ Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per
    - **No second pond is drawn.** The catchments draining to Phase 2's outfalls total 21.4 acres on sheet 11, against 9.40 acres for the basin. Whether those outfalls need detention is for the engineer; the drawings do not say.
    - **Phase 2's quantities from sheet 12:** 15 inlets, a junction box, 2 outfall headwalls and 482 m of pipe (24 m of 18-inch, 124.5 m of 24-inch, 68 m of 30-inch, 253 m of 36-inch and 12 m of unread size). Pipe is ADS N-12 or equivalent, per the notes on sheet 14.
    - **Phase 1's workbook prices one inlet** and carries the pipe and its excavation at about $0. The line into the basin has 6 inlets and 212 m of pipe, but it drains the whole 64-lot east section, so Phase 1's share is not settled.
-3. **Traced pipe lengths.** Step 3 replaces street-length scaling with measured water and sewer routes and counts from the drawings. Sheet 17's sewer network is now read (48 manholes and 2,527 m of main for the whole site; see [utility layers](utility-layers.md)) but not yet used here. Water, from sheet 18, is still to come.
+3. **Traced pipe lengths.** The sewer now comes from sheet 17's network (see [Measurements](#measurements)). Still open:
+   - Water, from sheet 18, once its fit is confirmed.
+   - Phase 1's sewer budget: the workbook prices 262 m and 4 manholes, but sheet 17 draws 356 m and 8 past its lots, plus the 371 m east trunk it shares with the rest of the east section.
 4. **The Phase 1 workbook's open items** from the site cost intake carry over:
    - 26 pads priced for 27 homes. Phase 2 uses one per home.
    - Near-zero prices.

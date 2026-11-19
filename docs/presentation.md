@@ -60,7 +60,7 @@ The summary now runs as follows:
 3. **Sanitary sewer (sheet 17).** Step 3's network summary: 48 manholes and 48 runs (2,527 m), how many printed lengths and slopes agree, and the 13 runs marked for the engineer. Labelled as the planned network drawn in February 2014, not field verified.
 4. **Money.** Unchanged: the workbook loan peaks first. The phase-block figure stays a screening figure, "not a loan or equity requirement".
 5. **Phase 2 site estimate (screening estimate).** From `scripts/data/site-estimate.json`:
-   - The range, $2,813,038 to $2,984,458 ($18,629 to $19,765 per home). Right beside it: "This leaves out hauling Phase 2's surplus cut and 7 other items listed below."
+   - The range, $2,868,272 to $3,039,692 ($18,995 to $20,130 per home), including the sheet 17 sewer takeoff at the Phase 1 site workbook rates. Right beside it: "This leaves out hauling Phase 2's surplus cut and 7 other items listed below."
    - The budget, with its source: the Phase 2 cash-flow workbook (`Cash_Flow_Projection_-_Phase_2_151_units__Dec_2026_start.xlsx`) budgets $3,095,500 for site improvements ($20,500 per lot). The summary says the two are not yet comparable like for like, because the estimate leaves those items out. It doesn't price the hauling, because no record gives a rate for it.
    - The record's own note on why it is a range.
    - Items not yet estimated, named as in the record: "Retention Pond" and "Pocetos de 4.5 (H)".
