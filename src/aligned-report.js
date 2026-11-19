@@ -47,6 +47,29 @@ function earthworkStatusSentence(earthwork) {
     : EARTHWORK_PENDING_TEXT;
 }
 
+/** @returns {string} how a lot's pad compares with the elevations printed on grading sheet 4 */
+function lotSheet4Note(comparison, lot) {
+  const record = comparison?.lots?.find((item) => item.lot === lot);
+  if (!record || record.difference_m === null) return 'This lot could not be compared with grading sheet 4.';
+  const printed = `Sheet 4 prints about ${twoDecimals(record.sheet_grade_m)} m around this home.`;
+  const gap = twoDecimals(Math.abs(record.difference_m));
+  const outcome = { agrees: `The pad is within ${comparison.agreement_limit_m} m of that.`,
+    pad_higher: `The pad is ${gap} m higher.`, pad_lower: `The pad is ${gap} m lower.` }[record.status];
+  const coverage = record.surrounds_home ? '' : ' Printed elevations lie on one side of the home only.';
+  return `${printed} ${outcome}${coverage}`;
+}
+
+/** @returns {string} site totals for the data panel */
+function earthworkPanelHtml(earthwork, comparison) {
+  if (earthwork?.status !== EARTHWORK_READY_STATUS) return `<p>${EARTHWORK_PENDING_TEXT}</p>`;
+  const { site } = earthwork.totals_m3;
+  const volumes = `<p><b>Screening earthwork:</b> cut ≈ ${wholeNumber(site.cut)} m³ and fill ≈ ${wholeNumber(site.fill)} m³ across the lots, from ${escapeHtml(earthwork.dem.resolution_m)} m lidar terrain. This is not a grading design.</p>`;
+  if (!comparison) return volumes;
+  const { counts } = comparison.summary;
+  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  return `${volumes}<p><b>Grading sheet 4:</b> ${counts.agrees} of ${total} pads are within ${comparison.agreement_limit_m} m of the printed elevations. ${counts.pad_higher} are higher and ${counts.pad_lower} are lower.</p>`;
+}
+
 /** @returns {string} text appended to the map readout */
 function lotEarthworkReadout(earthwork, lot) {
   const record = lotEarthwork(earthwork, lot);
@@ -108,11 +131,15 @@ ul{margin:4px 0;padding-left:15px}
 function summaryFigures(model) {
   const { access, placed } = model.homes;
   const figure = (label, value) => `<div class="figure"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
-  return figure('Recovered lots', model.phases.reduce((sum, phase) => sum + phase.lots, 0))
+  const { earthwork } = model;
+  const earthworkValue = earthwork?.status === EARTHWORK_READY_STATUS
+    ? `${wholeNumber(earthwork.totals_m3.site.cut)} / ${wholeNumber(earthwork.totals_m3.site.fill)} m³`
+    : 'Not calculated';
+  return figure('Recovered lots and concept homes', placed)
     + model.phases.map((phase) => figure(`Phase ${phase.phase} recovered area`, `${wholeNumber(phase.recoveredM2)} m²`)).join('')
     + figure('Parcel, survey of record', `${wholeNumber(model.parcelAreaM2)} m²`)
-    + figure('Concept homes placed', placed)
-    + figure('Driveways reaching a street', `${access.clear} of ${placed}`);
+    + figure('Driveways reaching a street', `${access.clear} of ${placed}`)
+    + figure('Screening cut / fill', earthworkValue);
 }
 
 function placementSection(model) {
@@ -137,9 +164,27 @@ function earthworkSection(earthwork) {
   const row = (label, totals) => `<tr><td>${label}</td><td>${wholeNumber(totals.cut)}</td><td>${wholeNumber(totals.fill)}</td><td>${wholeNumber(totals.fill - totals.cut)}</td></tr>`;
   const list = (items) => items.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
   const { totals_m3: totals, dem } = earthwork;
-  return `<h2>Pads and earthwork (screening estimate)</h2><table><thead><tr><th>Area</th><th>Cut m³</th><th>Fill m³</th><th>Net fill m³</th></tr></thead><tbody>${row('Phase 1', totals.phase_1)}${row('Phase 2', totals.phase_2)}${row('<b>Site</b>', totals.site)}</tbody></table>
-<p>${escapeHtml(earthwork.method)} Terrain: ${escapeHtml(dem.source)}, ${escapeHtml(dem.resolution_m)} m grid.</p>
+  const gaps = (dem.control_checks ?? []).map((check) => Math.abs(check.difference_m));
+  const stations = gaps.length
+    ? ` At ${gaps.length} survey stations the lidar differs from the surveyed elevation by ${twoDecimals(Math.min(...gaps))} to ${twoDecimals(Math.max(...gaps))} m.`
+    : '';
+  const acquired = dem.acquired ? `, acquired ${escapeHtml(dem.acquired)}` : '';
+  return `<h2>Pads and earthwork (screening estimate)</h2><table><thead><tr><th>Area</th><th>Cut m³</th><th>Fill m³</th><th>Fill minus cut m³</th></tr></thead><tbody>${row('Phase 1', totals.phase_1)}${row('Phase 2', totals.phase_2)}${row('<b>Site</b>', totals.site)}</tbody></table>
+<p>${escapeHtml(earthwork.method)} Terrain: ${escapeHtml(dem.source)}, ${escapeHtml(dem.resolution_m)} m grid${acquired}.${stations}</p>
 <ul>${list(earthwork.assumptions)}${list(earthwork.exclusions)}</ul>`;
+}
+
+function sheet4Section(comparison) {
+  if (!comparison) return '';
+  const { summary, agreement_limit_m: limit } = comparison;
+  const { counts } = summary;
+  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  const largest = summary.largest.slice(0, 5).map((item) => `lot ${escapeHtml(item.lot)} (${item.difference_m > 0 ? '+' : ''}${twoDecimals(item.difference_m)} m)`).join(', ');
+  const setAside = summary.labels_set_aside.map((label) => `<li>Printed label read as ${escapeHtml(label.printed_as_read)} was not used${label.lots.length ? ` (beside lots ${label.lots.map(escapeHtml).join(', ')})` : ''}. ${escapeHtml(label.reason)}</li>`).join('');
+  const limits = comparison.limits.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  return `<h2>Comparison with grading sheet 4</h2><p><b>${counts.agrees} of ${total}</b> pads are within ${limit} m of the elevations printed around them. ${counts.pad_higher} pads are higher and ${counts.pad_lower} are lower. The median pad is ${twoDecimals(Math.abs(summary.median_difference_m))} m ${summary.median_difference_m < 0 ? 'below' : 'above'} the sheet. Largest differences: ${largest}.</p>
+<p>${escapeHtml(comparison.method)} ${summary.labels_read} printed elevations were read. On ${summary.home_not_surrounded_by_labels.length} lots they lie on one side of the home only.</p>
+<ul>${setAside}${limits}</ul>`;
 }
 
 function moneySection(money) {
@@ -156,7 +201,11 @@ function lotRows(model) {
       ? `<td>${twoDecimals(record.pad_elevation_m)}</td><td>${wholeNumber(record.cut_m3)}</td><td>${wholeNumber(record.fill_m3)}</td>`
       : '<td>n/c</td><td>n/c</td><td>n/c</td>';
     const label = drivewayLabel(lot.access);
-    return `<tr><td>${escapeHtml(lot.lot)}${lot.review ? ' *' : ''}</td><td>${escapeHtml(lot.phase)}</td><td>${escapeHtml(lot.block)}</td><td>${twoDecimals(lot.printedM2)}</td><td>${twoDecimals(lot.recoveredM2)}</td><td class="text">${escapeHtml(lot.street ?? 'None')}</td><td>${lot.sideClearanceM?.toFixed(2) ?? 'n/a'}</td><td${label === 'Clear' ? '' : ' class="review"'}>${label}</td>${cells}</tr>`;
+    const compared = model.sheet4?.lots.find((item) => item.lot === lot.lot);
+    const sheetCells = compared?.difference_m != null
+      ? `<td>${twoDecimals(compared.sheet_grade_m)}</td><td>${twoDecimals(compared.difference_m)}</td>`
+      : '<td>n/c</td><td>n/c</td>';
+    return `<tr><td>${escapeHtml(lot.lot)}${lot.review ? ' *' : ''}</td><td>${escapeHtml(lot.phase)}</td><td>${escapeHtml(lot.block)}</td><td>${twoDecimals(lot.printedM2)}</td><td>${twoDecimals(lot.recoveredM2)}</td><td class="text">${escapeHtml(lot.street ?? 'None')}</td><td>${lot.sideClearanceM?.toFixed(2) ?? 'n/a'}</td><td${label === 'Clear' ? '' : ' class="review"'}>${label}</td>${cells}${sheetCells}</tr>`;
   }).join('');
 }
 
@@ -179,7 +228,7 @@ function alignedSummaryHtml(model) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Sagrado Corazón II: recovered lot summary</title><style>${summaryStyles()}</style></head><body>
 <header><div class="kicker">Site planning summary · ${escapeHtml(model.generatedOn)}</div><h1>Urb. Sagrado Corazón II</h1><div>Peñuelas, Puerto Rico · 178 proposed homes on the lots recovered from the engineer's sheet 3</div></header>
 <section class="lead"><img src="${escapeHtml(model.image)}" alt="Current 3D view of the recovered lots"><div class="figures">${summaryFigures(model)}</div></section>
-${placementSection(model)}${earthworkSection(model.earthwork)}${moneySection(model.money)}${accuracySection(model)}
-<h2>All lots</h2><table><thead><tr><th>Lot</th><th>Ph</th><th>Block</th><th>Printed m²</th><th>Recovered m²</th><th class="text">Street</th><th>Side m</th><th>Driveway</th><th>Pad m</th><th>Cut m³</th><th>Fill m³</th></tr></thead><tbody>${lotRows(model)}</tbody></table>
+${placementSection(model)}${earthworkSection(model.earthwork)}${sheet4Section(model.sheet4)}${moneySection(model.money)}${accuracySection(model)}
+<h2>All lots</h2><table><thead><tr><th>Lot</th><th>Ph</th><th>Block</th><th>Printed m²</th><th>Recovered m²</th><th class="text">Street</th><th>Side m</th><th>Driveway</th><th>Pad m</th><th>Cut m³</th><th>Fill m³</th><th>Sheet 4 m</th><th>Pad − sheet m</th></tr></thead><tbody>${lotRows(model)}</tbody></table>
 <p>* Geometry or orientation review. n/c: not calculated.</p></body></html>`;
 }
