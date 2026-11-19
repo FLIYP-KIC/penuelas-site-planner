@@ -1,5 +1,6 @@
 """Guard the Phase 2 site estimate: Phase 1 reproduces, each line keeps its basis, measurements are calibrated."""
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -52,9 +53,28 @@ class SiteEstimateTests(unittest.TestCase):
         street = measured['2']['street_m'] / measured['1']['street_m']
         for row in (17, 18):
             self.assertAlmostEqual(self.rows[row]['phase2_quantity'], 1872 * frontage, delta=0.01)
-        for row in (24, 29, 33, 34):
+        for row in (24, 29):
             self.assertAlmostEqual(self.rows[row]['phase2_quantity'], 262 * street, delta=0.01)
-        self.assertEqual(self.rows[32]['phase2_quantity'], 24)  # 4 manholes per 262 m, rounded up
+
+    def test_sewer_lines_follow_the_sheet_17_network(self):
+        sewer = self.record['sewer_network']
+        pipe = sewer['2']['pipe_m']
+        self.assertTrue(all(self.rows[row]['basis'] == 'sewer network' for row in range(32, 38)))
+        self.assertEqual(self.rows[32]['phase2_quantity'], sewer['2']['manholes'])
+        for row in (33, 34):
+            self.assertEqual(self.rows[row]['phase2_quantity'], pipe)
+        # excavation, misc parts and air vents keep the workbook's amount per metre of its 262 m of pipe
+        self.assertAlmostEqual(self.rows[35]['phase2_quantity'], 181 * pipe / 262, delta=0.01)
+        self.assertEqual(self.rows[36]['phase2_quantity'], math.ceil(24 * pipe / 262))
+        self.assertEqual(self.rows[37]['phase2_quantity'], math.ceil(pipe / 262))
+
+    def test_each_sewer_run_is_counted_once(self):
+        sewer = self.record['sewer_network']
+        network = json.loads((ROOT / site_estimate.SEWER).read_text(encoding='utf-8'))
+        drawn = sum(run['measured_m'] for run in network['runs'])
+        self.assertAlmostEqual(sewer['1']['pipe_m'] + sewer['2']['pipe_m'] + sewer['east_trunk_m'], drawn, delta=0.3)
+        self.assertEqual(sewer['1']['runs'] + sewer['2']['runs'], 41)  # the other 7 runs are the east trunk
+        self.assertEqual((sewer['2']['runs'], sewer['2']['manholes'], sewer['2']['unlabelled_m']), (34, 33, 12.7))
 
     def test_cut_and_fill_uses_step_2_volumes_at_the_phase_1_rate(self):
         earth = json.loads((ROOT / site_estimate.EARTHWORK).read_text(encoding='utf-8'))['totals_m3']
@@ -89,6 +109,11 @@ class SiteEstimateTests(unittest.TestCase):
         self.assertLess(abs(checks['phase1_frontage_ft'] / checks['phase1_workbook_sidewalk_ft'] - 1), 0.05)
         # The traced sewer routes scale like the streets.
         self.assertLess(abs(checks['sewer_trace_ratio'] / ratios['street length'] - 1), 0.05)
+        # Sheet 17 draws more sewer past Phase 1's lots than the workbook prices: 356 m and 8 manholes
+        # against 262 m and 4. Phase 1's streets also serve east-section lots outside the deal.
+        self.assertEqual((checks['phase1_workbook_sewer_m'], checks['phase1_workbook_manholes']), (262, 4))
+        self.assertGreater(checks['phase1_drawn_sewer_m'], checks['phase1_workbook_sewer_m'])
+        self.assertGreater(checks['phase1_drawn_manholes'], checks['phase1_workbook_manholes'])
         measured = self.record['measured']
         self.assertEqual((measured['1']['lots'], measured['2']['lots']), (27, 151))
 
