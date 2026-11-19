@@ -13,6 +13,8 @@ from shapely.affinity import rotate
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points
 
+from driveway_access import DRIVEWAY_WIDTH_M, check_driveway, summarise_access
+
 ROOT = Path(__file__).resolve().parents[1]
 FRONT_ALLOWANCE = 3.5  # inherited handoff assumption, pending plan-rule verification
 WIDTH, FRONT, REAR = 8.14, 8.51, 8.53  # roof + carport bounding envelope
@@ -28,12 +30,13 @@ SQUARE_LOT_ASPECT = 1.15  # below this a lot has no meaningful long side
 SAME_ROW_DEG = 30  # neighbours facing within this angle are treated as one row
 MIN_SHARED_EDGE_M = 6.0  # lots sharing at least this much boundary are neighbours
 NEIGHBOUR_GAP_M = 0.5
-ROTATION_SEARCH_DEG = (0, -5, 5, -10, 10, -15, 15, -25, 25)
+ROTATION_SEARCH_DEG = (0, -5, 5, -10, 10, -15, 15, -25, 25, -30, 30)
 WEDGE_SEARCH_DEG = (0, -5, 5, -10, 10, -15, 15)  # around the line from the lot's centre to its frontage
 ORIENTATION_REVIEW_DEG = 15  # turned further than this from the frontage, the placement needs review
 GRID_M = 0.25
 # Layout preferences for a tidy concept plan. They are not setback rules.
 TARGET_SIDE_CLEARANCE_M = 1.5  # keep this far off the side lot lines when the lot allows
+MIN_SIDE_CLEARANCE_M = 1.0  # below this, shift or turn the home if that opens up more room
 MAX_SETBACK_SHIFT_M = 5.0  # how far behind the most forward position a home may move to do so
 EDGE_MARGIN_M = 0.05
 
@@ -194,11 +197,8 @@ def side_clearance(local, x, z):
     return min(side.distance(local.exterior) for side in sides)
 
 
-def position_in_lot(local, allowance, span=None):
-    """The most forward position with comfortable side clearance, else the roomiest one nearby.
-
-    With a span, the home's centre line must meet the street frontage that lies across that range.
-    """
+def search_positions(local, allowance, span, use_roomiest):
+    """The most forward position with comfortable side clearance, else the roomiest one nearby."""
     lo_x, lo_z, hi_x, hi_z = local.bounds
     best, first_z = None, None
     for z in grid(lo_z+FRONT+allowance+EDGE_MARGIN_M, hi_z-REAR-EDGE_MARGIN_M):
@@ -212,12 +212,25 @@ def position_in_lot(local, allowance, span=None):
         first_z = z if first_z is None else first_z
         middle = (fits[0]+fits[-1])/2
         x = min(fits, key=lambda value: abs(value-middle))
+        if use_roomiest:
+            x = max(fits, key=lambda value: (round(side_clearance(local, value, z), 6), -abs(value-middle)))
         clearance = side_clearance(local, x, z)
         if clearance >= TARGET_SIDE_CLEARANCE_M:
             return x, z
         if best is None or clearance > best[0]+1e-9:
             best = (clearance, x, z)
     return None if best is None else best[1:]
+
+
+def position_in_lot(local, allowance, span=None):
+    """Centre the home between the side lines, moving off-centre only if that leaves under a metre.
+
+    With a span, the home's centre line must meet the street frontage that lies across that range.
+    """
+    centred = search_positions(local, allowance, span, use_roomiest=False)
+    if centred is None or side_clearance(local, *centred) >= MIN_SIDE_CLEARANCE_M:
+        return centred
+    return search_positions(local, allowance, span, use_roomiest=True)
 
 
 def placement_attempts(polygon, frontage):
@@ -237,31 +250,49 @@ def placement_attempts(polygon, frontage):
     return square_on+along_lot+anywhere
 
 
+def try_placement(polygon, frontage, attempt, allowance, origin):
+    """The placement for one rotation, or None when the envelope does not fit at that angle."""
+    trial, offset, must_meet = attempt
+    local = rotate(polygon, math.degrees(trial), origin=origin)
+    span = None
+    if must_meet:
+        if 'ends' not in frontage:
+            return None
+        span = sorted(rotate(Point(end), math.degrees(trial), origin=origin).x for end in frontage['ends'])
+    spot = position_in_lot(local, allowance, span)
+    if spot is None:
+        return None
+    x, z = spot
+    point = rotate(Point(x, z), -math.degrees(trial), origin=origin)
+    footprint = rotate(box(x-WIDTH/2, z-FRONT, x+WIDTH/2, z+REAR), -math.degrees(trial), origin=origin)
+    return {'status': 'placed', 'street': frontage['street'], 'x': point.x, 'z': point.y, 'angle': trial,
+            'orientation_offset_deg': offset, 'front_allowance_m': allowance,
+            'frontage_m': round(frontage['length_m'], 1),
+            'frontage_review': abs(offset) > ORIENTATION_REVIEW_DEG,
+            'side_clearance_m': round(side_clearance(local, x, z), 2),
+            'envelope': [list(corner) for corner in list(footprint.exterior.coords)[:-1]],
+            'outside_lot_m2': round(footprint.difference(polygon).area, 6)}
+
+
 def fit_home(polygon, frontage, front_allowance=FRONT_ALLOWANCE):
-    """Place the envelope square to the frontage, turning it only if the lot requires."""
+    """Place the envelope square to the frontage, turning it only as far as the lot requires.
+
+    A turn is taken to fit the lot, or to keep a metre from the side lot lines while the home's
+    centre line still meets the frontage. Without either, the squarest fit stands.
+    """
     center = polygon.representative_point()
     origin = (center.x, center.y)
     for allowance in (front_allowance, 0):
-        for trial, offset, must_meet in placement_attempts(polygon, frontage):
-            local = rotate(polygon, math.degrees(trial), origin=origin)
-            span = None
-            if must_meet:
-                if 'ends' not in frontage:
-                    continue
-                span = sorted(rotate(Point(end), math.degrees(trial), origin=origin).x for end in frontage['ends'])
-            spot = position_in_lot(local, allowance, span)
-            if spot is None:
+        squarest = None
+        for attempt in placement_attempts(polygon, frontage):
+            placed = try_placement(polygon, frontage, attempt, allowance, origin)
+            if placed is None:
                 continue
-            x, z = spot
-            point = rotate(Point(x, z), -math.degrees(trial), origin=origin)
-            footprint = rotate(box(x-WIDTH/2, z-FRONT, x+WIDTH/2, z+REAR), -math.degrees(trial), origin=origin)
-            return {'status': 'placed', 'street': frontage['street'], 'x': point.x, 'z': point.y, 'angle': trial,
-                    'orientation_offset_deg': offset, 'front_allowance_m': allowance,
-                    'frontage_m': round(frontage['length_m'], 1),
-                    'frontage_review': abs(offset) > ORIENTATION_REVIEW_DEG,
-                    'side_clearance_m': round(side_clearance(local, x, z), 2),
-                    'envelope': [list(corner) for corner in list(footprint.exterior.coords)[:-1]],
-                    'outside_lot_m2': round(footprint.difference(polygon).area, 6)}
+            if attempt[2] and placed['side_clearance_m'] >= MIN_SIDE_CLEARANCE_M:
+                return placed
+            squarest = squarest or placed
+        if squarest:
+            return squarest
     return {'status': 'unplaced', 'street': frontage['street'],
             'reason': 'No envelope fits this lot within the searched rotations.'}
 
@@ -293,6 +324,20 @@ def frontages_by_lot(polygons, streets):
     return ranked
 
 
+def lots_under_side_clearance(homes):
+    return [h['lot'] for h in homes if h['status']=='placed' and h['side_clearance_m']<MIN_SIDE_CLEARANCE_M]
+
+
+def access_for(home, polygons, street_lines):
+    """Check the driveway running forward from the front edge of this home's carport."""
+    direction=front_direction(home['angle'])
+    start=(home['x']+direction[0]*FRONT,home['z']+direction[1]*FRONT)
+    lot=polygons[home['lot']]
+    neighbours=[shape for number,shape in polygons.items()
+                if number!=home['lot'] and shape.distance(lot)<=FRONTAGE_REACH_M]
+    return check_driveway(start,direction,lot,neighbours,home['street'],street_lines[home['street']])
+
+
 def build(root=ROOT):
     data = json.loads((root/'src/data/registered_candidates.json').read_text())
     meta = json.loads((root/'src/data/meta.json').read_text())
@@ -301,21 +346,24 @@ def build(root=ROOT):
     shapes={}
     polygons={lot['lot']:Polygon([to_xy(*p,meta) for p in lot['poly']]) for lot in data['lots']}
     ranked=frontages_by_lot(polygons,streets)
+    street_lines=dict(streets)
     for lot in data['lots']:
         result=place_on_lot(polygons[lot['lot']],ranked[lot['lot']])
         result.update(lot=lot['lot'],phase=lot['phase'],geometry_review=lot['flags'])
         if result['status']=='placed':
             result['lat'],result['lon']=to_ll(result['x'],result['z'],meta)
             shapes[lot['lot']]=Polygon(result['envelope'])
+            result['access']=access_for(result,polygons,street_lines)
         homes.append(result)
     overlaps=[{'lots':[a,b],'area_m2':round(shapes[a].intersection(shapes[b]).area,4)} for a in shapes for b in shapes if a<b and shapes[a].intersection(shapes[b]).area>.01]
     if overlaps:raise ValueError(f'Home envelopes overlap: {overlaps}')
-    files=['src/data/registered_candidates.json','src/data/meta.json','scripts/place_aligned_homes.py']
+    files=['src/data/registered_candidates.json','src/data/meta.json','scripts/place_aligned_homes.py','scripts/driveway_access.py']
     return {'assumptions':{'front_allowance_m':FRONT_ALLOWANCE,'envelope_width_m':WIDTH,'envelope_depth_m':FRONT+REAR,
                           'orientation_review_deg':ORIENTATION_REVIEW_DEG,
-                          'status':'Conceptual placement facing each lot\'s street frontage, using the inherited 3.5 m front allowance. Setback rules, driveway access and design grading need review.'},
+                          'driveway_lane_width_m':DRIVEWAY_WIDTH_M,
+                          'status':'Conceptual placement facing each lot\'s street frontage, using the 3.5 m front allowance the owner accepted as a planning assumption. Driveway access is a geometric screening. Legal setbacks, driveway rules and design grading are not verified.'},
             'source_sha256':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},
-            'summary':{'placed':len(shapes),'unplaced':[h['lot'] for h in homes if h['status']!='placed'],'front_allowance_review':[h['lot'] for h in homes if h.get('front_allowance_m')==0], 'orientation_review':[h['lot'] for h in homes if h.get('frontage_review')], 'overlapping_pairs':len(overlaps)},'homes':homes}
+            'summary':{'placed':len(shapes),'unplaced':[h['lot'] for h in homes if h['status']!='placed'],'front_allowance_review':[h['lot'] for h in homes if h.get('front_allowance_m')==0], 'orientation_review':[h['lot'] for h in homes if h.get('frontage_review')], 'overlapping_pairs':len(overlaps),'side_clearance_under_1m':lots_under_side_clearance(homes),'access':summarise_access([h for h in homes if h['status']=='placed'])},'homes':homes}
 
 
 if __name__=='__main__':

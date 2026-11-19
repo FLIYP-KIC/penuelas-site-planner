@@ -10,8 +10,9 @@ from shapely.affinity import rotate, translate
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from place_aligned_homes import (FRONT, FRONT_ALLOWANCE, ORIENTATION_REVIEW_DEG, REAR, TARGET_SIDE_CLEARANCE_M, WIDTH,
-                                 choose_frontage, fit_home, follow_row, front_direction, street_frontages, to_xy)
+from place_aligned_homes import (FRONT, FRONT_ALLOWANCE, MIN_SIDE_CLEARANCE_M, ORIENTATION_REVIEW_DEG, REAR,
+                                 TARGET_SIDE_CLEARANCE_M, WIDTH, choose_frontage, fit_home, follow_row,
+                                 front_direction, lots_under_side_clearance, street_frontages, to_xy)
 
 
 # Viewer frame: x points east and z points south, so a street at larger z lies south of a lot.
@@ -79,6 +80,18 @@ class AlignedHomeTests(unittest.TestCase):
         for home in self.data['homes']:
             self.assertGreaterEqual(home['frontage_m'],4,home['lot'])
             self.assertTrue(home['street'],home['lot'])
+
+    def test_every_home_keeps_a_metre_from_its_side_lot_lines(self):
+        tight=[h['lot'] for h in self.data['homes'] if h['side_clearance_m']<MIN_SIDE_CLEARANCE_M]
+        self.assertEqual(tight,self.data['summary']['side_clearance_under_1m'])
+        self.assertEqual(tight,[])
+
+    def test_an_unplaced_home_is_not_counted_as_a_tight_home(self):
+        self.assertEqual(lots_under_side_clearance([{'lot':1,'status':'unplaced'},{'lot':2,'status':'placed','side_clearance_m':.5}]),[2])
+
+    def test_lots_that_could_stay_square_to_their_frontage_do(self):
+        square={h['lot']:h['orientation_offset_deg'] for h in self.data['homes'] if h['lot'] in (181,183)}
+        self.assertEqual(square,{181:0,183:0})
 
 
 class FrontageTests(unittest.TestCase):
@@ -188,3 +201,17 @@ class FitTests(unittest.TestCase):
 
     def test_square_on_fit_is_preferred_over_a_rotated_one(self):
         self.assertEqual(self.fitted()['orientation_offset_deg'],0)
+
+    def test_home_turns_a_little_when_square_on_leaves_under_a_metre_to_the_side_lines(self):
+        # The side lines lean 4 degrees, so a home set parallel to them has more room.
+        lean=30*math.tan(math.radians(4))
+        leaning=Polygon([(lean,0),(lean+10.5,0),(10.5,30),(0,30)])
+        home=fit_home(leaning,{'normal':SOUTH,'length_m':10.5,'street':'Calle','ends':((0,30),(10.5,30))})
+        self.assertTrue(0<abs(home['orientation_offset_deg'])<=5,home['orientation_offset_deg'])
+        self.assertGreaterEqual(home['side_clearance_m'],MIN_SIDE_CLEARANCE_M)
+
+    def test_home_stays_square_when_turning_cannot_clear_a_metre(self):
+        narrow=lot_box(0,0,width=9.5,depth=30)
+        home=fit_home(narrow,{'normal':SOUTH,'length_m':9.5,'street':'Calle','ends':((0,30),(9.5,30))})
+        self.assertEqual(home['orientation_offset_deg'],0)
+        self.assertLess(home['side_clearance_m'],MIN_SIDE_CLEARANCE_M)
