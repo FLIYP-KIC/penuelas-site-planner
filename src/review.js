@@ -3,6 +3,7 @@ const PLANINFRA=@@FILE:src/data/planinfra.json@@;
 const PLAN_SHEETS=@@FILE:src/data/plan_sheets.json@@;
 const AUDITED_LOTS=@@FILE:src/data/audited_lots.json@@;
 const SEWER_NETWORK=@@FILE:scripts/data/sewer-network.json@@;
+const STORM_NETWORK=@@FILE:scripts/data/storm-network.json@@;
 const byAudit=new Map(AUDITED_LOTS.map(l=>[l.lot,l]));
 const lotByNumber=new Map(LOTS.map(l=>[l.lot,l]));
 /* Area-difference bands, in percent of the plan-table area. */
@@ -23,7 +24,7 @@ function lotOpacity(isOutline,dim,audit,selected){
  if(dim)return LOT_OPACITY.fillDimmed;
  return selected?LOT_OPACITY.fillSelected:audit?LOT_OPACITY.fillAudit:LOT_OPACITY.fill;
 }
-const infraGroups={street:new THREE.Group(),sewer:new THREE.Group(),area:new THREE.Group()};
+const infraGroups={street:new THREE.Group(),sewer:new THREE.Group(),storm:new THREE.Group(),area:new THREE.Group()};
 Object.values(infraGroups).forEach(g=>scene.add(g));
 function terrainPoint(lat,lon,lift){const xz=lonLatToXZ(lon,lat);return new THREE.Vector3(xz[0],(elevAt(lon,lat)-EMIN)*exVal()+lift,xz[1]);}
 function drawInfrastructure(){
@@ -36,7 +37,7 @@ function drawInfrastructure(){
    for(let j=0;j<steps;j++){let t=j/steps;pts.push(terrainPoint(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,f.kind==='street'?2.1:3.3));}
   }
   pts.push(terrainPoint(...coords[coords.length-1],f.kind==='street'?2.1:3.3));
-  const col=f.color??(f.kind==='street'?0xe2d3b7:f.kind==='sewer'?0xf472b6:0x78dac6);
+  const col=f.color??(f.kind==='street'?0xe2d3b7:f.kind==='sewer'?0xf472b6:f.kind==='storm'?0x38bdf8:0x78dac6);
   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,depthTest:false,transparent:true,opacity:.9}));line.renderOrder=5;infraGroups[f.kind].add(line);
   if(f.width){
    const vs=[],w=f.width/2;
@@ -58,6 +59,7 @@ drawInfrastructure();exEl.addEventListener('input',drawInfrastructure);
 function syncReviewLayers(){
  infraGroups.street.visible=document.getElementById('reviewRoads').checked;
  infraGroups.sewer.visible=document.getElementById('reviewSewer').checked;
+ infraGroups.storm.visible=document.getElementById('reviewStorm').checked;
  infraGroups.area.visible=document.getElementById('reviewAreas').checked;
  pinGroup.visible=document.getElementById('reviewPins').checked;
  const audit=document.getElementById('reviewAudit').checked;
@@ -80,7 +82,7 @@ function updateLotLabels(){
  });
 }
 controls.addEventListener('change',updateLotLabels);
-['reviewRoads','reviewSewer','reviewAreas','reviewPins','reviewAudit','reviewNumbers'].forEach(id=>document.getElementById(id).onchange=syncReviewLayers);
+['reviewRoads','reviewSewer','reviewStorm','reviewAreas','reviewPins','reviewAudit','reviewNumbers'].forEach(id=>document.getElementById(id).onchange=syncReviewLayers);
 const originalApplyVis=applyVis;applyVis=function(){originalApplyVis();syncReviewLayers();};window.__applyVis=applyVis;
 const originalShowLot=showLotCard;
 showLotCard=function(L){
@@ -109,7 +111,6 @@ layerCars=false;layerTrees=false;layerStk=false;layerHomes=false;
 ['layCars','layTrees','layStickers','layHomes'].forEach(id=>document.getElementById(id).checked=false);
 document.getElementById('ex').value='1';document.getElementById('ex').dispatchEvent(new Event('input'));
 syncReviewLayers();applyVis();
-document.getElementById('planCamera').onclick=()=>{controls.autoRotate=false;camera.position.set(site.x,1100,site.z+.01);controls.target.set(site.x,0,site.z);controls.update();};
 
 document.getElementById('togglePanel').onclick=function(){const closed=document.body.classList.toggle('panelClosed');this.textContent=closed?'Show panel':'Hide panel';};
 document.getElementById('toggleLayers').onclick=function(){const closed=document.getElementById('layers').classList.toggle('layersClosed');this.textContent=closed?'Show layers':'Hide layers';};

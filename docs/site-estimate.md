@@ -12,8 +12,8 @@ Prepared November 19, 2026 for step 4 of the [roadmap](roadmap.md). It prices si
 The range comes from cut and fill alone, priced per home at the low end and by volume at the high end. No source prices cut and fill separately, so neither end is confirmed. See [cut and fill](#cut-and-fill-from-step-2s-volumes).
 
 **Left out** because they can't be priced from what is on hand:
-- Storm drainage.
-- Any Phase 2 retention pond.
+- Storm drainage. Sheet 12 is now read, but its quantities are not priced here (see open item 2).
+- Any Phase 2 retention pond. None is drawn.
 - The 112.7 m shared water approach from the PS102 connection toward PR-132.
 - Items the Phase 1 workbook prices at about $0: materials, demobilization, the water tapping, and the storm pipe and its excavation.
 - Hauling Phase 2's surplus earth: its lots have about 69,500 m³ more cut than fill, and Phase 1 has no line for hauling.
@@ -95,7 +95,11 @@ Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per
    - A contractor rate for cut and one for fill. These would replace the range.
    - Street and common-area earthwork, hauling Phase 2's surplus cut, and whether Phase 2 needs any imported fill.
    - The sheet 4 datum and the stacked-pair question. When the engineer answers, regenerate the earthwork and then this estimate, in the order given under [Reproduce](earthwork-review.md#reproduce) in the earthwork review.
-2. **Storm drainage and retention.** Phase 1 prices one inlet and carries the storm pipe at about $0. The one retention basin on the plan lies beside Phase 1, 18 m from its lots and 188 m from Phase 2's. The stormwater sheet decides whether Phase 2 needs its own.
+2. **Storm drainage and retention.** The stormwater sheet is now read (see [utility layers](utility-layers.md#6-where-the-storm-water-goes)).
+   - **Phase 2 does not drain to the retention basin.** Its streets drain to two outfalls of their own, one at PR-132 and one east of the entrance road. Only the line that takes Phase 1's runoff reaches the basin.
+   - **No second pond is drawn.** The catchments draining to Phase 2's outfalls total 21.4 acres on sheet 11, against 9.40 acres for the basin. Whether those outfalls need detention is for the engineer; the drawings do not say.
+   - **Phase 2's quantities from sheet 12:** 15 inlets, a junction box, 2 outfall headwalls and 482 m of pipe (24 m of 18-inch, 124.5 m of 24-inch, 68 m of 30-inch, 253 m of 36-inch and 12 m of unread size). Pipe is ADS N-12 or equivalent, per the notes on sheet 14.
+   - **Phase 1's workbook prices one inlet** and carries the pipe and its excavation at about $0. The line into the basin has 6 inlets and 212 m of pipe, but it drains the whole 64-lot east section, so Phase 1's share is not settled.
 3. **Traced pipe lengths.** Measurements now come from sheets 17 and 18 (see [Measurements](#measurements)). Still open:
    - Phase allocation for the 112.7 m shared water approach and pricing for the tapping.
    - Phase 1's sewer budget: the workbook prices 262 m and 4 manholes, but sheet 17 draws 356 m and 8 past its lots, plus the 371 m east trunk it shares with the rest of the east section.

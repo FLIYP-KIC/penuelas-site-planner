@@ -53,7 +53,7 @@ Placed on the ground through the registration, **47 of the 48 manholes sit withi
 
 ## 3. The sewer network from sheet 17
 
-`scripts/read_sewer_sheet.py` reads the sheet into `scripts/data/sewer-network.json`, and `tests/test_read_sewer_sheet.py` pins the results.
+`scripts/read_sewer_sheet.py` reads the sheet into `scripts/data/sewer-network.json`, and `tests/test_read_sewer_sheet.py` pins the results. The reading code it shares with the storm sheet is in `scripts/utility_sheet_reader.py`.
 
 **Labels.** The labels are drawn as pen strokes. Each character is stood upright and matched against templates averaged from this sheet (`scripts/data/sheet17-character-templates.json`). The characters were clustered by shape and each cluster was named by eye, as for sheets 3 and 4. Where labels overlap other linework on the drawing, they are left unread rather than guessed.
 
@@ -96,15 +96,95 @@ In the survey-aligned view, **Sanitary routes** now draws the network read from 
 
 The layer is the planned network as drawn, at the ground surface, not at pipe depth. `src/sewer.js` turns `scripts/data/sewer-network.json` into map features and table rows, and `tests/sewer.test.cjs` covers it.
 
+## 5. The storm drainage network from sheet 12
+
+Added November 19, 2026. Sheet 12 is SI402, Plano de Facilidades Pluviales, dated February 2014, with one revision dated 20/02/16 for "Fase I". Like sheet 17, it has no text layer. `scripts/read_storm_sheet.py` reads it into `scripts/data/storm-network.json`, and `tests/test_read_storm_sheet.py` pins the results.
+
+**Lettering.** Sheet 12 uses two kinds of lettering.
+
+- **Run labels** (lengths such as `D=59.00` and pipe sizes such as `18"ø`) are pen lettering in the same font as sheet 17. The sheet 17 templates read them. Only the diameter sign `ø` is new, sampled from this sheet. The inch marks have a small filled head that the pen-lettering reader leaves out, so `18"ø` reads as `18ø`.
+- **Structure labels** (`POCETO NO. 6`, `T=89.25`, `I=88.45`) are bold lettering drawn as filled outlines, which pen-stroke templates cannot read. They have their own templates, clustered and named by eye as for sheet 17: 56 clusters from 223 samples. Bold lines are separated by the gaps between the characters' full outlines rather than their centres, and each line's angle is settled on its sharpest outline profile, because many labels are drawn at a slight tilt.
+
+Both sets are in `scripts/data/sheet12-character-templates.json`.
+
+**Structures.** The 21 inlets (pocetos 1 to 20 and 7A) are square outlines. The junction box (Registro "A") is a filled disc. The three outfalls are headwall symbols at the end of a pipe. A run is a straight line between two of them that the heavy pipe linework covers, as for the sewer.
+
+**Pairing.** Each label block (name, top T and invert I) is tied to its structure by the leader line drawn between them. A block is kept only when its leader reaches exactly one structure. All 22 do, and every top agrees with the grading sheet's elevations nearby. Run labels are paired as on sheet 17, but only with a run they sit alongside.
+
+| Result | Count |
+|---|---:|
+| Inlets / junction box / outfalls | 21 / 1 / 3 |
+| Runs (drawn pipe) | 22 (694 m) |
+| Structures with name, T and I read | 22 of 22 |
+| Runs with a printed length read | 18 |
+| … within 0.5 m of the measured length | **14** |
+| Runs with a pipe size read | 20 |
+
+Drawn pipe by size: 154 m of 18-inch, 125 m of 24-inch, 127 m of 30-inch and 276 m of 36-inch. Two short links (12 m) have no size read.
+
+**Checks.**
+
+- **Flow** is traced from each outfall back up the network. Every run drains to one of the three outfalls.
+- **Slopes.** On 18 of the 19 runs between two read inverts, the inverts fall toward the outfall. The slopes worked out from them match those printed on the storm profile sheet (13): 0.424% on the east line from Poceto 2 to 5, 2.667% from Poceto 7 to 8, and 0.508% from Poceto 8 to 12.
+- **Sizes.** No pipe is smaller than one flowing into it.
+
+**For the engineer:**
+
+- **Poceto 12 to Registro "A".** The inverts rise 0.90 m toward the outfall (93.10 to 94.00). Sheet 13 disagrees with sheet 12 here (read by eye):
+
+  | | Sheet 12 (plan) | Sheet 13 (profile) |
+  |---|---|---|
+  | Structure 26.50 m past Poceto 12 | Registro "A", T=94.90, I=94.00 | "Poceto No. 2", T=94.90, I=92.97 |
+  | The next structure | Poceto 13, 5.92 m on, T=95.00, I=93.00 | Registro "A", 9.50 m on, T=95.00, I=92.80 |
+
+  The tops agree. On the profile the inverts keep falling. Sheet 13's revision is dated 2 March 2016, "cambios niveles Fase I" (Phase I level changes).
+- **Printed lengths that differ from the drawing.** Poceto 18 to 19 prints 31.58 m but is drawn 27.45 m. Poceto 15 to 16 prints 67.10 m against 68.17 m. The pipe from Poceto 5 into the basin prints 21.50 m (sheet 13 agrees) against 23.03 m. The inlet connections print 6.37 m against 5.81 to 5.96 m drawn centre to centre, so only the 5.81 m one is outside 0.5 m.
+- **No profile for the centre line.** Sheet 13 has profiles for the east line and for the west line from Poceto 7 to Registro "A", but none for the centre line (pocetos 14 to 20).
+- **Phase I levels.** Sheet 11 prints pocetos 1 to 6 exactly 0.24 m higher than sheet 12 (for example Poceto 5, T=89.49 and I=86.71 against 89.25 and 86.47). Pocetos 7 to 20 agree. Sheet 11 has no revision, so the 2016 Fase I revision appears to have lowered them. The record follows sheet 12.
+
+## 6. Where the storm water goes
+
+| Outfall | Receives | Structures draining to it | Drawn pipe | Catchment (sheet 11, by eye) |
+|---|---|---|---:|---:|
+| Below Poceto 5 | **The retention basin.** The headwall lies inside its outline | Pocetos 1 to 6 | 212 m | 9.40 acres |
+| Below Poceto 13 | A headwall at PR-132, south-west of block A, 572 m from the basin | Pocetos 7 to 13, 7A and Registro "A" | 290 m | 10.15 acres |
+| Below Poceto 19 | A headwall east of the entrance road, 336 m from the basin | Pocetos 14 to 20 | 192 m | 11.26 acres |
+
+The catchment areas are read by eye from sheet 11 (SI401, Plano de Areas de Captación), where catchment C.B. n drains to poceto n. The script does not read that sheet.
+
+**Phase 2 does not drain to the retention basin.** Only the outfall below Poceto 5 reaches it. That line drains the 64-lot east section (lots 152 to 215), which includes Phase 1's 27 lots. Measured from the reading:
+
+- All 27 Phase 1 lots are nearest to inlets that drain to the basin.
+- Of Phase 2's 151 lots, 113 are nearest to inlets on the west line and 38 to inlets on the centre line.
+- The nearest Phase 2 lot is 188 m from the basin. The closest inlet that drains to the basin is 109 m from the nearest Phase 2 lot centre.
+
+The nearest inlet is a screening measure, not a catchment boundary. The sheet 11 catchments agree with it: C.B. 1 to 6 lie in the east section, and C.B. 7 to 20 in Phase 2's area.
+
+**No second pond is drawn.** The catchments draining to Phase 2's two outfalls total 21.4 acres on sheet 11, more than twice the basin's 9.40 acres, and the water leaves through those outfalls directly. Whether those outfalls need detention is a permitting question the drawings do not answer, so it is one for the engineer. Beside the west outfall, sheet 12 also shows a 48-inch headwall (I.E. 89.90) with a pipe running south across PR-132 to an inlet (T.E.=90.22). These are drawn lighter, like existing features, and the script does not read them. Sheet 12 does not show where the centre outfall's water goes.
+
+## 7. The storm layer on the map
+
+In the survey-aligned view, the new **Storm drainage** layer draws the network read from sheet 12. The original layout has no storm layer.
+
+- **Runs** are blue ribbons from 1.2 m wide for 18-inch pipe to 1.8 m for 36-inch. A run is **amber** when it needs review: inverts that rise toward the outfall, a printed length that differs from the drawn run by more than 0.5 m, or no length or size read. 9 runs are amber.
+- **Inlets and the junction box** are discs: white where the label was read (all 22), grey where it was not.
+- **Outfalls** are larger discs: teal for the one into the retention basin, blue for the other two.
+- **The Data tab** has a **Storm drainage · sheet 12** section. It gives the summary, where each phase drains, and one row per run: upstream and downstream structure, printed and drawn length, size, slope from the inverts and the review code, with flagged runs first.
+
+The layer is the planned network as drawn, at the ground surface, not at pipe depth. `src/storm.js` turns `scripts/data/storm-network.json` into map features and table rows, and `tests/storm.test.cjs` covers it.
+
 ## Limits
 
-- Elevations and slopes are as printed on the February 2014 sheet. None is field verified.
-- **Unread labels:** 22 manholes have no T or I read, and 34 have no number. Their labels overlap other linework.
-- **Pipe diameter is not printed per run.** It belongs in the sheet's general notes or the profile sheets (19 onward), which are not read yet.
+- Elevations, slopes and sizes are as printed: the sewer on the February 2014 sheet, the storm drainage on the sheet revised in February 2016. None is field verified.
+- **Sewer labels left unread:** 22 manholes have no T or I read, and 34 have no number. Their labels overlap other linework.
+- **Sewer pipe diameter is not printed per run.** It belongs in the sheet's general notes or the profile sheets (19 onward), which are not read yet.
 - Which invert a manhole's `I` refers to (inlet or outlet) is not stated on the plan. The drop manhole reading assumes it is the outlet.
+- **Storm labels:** three short inlet connections print no length (7A to 7, 9 to 8 and 11 to 10). The label between Registro "A" and Poceto 13 is crowded by its leader and left unread. Each storm structure prints one invert, which the checks use at the end of every pipe that meets it.
+- The storm reader does not read the existing PR-132 structures drawn lighter on sheet 12, sheet 11's catchments or sheet 13's profiles. The figures quoted from them above were read by eye.
 
 ## Next
 
-1. Read the profile sheets for diameters and to confirm the drop manholes and the `.1924` labels.
-2. Storm drainage (sheet 12), whose registration is as strong as the sewer sheet's.
-3. Read the electrical (26 and 27) and easement (30) sheets.
+1. Ask the engineer about Registro "A", the 31.58 m run from Poceto 18 to 19, and whether Phase 2's two outfalls need detention.
+2. Read the sewer profile sheets for diameters and to confirm the drop manholes and the `.1924` labels.
+3. Add the supported sheet 18 water features to the map and confirm the shared feed allocation.
+4. Read the electrical (26 and 27) and easement (30) sheets.
