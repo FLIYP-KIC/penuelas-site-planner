@@ -1,0 +1,44 @@
+{
+ "source": "USGS 3DEP 1 m lidar DEM, project PR_PuertoRicoUSVI_D24",
+ "service": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
+ "raster_ids": [
+  24354,
+  67241
+ ],
+ "tiles": [
+  "USGS 1 Meter 19 x73y200 PR_PuertoRicoUSVI_D24",
+  "USGS 1 Meter 19 x74y200 PR_PuertoRicoUSVI_D24"
+ ],
+ "acquired": "2025-03-20",
+ "retrieved": "2026-11-18",
+ "crs": "EPSG:32161",
+ "west": 168088,
+ "north": 226134,
+ "cell_m": 1.0,
+ "columns": 621,
+ "rows": 567,
+ "resampling": "Bilinear, by the USGS service, onto a 1 m grid in EPSG:32161.",
+ "vertical_datum_reported": "North American Vertical Datum of 1988 (NAVD 88)",
+ "encoding": "16-bit grayscale PNG. Elevation in metres = value / 100.",
+ "response_sha256": "4d9bdef98dde1a66bec5266ca676b8c6f004eb760984a9bf34a900e3177c5ca6",
+ "control_checks": [
+  {
+   "station": "STA.100",
+   "survey_m": 91.61,
+   "lidar_m": 91.46,
+   "difference_m": -0.15
+  },
+  {
+   "station": "STA.101",
+   "survey_m": 90.29,
+   "lidar_m": 90.08,
+   "difference_m": -0.21
+  },
+  {
+   "station": "STA.139",
+   "survey_m": 86.26,
+   "lidar_m": 86.17,
+   "difference_m": -0.09
+  }
+ ]
+}
