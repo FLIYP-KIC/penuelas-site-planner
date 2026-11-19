@@ -88,7 +88,7 @@ The **slope check** compares each run's slope × length with the fall between th
 
 ## 4. The sewer layer on the map
 
-In the survey-aligned view, **Sanitary routes** now draws the network read from sheet 17 in place of the earlier traces. The original layout keeps the inherited traces for comparison.
+In the survey-aligned view, **Sanitary sewer** (called Sanitary routes until November 19, 2026) now draws the network read from sheet 17 in place of the earlier traces. The original layout keeps the inherited traces for comparison.
 
 - **Runs** are 1.2 m ribbons between their manholes. They are **pink**, or **amber** when a run needs review: no length label, a printed length that differs from the drawn run, or a slope check that is not consistent. 13 runs are amber.
 - **Manholes** are discs: **white** where the number or invert was read, **grey** where it was not (17).
@@ -164,7 +164,9 @@ The nearest inlet is a screening measure, not a catchment boundary. The sheet 11
 
 ## 7. The storm layer on the map
 
-In the survey-aligned view, the new **Storm drainage** layer draws the network read from sheet 12. The original layout has no storm layer.
+In the survey-aligned view, the new **Storm drainage** layer draws the network read from sheet 12. The original layout has no storm layer, so the checkbox is greyed out there.
+
+The **Map layers** panel groups the layers under Lots, Streets & utilities, and Buildings & context. Each layer's legend appears under it only while the layer is on, so the panel stays short until a layer is in use. The survey-aligned view's status note is under **About this view**. When the sewer or storm run table is wider than the Data panel, a hint appears above it. The table can scroll sideways with a trackpad, touch, or the arrow keys when focused.
 
 - **Runs** are blue ribbons from 1.2 m wide for 18-inch pipe to 1.8 m for 36-inch. A run is **amber** when it needs review: inverts that rise toward the outfall, a printed length that differs from the drawn run by more than 0.5 m, or no length or size read. 9 runs are amber.
 - **Inlets and the junction box** are discs: white where the label was read (all 22), grey where it was not.

@@ -60,7 +60,7 @@ function sewerRunRows(network) {
     return {
       from: manholeName(manholes[from]), to: manholeName(manholes[to]),
       printed: fixed(run.length, 2), measured: run.measured_m.toFixed(2),
-      slope: run.slope === undefined ? '—' : (100 * run.slope).toFixed(2) + '%',
+      slope: run.slope === undefined ? '—' : (100 * run.slope).toFixed(2),
       review: runReviewReason(run), short: SEWER_REVIEW_SHORT[runReviewReason(run)] || '',
     };
   }).sort(function (a, b) { return (b.review ? 1 : 0) - (a.review ? 1 : 0); });
@@ -83,9 +83,9 @@ function sewerDataHtml(network) {
       + '</td><td>' + r.printed + ' / ' + r.measured + '</td><td>' + r.slope + '</td><td>' + (r.short || '—') + '</td></tr>';
   }).join('');
   return '<details><summary>Sanitary sewer · sheet 17</summary><p class="noteText">' + sewerSummaryText(network) + '</p>'
-    + '<div class="auditScroll"><table style="font-size:10px;width:100%;table-layout:fixed"><colgroup><col style="width:22%">'
+    + '<p class="noteText" hidden>Scroll sideways to see all columns.</p><div class="auditScroll" role="region" aria-label="Sanitary sewer runs" tabindex="0"><table class="sewerRuns" style="font-size:10px;width:100%;table-layout:fixed"><colgroup><col style="width:22%">'
     + '<col style="width:22%"><col style="width:22%"><col style="width:16%"><col style="width:18%"></colgroup>'
-    + '<thead><tr><th>From</th><th>To</th><th>Length m</th><th>Slope</th><th>Review</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+    + '<thead><tr><th>From</th><th>To</th><th>Length m</th><th>Slope %</th><th>Review</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     + '<p class="noteText">Length: printed / drawn. Review: <b>Drop?</b> the inverts fall more than the slope, possibly a drop manhole. <b>Falls less</b> the inverts '
     + 'fall less than the slope. <b>Slope typo?</b> the printed slope is implausible. <b>Length</b> the printed length differs from the drawn run. '
     + '<b>No label</b> no printed length.</p>'

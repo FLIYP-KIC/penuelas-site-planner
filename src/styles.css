@@ -103,8 +103,24 @@ body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height
 
 #alignedPlanControls { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 #alignedPlanOpacity { flex: 1; min-width: 0; }
-/* On phones the storm run table scrolls sideways in its box rather than overlapping its columns. */
-@media(max-width:550px){.stormRuns{min-width:200px}}
+/* Where the panel is narrow, the run tables scroll sideways in their box rather than overlapping their columns. */
+.stormRuns{min-width:194px}.sewerRuns{min-width:220px}
+/* Map layers: grouped, with each layer's legend shown only while the layer is on. */
+.layerGroup{margin-top:8px}
+.layerGroupTitle{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#a1c8bb;margin:2px 0}
+details.layerGroup>summary.layerGroupTitle{cursor:pointer}
+.layerAbout>summary{font-size:11px;color:#a4b9b1;cursor:pointer}
+#layers .layerLegend{margin:0 0 4px 22px;line-height:1.4}
+#layerControls label:has(>input:not(:checked))+.layerLegend,#layerControls label:has(>input:disabled)+.layerLegend{display:none}
+#layerControls label:has(>input:disabled){opacity:.5;cursor:not-allowed}
+/* Lot card: cost and profit per home. */
+.lotMoney{margin:10px 0}.lotMoney>summary{font-weight:650;cursor:pointer}.lotMoneyHeadline{display:block;font-weight:400;font-size:12px;color:#9ee0c7;margin:2px 0 0 14px}
+.lotMoneyTable{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.lotMoneyTable td{padding:2px 0;vertical-align:top}.lotMoneyTable td:last-child{text-align:right;white-space:nowrap;padding-left:8px}
+.lotMoneyItem td:first-child{padding-left:10px;color:#b4c8c0}.lotMoneyItem td:last-child{color:#b4c8c0}
+.lotMoneyGroup td{padding-top:6px;font-weight:600}
+.lotMoneySale td,.lotMoneyTotal td,.lotMoneyProfit td{font-weight:650;border-top:1px solid #446357;padding-top:4px}
+.lotMoneyProfit td{color:#9ee0c7}
 
 /* North-up plan view key (step 5): north arrow and true scale bar, bottom right, below the lot card. */
 #planKey{position:absolute;right:16px;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;padding:5px 12px;background:rgba(14,27,24,.95);border:1px solid #ffffff24;border-radius:8px;box-shadow:0 8px 32px #0003;color:#eef7f3;font-size:11px;pointer-events:none}

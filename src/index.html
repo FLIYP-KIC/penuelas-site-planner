@@ -22,18 +22,25 @@
  <button data-v="orbit" aria-pressed="false">Orbit</button>
 </div>
 <div id="layers"><div class="layersHeader"><h3>Map layers</h3><button id="toggleLayers">Hide layers</button></div><div id="layerControls">
-<label class="previewSwitch"><input type="checkbox" id="reviewRegistered" checked> Survey-aligned preview</label><p id="previewStatus" class="noteText"></p>
-<label><input type="checkbox" id="reviewRoads" checked> <span style="color:#e2d3b7">━</span> Planned streets</label>
-<label><input type="checkbox" id="reviewSewer"> <span style="color:#f472b6">━</span> Sanitary routes</label>
-<label><input type="checkbox" id="reviewStorm"> <span style="color:#38bdf8">━</span> Storm drainage</label>
-<label><input type="checkbox" id="reviewAreas"> <span style="color:#78dac6">━</span> Park / retention</label>
+<label class="previewSwitch"><input type="checkbox" id="reviewRegistered" checked> Survey-aligned preview</label>
+<details class="layerAbout"><summary>About this view</summary><p id="previewStatus" class="noteText"></p></details>
+<div class="layerGroup" role="group" aria-labelledby="layerGroupLots"><div class="layerGroupTitle" id="layerGroupLots">Lots</div>
 <label><input type="checkbox" id="layLots" checked> Lot outlines</label>
+<div class="noteText layerLegend"><span style="color:#7dd3fc">■</span> Phase 1 · <span style="color:#e9bd78">■</span> Phase 2</div>
 <label><input type="checkbox" id="reviewNumbers"> Lot numbers <span class="noteText">· zoom in to read</span></label>
 <label><input type="checkbox" id="reviewAudit"> Area discrepancy</label>
-<div class="noteText" id="auditLegend">Audit: green ≤10% · amber 10–20% · red &gt;20% area difference. Location accuracy is separate.</div>
-<details><summary>Buildings &amp; context</summary>
-<label><input type="checkbox" id="layHomes"> Homes</label><label><input type="checkbox" id="layStickers"> Phase labels</label><label><input type="checkbox" id="reviewPins"> Control markers</label><label><input type="checkbox" id="layTrees"> Illustrative trees</label><label><input type="checkbox" id="layCars"> Illustrative cars</label><label><input type="checkbox" id="layUtil"> Terrain elevation</label></details>
-<div class="noteText">Streets: traced route ribbons, not surveyed widths. Sewer: read from sheet 17 (planned, 2014) and drawn at the surface, not at pipe depth. Storm: read from sheet 12 (planned, revised 2016), survey-aligned view only; wider ribbons are larger pipes. Amber runs need review.</div></div></div>
+<div class="noteText layerLegend" id="auditLegend">Audit: green ≤10% · amber 10–20% · red &gt;20% area difference. Location accuracy is separate.</div></div>
+<div class="layerGroup" role="group" aria-labelledby="layerGroupUtilities"><div class="layerGroupTitle" id="layerGroupUtilities">Streets &amp; utilities</div>
+<label><input type="checkbox" id="reviewRoads" checked> <span style="color:#e2d3b7">━</span> Planned streets</label>
+<div class="noteText layerLegend">Traced route ribbons, not surveyed widths.</div>
+<label><input type="checkbox" id="reviewSewer"> <span style="color:#f472b6">━</span> Sanitary sewer</label>
+<div class="noteText layerLegend">Survey-aligned view: read from sheet 17 (planned, 2014). Original layout: an approximate trace. Drawn at the surface, not at pipe depth. Amber runs need review.</div>
+<label><input type="checkbox" id="reviewStorm"> <span style="color:#38bdf8">━</span> Storm drainage</label>
+<div class="noteText layerLegend">Read from sheet 12 (planned, revised 2016), survey-aligned view only. Wider ribbons are larger pipes. Amber runs need review. The teal disc is the outfall into the retention basin.</div>
+<label><input type="checkbox" id="reviewAreas"> <span style="color:#78dac6">━</span> Park / retention</label>
+<div class="noteText layerLegend">Park, play area and retention basin outlines from sheet 3.</div></div>
+<details class="layerGroup"><summary class="layerGroupTitle">Buildings &amp; context</summary>
+<label><input type="checkbox" id="layHomes"> Homes</label><label><input type="checkbox" id="layStickers"> Phase labels</label><label><input type="checkbox" id="reviewPins"> Control markers</label><label><input type="checkbox" id="layTrees"> Illustrative trees</label><label><input type="checkbox" id="layCars"> Illustrative cars</label><label><input type="checkbox" id="layUtil"> Terrain elevation</label></details></div></div>
 <div id="bottombar">
  <div id="barOut">…</div>
  <input type="range" id="tl" min="0" max="3" step="1" value="3">

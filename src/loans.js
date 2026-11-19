@@ -87,3 +87,56 @@ function loanBarTitle(summary) {
     + ', from the monthly loan workbooks.'
     + (summary.both.beforeAnyClosing ? ' It comes before any home closes, so price scenarios do not change it.' : '');
 }
+
+/* --- Cost, sale and profit per home, for the lot card. The record is scripts/data/home-economics.json,
+   written by scripts/home_economics.py from the same adopted models. */
+
+/** A share as a percentage, e.g. 0.0125 → "1.25%" and 0.134462 → "13.4%". */
+function percent(share, digits) {
+  return (100 * share).toFixed(digits === undefined ? 1 : digits).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') + '%';
+}
+
+/**
+ * One phase's per-home figures, grouped as the lot card shows them. Lines the model doesn't spend on are left out.
+ * @param {object} record parsed home-economics.json
+ * @param {number} phase 1 or 2
+ */
+function homeEconomics(record, phase) {
+  const p = record.phases[String(phase)];
+  const groups = record.groups.map(function (name) {
+    const items = p.items.filter(function (item) { return item.group === name && item.shown !== 0; });
+    return { name: name, items: items, total: items.reduce(function (sum, item) { return sum + item.shown; }, 0) };
+  }).filter(function (group) { return group.items.length; });
+  return { phase: phase, homes: p.homes, lots: p.lots, sale: p.sale_price, commission: p.commission, groups: groups,
+           cost: p.cost_shown, profit: p.profit_shown, margin: p.margin_on_price, notes: p.notes,
+           basis: p.basis || null, alternative: p.alternative || null };
+}
+
+/** The lot card's "Cost and profit per home" section. moneyPrice is the Money tab's current price for the phase. */
+function homeEconomicsHtml(record, lot, phase, moneyPrice) {
+  const e = homeEconomics(record, phase);
+  const row = function (label, amount, kind) {
+    return '<tr class="' + kind + '"><td>' + label + '</td><td>' + amount + '</td></tr>';
+  };
+  let rows = row('Sale price', dollars(e.sale), 'lotMoneySale');
+  if (e.commission.shown) rows += row('Real estate commission (' + percent(e.commission.share, 2) + ')', '−' + dollars(e.commission.shown), 'lotMoneyItem');
+  e.groups.forEach(function (group) {
+    rows += row(group.name, dollars(group.total), 'lotMoneyGroup');
+    group.items.forEach(function (item) { rows += row(item.name, dollars(item.shown), 'lotMoneyItem'); });
+  });
+  rows += row('Total cost', dollars(e.cost), 'lotMoneyTotal') + row('Profit', dollars(e.profit) + ' · ' + percent(e.margin), 'lotMoneyProfit');
+  const { basis, alternative } = e;
+  const basisNote = basis ? '<p class="noteText">' + basis.source + '</p>' : '';
+  const alternativeNote = alternative ? '<p class="noteText">At ' + alternative.label
+    + ': cost <b>' + dollars(alternative.cost_shown) + '</b> and profit <b>' + dollars(alternative.profit_shown)
+    + '</b> per home (' + percent(alternative.margin_on_price) + ').</p>' : '';
+  const scenario = moneyPrice && Math.round(moneyPrice) !== Math.round(e.sale)
+    ? '<p class="noteText">The Money tab\'s scenario price is ' + dollars(moneyPrice) + '. This breakdown uses the sale price shown above.</p>' : '';
+  return '<details class="lotMoney" open><summary>Cost and profit per home <span class="lotMoneyHeadline">Sells for '
+    + dollars(e.sale) + ' · profit ' + dollars(e.profit) + ' (' + percent(e.margin) + ')</span></summary>'
+    + '<table class="lotMoneyTable">' + rows + '</table>' + basisNote + alternativeNote + scenario
+    + '<p class="noteText">Lot ' + lot + ' is one of Phase ' + e.phase + '\'s ' + e.homes + ' homes (lots ' + e.lots[0] + '–' + e.lots[1]
+    + '). These planning estimates give each home an equal share of the phase\'s modeled costs.</p>'
+    + '<details><summary>How this is worked out</summary>' + e.notes.map(function (note) { return '<p class="noteText">' + note + '</p>'; }).join('')
+    + '</details></details>';
+}

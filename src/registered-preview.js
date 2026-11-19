@@ -150,7 +150,7 @@ showLotCard=function(L){
    ? `<details><summary>Printed length to confirm</summary>${openEdges.map(note=>`<p class="noteText">${note.note}</p>`).join('')}</details>`
    : '');
  const edgeNote=c.flags.includes('parcel_edge_review')?`<p class="flag">Parcel edge review: ${c.outside_parcel_m2.toFixed(2)} m² falls outside the transcribed survey boundary. No clipping applied.</p>`:'';
- card.innerHTML=`<button class="x" id="closeLot" aria-label="Close lot">×</button><div class="eyebrow">DRAWING-ALIGNED CANDIDATE · PHASE ${c.phase}</div><h3>Lot ${L.lot} / Block ${L.block}</h3><div class="lotStats"><div>${printedBasis?'Printed dimensions':'Plan table'}<strong>${c.reference_area_m2.toLocaleString()} m²</strong></div><div>Recovered shape<strong>${c.registered_area_m2.toLocaleString()} m²</strong></div></div><p class="${c.flags.length?'flag':'noteText'}">${c.area_difference_pct>0?'+':''}${c.area_difference_pct.toFixed(2)}% area difference. ${areaNote}</p>${edgeNote}${evidenceNote}<p>Current price <b>${mfmt(mv('m_price'+L.phase))}</b></p><p class="noteText">Recovered from sheet 3 and aligned to sheet 2 survey coordinates. Field position is not independently verified.</p><p class="noteText">${homeNote}</p>${lotEarthworkCard(ALIGNED_EARTHWORK,L.lot)}<p class="noteText">${lotSheet4Note(ALIGNED_SHEET4,L.lot)}</p><button id="lotSource">Open lotification sheet</button>`;
+ card.innerHTML=`<button class="x" id="closeLot" aria-label="Close lot">×</button><div class="eyebrow">DRAWING-ALIGNED CANDIDATE · PHASE ${c.phase}</div><h3>Lot ${L.lot} / Block ${L.block}</h3><div class="lotStats"><div>${printedBasis?'Printed dimensions':'Plan table'}<strong>${c.reference_area_m2.toLocaleString()} m²</strong></div><div>Recovered shape<strong>${c.registered_area_m2.toLocaleString()} m²</strong></div></div><p class="${c.flags.length?'flag':'noteText'}">${c.area_difference_pct>0?'+':''}${c.area_difference_pct.toFixed(2)}% area difference. ${areaNote}</p>${edgeNote}${evidenceNote}${homeEconomicsHtml(HOME_ECONOMICS,L.lot,L.phase,mv('m_price'+L.phase))}<p class="noteText">Recovered from sheet 3 and aligned to sheet 2 survey coordinates. Field position is not independently verified.</p><p class="noteText">${homeNote}</p>${lotEarthworkCard(ALIGNED_EARTHWORK,L.lot)}<p class="noteText">${lotSheet4Note(ALIGNED_SHEET4,L.lot)}</p><button id="lotSource">Open lotification sheet</button>`;
  card.style.display='block';document.getElementById('closeLot').onclick=()=>{card.style.display='none';window.selectedLotForCard=null;syncCandidateLots();};document.getElementById('lotSource').onclick=()=>openSheet(3);syncCandidateLots();
 };
 select.onchange=()=>{
@@ -167,6 +167,12 @@ function previewDataPanel(){
  const confirmRows = LOT_REVIEW.dimension_notes.filter(note=>note.status==='confirm').map(note=>`<p class="noteText"><b>Lot ${note.lot}.</b> ${note.note}</p>`).join('');
  return `<div class="eyebrow">DRAWING-ALIGNED REVIEW</div><p><b>${summary.project_lots} recovered lot shapes</b> · ${summary.area_agrees_within_one_percent} within 1% of their printed area · ${summary.lots_with_review_flags} flagged for geometry review.</p><p><b>${straight.agrees} of ${straight.agrees+straight.differs+straight.label_elsewhere} labelled straight lot edges</b> match their printed length within ${Math.round(straight.tolerance_m*100)} cm.</p><p><b>${ALIGNED_HOMES.summary.placed} concept home envelopes</b> fit within the displayed lots and face their street frontage. ${ALIGNED_HOMES.summary.access.clear} driveways reach their street in a geometric screening with a ${ALIGNED_HOMES.assumptions.driveway_lane_width_m.toFixed(1)} m lane. Orientation review: lot ${ALIGNED_HOMES.summary.orientation_review.join(', ')}. The 3.5 m front allowance is the owner's planning assumption, not a verified legal setback.</p>${earthworkPanelHtml(ALIGNED_EARTHWORK,ALIGNED_SHEET4)}<p>Recovered lots do not overlap. Lot 197 follows its printed dimensions. The engineer should confirm its area table value.</p><p><b>Streets</b> run midway between the printed lot frontages. On the nine streets with enough drawn centerline dashes to check, they agree within 7 cm. Ribbons show position, not pavement width.</p><button data-sheet="5">Read street plan</button><details><summary>Resolved lot findings</summary>${evidenceRows}</details><details><summary>Printed lengths to confirm</summary>${confirmRows}</details><details><summary>Alignment evidence &amp; limits</summary><p>Seven survey corners used for alignment; 49 additional corners checked. Sheet-to-survey agreement: ${(metrics.check.rms_m*100).toFixed(1)} cm RMS. This is document agreement, not field accuracy.</p><p>Seven southern survey corners were not located on sheet 3. No field check has been made. Concept home envelopes and driveway reach have been checked on the documents. Legal setbacks, driveway rules and driveway slopes are not verified. ${earthworkStatusSentence(ALIGNED_EARTHWORK)} Sewer cross-sheet placement is still approximate.</p></details><details open><summary>Candidate areas · m²</summary><div class="auditScroll"><table><thead><tr><th>Lot</th><th>Printed</th><th>Recovered</th><th>Δ</th></tr></thead><tbody>${REGISTERED_PLAN.lots.slice().sort((a,b)=>b.flags.length-a.flags.length||Math.abs(b.area_difference_pct)-Math.abs(a.area_difference_pct)).map(c=>`<tr><td>${c.lot}${c.flags.length?' *':''}</td><td>${c.reference_area_m2.toFixed(1)}</td><td>${c.registered_area_m2.toFixed(1)}</td><td>${c.area_difference_pct.toFixed(2)}%</td></tr>`).join('')}</tbody></table></div></details><p class="noteText">* Review flag. Turn off Survey-aligned preview to compare the inherited traces and their original audit.</p><button data-sheet="2">Read original survey</button>`;
 }
+// macOS can hide scrollbars. Show the run-table hint only when columns extend past the panel.
+const runTableObserver = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    target.previousElementSibling.hidden = target.scrollWidth <= target.clientWidth;
+  }
+});
 function changePreview(){
  const enabled=previewEnabled();
  overviewLayerStatus.textContent = enabled
@@ -174,6 +180,7 @@ function changePreview(){
    : 'Original layout shown. Home positions and grading use the earlier lot traces.';
  restoreAlignedPreview.hidden = enabled;
  const carsToggle=document.getElementById('layCars');carsToggle.disabled=enabled;carsToggle.title=enabled?'Cars belong to the inherited layout.':'';
+ const stormToggle=document.getElementById('reviewStorm');stormToggle.disabled=!enabled;stormToggle.title=enabled?'':'Storm drainage is read for the survey-aligned view only.';
  if (enabled) {
    layerCars = false;
    document.getElementById('layCars').checked = false;
@@ -183,7 +190,11 @@ function changePreview(){
  }
  document.getElementById('previewStatus').textContent=enabled?`${REGISTERED_PLAN.summary.project_lots} lots recovered from the engineer's sheet · ${REGISTERED_PLAN.summary.lots_with_review_flags} geometry flags. ${earthworkStatusSentence(ALIGNED_EARTHWORK)} Turn off to compare inherited traces.`:'Showing inherited traces, home placement and terrain estimates.';
  document.getElementById('auditLegend').textContent=enabled?'Amber: area or parcel-edge review. Area discrepancy colors agreeing candidates green. Document alignment is not field verification.':legacyAuditLegend;
- const sources=document.getElementById('sourcesBox');sources.innerHTML=enabled?previewDataPanel()+sewerDataHtml(SEWER_NETWORK)+stormDataHtml(STORM_NETWORK):legacySourcesHTML;sources.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(Number(b.dataset.sheet)));
+ const sources=document.getElementById('sourcesBox');
+ runTableObserver.disconnect();
+ sources.innerHTML=enabled?previewDataPanel()+sewerDataHtml(SEWER_NETWORK)+stormDataHtml(STORM_NETWORK):legacySourcesHTML;
+ sources.querySelectorAll('.sewerRuns, .stormRuns').forEach(table=>runTableObserver.observe(table.parentElement));
+ sources.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(Number(b.dataset.sheet)));
  select.querySelectorAll('option').forEach(o=>{const L=lotByNumber.get(Number(o.value));if(L)o.textContent=`Lot ${L.lot} · ${L.block}${(enabled?candidateByLot.get(L.lot).flags.length:isAreaFlagged(L.lot))?' · review':''}`;});
  updateTerrainSurface();
  drawInfrastructure();applyVis();syncToggleButtons();
