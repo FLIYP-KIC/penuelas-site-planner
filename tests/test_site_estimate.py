@@ -68,6 +68,21 @@ class SiteEstimateTests(unittest.TestCase):
                          round(earth['phase_2']['cut'] - earth['phase_2']['fill'], 1))
         self.assertTrue(any(item.startswith("Hauling Phase 2's surplus cut") for item in self.record['unpriced']))
 
+    def test_cut_and_fill_is_a_range_between_its_two_prices(self):
+        # Phase 1's lots are mostly fill and Phase 2's mostly cut, and no source prices the two apart,
+        # so the line carries both the per-home price and the volume price.
+        row = self.rows[10]
+        per_home = 151 * 4200
+        self.assertEqual(row['phase2_cost_range'], {'per_home': per_home, 'by_volume': row['phase2_cost']})
+        span = self.record['phase2_range']
+        self.assertEqual(span['high'], self.record['phase2_total'])
+        self.assertAlmostEqual(span['low'], self.record['phase2_total'] - (row['phase2_cost'] - per_home), places=2)
+        self.assertAlmostEqual(span['low_per_home'], span['low'] / 151, places=2)
+        self.assertEqual(span['high_per_home'], self.record['phase2_per_home'])
+        self.assertIn('Not a contractor quote', span['note'])
+        comparison = self.record['comparison']
+        self.assertAlmostEqual(comparison['low_minus_budget'], span['low'] - comparison['workbook_site_budget'], places=2)
+
     def test_measurements_are_calibrated_against_phase_1(self):
         checks, ratios = self.record['checks'], self.record['ratios']
         # Phase 1's measured frontage is within 5% of the workbook's sidewalk and curb length.
