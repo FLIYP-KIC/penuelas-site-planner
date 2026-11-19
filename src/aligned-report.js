@@ -207,7 +207,8 @@ function sheet4Section(comparison) {
 function moneySection(money) {
   const rows = money.rows.map((row) => `<tr><td>${escapeHtml(row.label)}</td><td>${escapeHtml(row.homes)}</td><td>${escapeHtml(row.price)}</td><td>${escapeHtml(row.sales)}</td><td>${escapeHtml(row.costs)}</td><td>${escapeHtml(row.profit)}</td><td>${escapeHtml(row.margin)}</td></tr>`).join('');
   const { total } = money;
-  return `<h2>Money</h2><table><thead><tr><th>Phase</th><th>Homes</th><th>Price</th><th>Sales</th><th>Costs</th><th>Profit</th><th>Margin</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td><td></td><td></td><td><b>${escapeHtml(total.sales)}</b></td><td><b>${escapeHtml(total.costs)}</b></td><td><b>${escapeHtml(total.profit)}</b></td><td></td></tr></tbody></table>
+  return `<h2>Money</h2><p>These totals use the current inputs in the Money tab. Phase 1 defaults come from the October 2025 one-pager and the owner's TIPS build estimate. Phase 2 defaults come from the 151-home cash-flow workbook.</p>
+<table><thead><tr><th>Phase</th><th>Homes</th><th>Price</th><th>Sales</th><th>Costs</th><th>Profit</th><th>Margin</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td><td></td><td></td><td><b>${escapeHtml(total.sales)}</b></td><td><b>${escapeHtml(total.costs)}</b></td><td><b>${escapeHtml(total.profit)}</b></td><td></td></tr></tbody></table>
 ${money.loans ? `<p><b>${escapeHtml(money.loans)}</b></p>` : ''}
 <p>Phase-block peak cash: ${escapeHtml(money.peak)}. This comes from the phase-block model and is not a loan or equity requirement.</p>`;
 }
@@ -278,7 +279,7 @@ function siteEstimateSection(estimate, budgetFile) {
   return `<h2>Phase 2 site estimate (screening estimate)</h2>
 <p><b>${wholeDollars(range.low)} to ${wholeDollars(range.high)}</b> for Phase 2, or ${wholeDollars(range.low_per_home)} to ${wholeDollars(range.high_per_home)} per home. <b>${siteEstimateGap(estimate)}.</b> ${siteBudgetText(estimate, budgetFile)}</p>
 <p>${escapeHtml(range.note)}</p>
-<ul><li>Not yet estimated: ${list(estimate.not_estimated)}.</li><li>Workbook lines not priced: ${list(estimate.unpriced)}.</li></ul>
+<ul><li>Not yet estimated: ${list(estimate.not_estimated)}.</li><li>Other unpriced items: ${list(estimate.unpriced)}.</li></ul>
 <p class="note">Built by scripts/site_estimate.py from measured quantities and the rates in ${escapeHtml(fileName(estimate.source.file))}. A screening estimate, not a contractor quote, and not a loan or equity figure.</p>`;
 }
 

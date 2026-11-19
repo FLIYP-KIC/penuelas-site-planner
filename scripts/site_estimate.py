@@ -3,9 +3,9 @@
 The 27-home site workbook (scripts/data/site-cost-source.json) supplies every rate. Each line's
 Phase 2 quantity comes from the basis recorded in BASIS: one per home, lot frontage or street
 length measured on the recovered plan (src/data/registered_candidates.json), lot earthwork
-volumes from step 2 (src/data/aligned_earthwork.json), the sewer network read from sheet 17
-(scripts/data/sewer-network.json), or the Phase 1 amount carried as a benchmark. Lines with no usable price or no Phase 2 scope are listed but
-left out of the total. The result is written to scripts/data/site-estimate.json.
+volumes from step 2 (src/data/aligned_earthwork.json), the utility takeoffs from sheets 17 and 18,
+or the Phase 1 amount carried as a benchmark. Lines with no usable price or no Phase 2 scope
+are listed separately. The result is written to scripts/data/site-estimate.json.
 """
 import argparse
 import hashlib
@@ -25,6 +25,7 @@ SOURCE = 'scripts/data/site-cost-source.json'
 CANDIDATES = 'src/data/registered_candidates.json'
 EARTHWORK = 'src/data/aligned_earthwork.json'
 SEWER = 'scripts/data/sewer-network.json'
+WATER = 'scripts/data/water-network.json'
 RECORD = 'scripts/data/site-estimate.json'
 HOMES = {1: 27, 2: 151}
 STREET_REACH_M = 15.0  # centreline within this distance of a phase's lots serves that phase
@@ -39,8 +40,8 @@ BASIS = {
     8: 'one per contract', 9: 'per home', 10: 'earthwork volume', 11: 'per home',
     12: 'per home, no volume basis', 13: 'not estimated',
     16: 'per home', 17: 'lot frontage', 18: 'lot frontage', 19: 'street length, scaled lump sum', 20: 'street length',
-    23: 'unpriced', 24: 'street length', 25: 'street length', 26: 'street length', 27: 'street length',
-    28: 'street length', 29: 'street length',
+    23: 'unpriced', 24: 'water main', 25: 'water hydrants', 26: 'water main ratio', 27: 'water main ratio',
+    28: 'water main ratio', 29: 'water main',
     32: 'sewer network', 33: 'sewer network', 34: 'sewer network', 35: 'sewer network', 36: 'sewer network',
     37: 'sewer network',
     40: 'not estimated', 41: 'unpriced', 42: 'unpriced',
@@ -53,7 +54,8 @@ CONFIDENCE = {
     'lot frontage': 'measured', 'street length': 'measured', 'earthwork volume': 'measured', 'sewer network': 'measured',
     'per home': 'per home', 'homes ratio': 'per home',
     'per home, no volume basis': 'benchmark', 'street length, scaled lump sum': 'benchmark',
-    'one per contract': 'benchmark',
+    'one per contract': 'benchmark', 'water main ratio': 'benchmark',
+    'water main': 'measured', 'water hydrants': 'measured',
 }
 COUNTED_UNITS = {'ea', 'house'}
 RANGE_NOTE = ('Cut and fill is priced two ways: per home, as the Phase 1 workbook prices it (low), and by the earth '
@@ -157,6 +159,17 @@ def sewer_network(root=ROOT):
                     'deal and is kept apart. The 12.7 m unlabelled link is counted, to stay on the cautious side.'}
 
 
+def water_network(root=ROOT):
+    """Phase 2's dedicated main and hydrants from sheet 18, with the shared approach recorded separately."""
+    data = (root / WATER).read_bytes()
+    takeoff = json.loads(data)
+    west = takeoff['phase2']
+    return {
+        'file': WATER, 'sha256': hashlib.sha256(data).hexdigest(), 'page': takeoff['page'], 'sheet': takeoff['sheet'],
+        'main_m': west['main_m'], 'hydrants': west['hydrant_count'], 'shared_feed_m': takeoff['shared_feed']['main_m'],
+    }
+
+
 def earthwork(root=ROOT):
     """Lot cut and fill per phase from step 2, and the earth each phase moves (cut plus fill), in m³."""
     path = root / EARTHWORK
@@ -174,6 +187,8 @@ def build(root=ROOT):
     lengths = measure(root)
     earth = earthwork(root)
     sewer = sewer_network(root)
+    water = water_network(root)
+    water_quantities = {'water main': water['main_m'], 'water hydrants': water['hydrants']}
     workbook_pipe_m = value('D33')  # the workbook's Phase 1 sewer pipe, the base for its per-metre items
     # Phase 1 prices cut and fill per home with no volumes; spread its total over the earth its lots move.
     rate_per_m3 = value('D10') * value('F10') / earth['1']['moved']
@@ -181,6 +196,7 @@ def build(root=ROOT):
         'homes ratio': HOMES[2] / HOMES[1],
         'lot frontage': lengths[2]['frontage_m'] / lengths[1]['frontage_m'],
         'street length': lengths[2]['street_m'] / lengths[1]['street_m'],
+        'water main ratio': water['main_m'] / value('D24'),  # fittings, restraints and excavation per metre of main
     }
     rows, totals = [], {}
     for first, last in SECTIONS:
@@ -197,6 +213,8 @@ def build(root=ROOT):
                 phase2_quantity = HOMES[2]  # one per home, whatever count Phase 1 priced
             elif basis == 'earthwork volume':
                 phase2_quantity, phase2_unit, phase2_price = earth['2']['moved'], 'm3', rate_per_m3
+            elif basis in water_quantities:
+                phase2_quantity = water_quantities[basis]
             elif basis == 'sewer network':
                 if row == 32:
                     phase2_quantity = sewer['2']['manholes']
@@ -239,6 +257,7 @@ def build(root=ROOT):
         'measured': {str(k): v for k, v in lengths.items()},
         'ratios': {k: round(v, 4) for k, v in ratio.items()},
         'sewer_network': sewer,
+        'water_network': water,
         'earthwork': {**earth, 'phase1_rate_per_m3': round(rate_per_m3, 4),
                       'phase2_surplus_cut_m3': round(-earth['2']['fill_minus_cut'], 1),
                       'covers': 'Lots only. Streets, the pond, common areas, walls, slopes, topsoil and rock are excluded.'},
@@ -260,7 +279,8 @@ def build(root=ROOT):
         'phase2_by_confidence': totals,
         'not_estimated': [r['item'] for r in rows if r['basis'] == 'not estimated'],
         'unpriced': [r['item'] for r in rows if r['basis'] == 'unpriced' or (r['phase2_cost'] is None and r['basis'] != 'not estimated')]
-                    + [f"Hauling Phase 2's surplus cut ({-earth['2']['fill_minus_cut']:,.0f} m³ more cut than fill on its lots)"],
+                    + [f"Shared potable water approach ({water['shared_feed_m']:.1f} m from sheet 18, phase allocation open)",
+                       f"Hauling Phase 2's surplus cut ({-earth['2']['fill_minus_cut']:,.0f} m³ more cut than fill on its lots)"],
         'comparison': {
             'workbook_site_budget': money(budget['cost']),
             'workbook_site_budget_per_home': money(budget['cost'] / HOMES[2]),

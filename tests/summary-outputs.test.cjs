@@ -54,7 +54,7 @@ test('the site estimate is labelled as a screening estimate and not a quote', ()
 test('the site estimate names what it leaves out', () => {
   const html = text(siteEstimateSection(ESTIMATE, BUDGET_FILE));
   ESTIMATE.not_estimated.forEach((item) => assert.ok(html.includes(item), `missing not-estimated item ${item}`));
-  assert.match(html, /Hauling Phase 2's surplus cut/);
+  ESTIMATE.unpriced.forEach((item) => assert.ok(html.includes(item), `missing unpriced item ${item}`));
 });
 
 test('the Money tab block shows the range and its labels without any input', () => {
@@ -162,6 +162,14 @@ test('the accuracy section says how far the plan image can be trusted', () => {
   const html = text(alignedSummaryHtml(minimalModel()));
   assert.match(html, /The plan is north-up: up is true north/);
   assert.match(html, /within 0\.04%/);
+});
+
+test('the printed money table names its editable inputs and the source of each phase', () => {
+  const html = alignedSummaryHtml(minimalModel());
+  const source = text(html.slice(html.indexOf('<h2>Money</h2>'), html.indexOf('<table>', html.indexOf('<h2>Money</h2>'))));
+  assert.match(source, /current inputs in the Money tab/);
+  assert.match(source, /Phase 1 defaults come from the October 2025 one-pager and the owner's TIPS build estimate/);
+  assert.match(source, /Phase 2 defaults come from the 151-home cash-flow workbook/);
 });
 
 test('the summary still never calls the phase-block figure a loan requirement', () => {

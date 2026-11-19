@@ -60,17 +60,19 @@ The summary now runs as follows:
 3. **Sanitary sewer (sheet 17).** Step 3's network summary: 48 manholes and 48 runs (2,527 m), how many printed lengths and slopes agree, and the 13 runs marked for the engineer. Labelled as the planned network drawn in February 2014, not field verified.
 4. **Money.** Unchanged: the workbook loan peaks first. The phase-block figure stays a screening figure, "not a loan or equity requirement".
 5. **Phase 2 site estimate (screening estimate).** From `scripts/data/site-estimate.json`:
-   - The range, $2,868,272 to $3,039,692 ($18,995 to $20,130 per home), including the sheet 17 sewer takeoff at the Phase 1 site workbook rates. Right beside it: "This leaves out hauling Phase 2's surplus cut and 7 other items listed below."
+   - The range, $2,906,703 to $3,078,123 ($19,250 to $20,385 per home), including the sewer from sheet 17 and potable water from sheet 18 at the Phase 1 site workbook rates. Right beside it: "This leaves out hauling Phase 2's surplus cut and 8 other items listed below."
    - The budget, with its source: the Phase 2 cash-flow workbook (`Cash_Flow_Projection_-_Phase_2_151_units__Dec_2026_start.xlsx`) budgets $3,095,500 for site improvements ($20,500 per lot). The summary says the two are not yet comparable like for like, because the estimate leaves those items out. It doesn't price the hauling, because no record gives a rate for it.
    - The record's own note on why it is a range.
    - Items not yet estimated, named as in the record: "Retention Pond" and "Pocetos de 4.5 (H)".
-   - Workbook lines not priced, including hauling Phase 2's surplus cut.
+   - Other unpriced items include the 112.7 m shared potable water approach and hauling Phase 2's surplus cut.
    - Its source workbook, labelled a screening estimate, not a contractor quote, and not a loan or equity figure.
 6. **Permit timing against the loan schedule.** From `scripts/data/permit-register.json`:
    - Each dated item, earliest first, with when it is needed and what no supplied document shows complete. An expiry names the document that states it. The Phase 1 PUI row reads "Expires June 22, 2027, per the Permits and endorsements summary memo of April 20, 2025; Phase 1 closings run to December 2027".
    - Every row reads "Not verified", because the register has no independently verified status. A verified entry would show its date and how it was confirmed, and the footnote would change to match. Undated open items are listed after the table.
    - The note keeps the register's distinction between what documents state, owner answers, and verified status.
 7. **Accuracy and limits.** Adds what the plan can be trusted for: true north, and a scale true for horizontal distances to within 0.04%.
+
+**Money table in the PDF.** The table shows the current Money tab inputs. Its caption identifies the Phase 1 one-pager and owner's TIPS estimate and the Phase 2 cash-flow workbook as the starting assumptions.
 
 **Money tab.** A read-only block under the loan peaks shows the same range, what it leaves out, the budget with its source, and the labels. It has no inputs, and the Money tab's inputs and figures are unchanged.
 

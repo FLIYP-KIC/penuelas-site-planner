@@ -27,6 +27,21 @@ Sheet 3 is already tied to the survey (see the [registration review](sheet3-regi
 
 These figures measure how well the drawings agree with each other. They are not field accuracy. The sheet 3 survey registration carries its own 4.6 cm document agreement, and no field check is available.
 
+### Potable water fit and quantities (sheet 18)
+
+Sheet 18 is PS102, *Plano de Distribución de Agua Potable*, dated February 2014. The 100 line ends used by the fit lie at x = 690.48–1541.04 pt and y = 483.84–1366.32 pt on the upright sheet. They cover part of the west section, with none in the east section across Avenida Valdivieso. A visual comparison with the March 2014 lotification sheet (3) also shows differences along the outside of the west section, including the north edge around lot 75. The 0.158 pt RMS measures agreement at the matched points. The fit supports a partial comparison with sheet 3, and the takeoff below uses sheet 18's own plan and scale.
+
+`scripts/read_water_sheet.py` follows the 4-inch SDR-14 main along the streets serving lots 1–151, using the vector strokes in PS102 at its printed 1:1000 scale. Where a valve or tee interrupts a stroke, the trace connects the adjacent main ends. The local sheet coordinates and source stroke numbers are saved in `scripts/data/water-network.json`. The drawing shows:
+
+| Scope | 4-inch main | Hydrants |
+|---|---:|---:|
+| Phase 2 west section | 1,781.9 m | 11 |
+| Shared approach from the west/east tee to the PR-132 connection | 112.7 m | — |
+| East section | Serves Phase 1 and the east lots outside the deal | 4 |
+| Printed materials table for the whole sheet | 2,661.0 m | 13 |
+
+The hydrant count uses the larger crossed-ring symbol in the legend. Fifteen such symbols are drawn across the two sections, two more than the printed total. The west takeoff uses the 11 identifiable west-side assemblies. The shared approach has its own quantity because both sections use it. Main lengths cover the street main centerline. Individual 1/2-inch copper service lines and the short hydrant stems are separate drawing features. These are quantities read from the February 2014 design.
+
 ## 2. Checking the existing sewer traces
 
 Sheet 17 is PS101, Plano de Distribución Sanitaria, dated February 2014, with case numbers OGPe 2013-210390 and AAA-RS-13-57-0002. It has no text layer: every line and label is a vector shape.
@@ -173,4 +188,5 @@ The layer is the planned network as drawn, at the ground surface, not at pipe de
 
 1. Ask the engineer about Registro "A", the 31.58 m run from Poceto 18 to 19, and whether Phase 2's two outfalls need detention.
 2. Read the sewer profile sheets for diameters and to confirm the drop manholes and the `.1924` labels.
-3. Confirm the water sheet's fit, then read water (sheet 18), electrical (26 and 27) and easements (30).
+3. Add the supported sheet 18 water features to the map and confirm the shared feed allocation.
+4. Read the electrical (26 and 27) and easement (30) sheets.
