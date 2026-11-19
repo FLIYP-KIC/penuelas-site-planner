@@ -1,0 +1,546 @@
+{
+ "source_pdf": "inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf",
+ "sha256": "fff4a9927e030425abb3e33b4fd3d97b63897de4a96f07fa4b3c7833b3dcb67c",
+ "page": 4,
+ "method": "Each digit averages eight typical examples chosen after clustering the digit shapes on sheet 4. Cluster names were assigned by eye.",
+ "templates": [
+  {
+   "digit": "0",
+   "samples": [
+    {
+     "paths": [
+      6969
+     ],
+     "rotation_deg": -9.4478
+    },
+    {
+     "paths": [
+      1226
+     ],
+     "rotation_deg": -9.1344
+    },
+    {
+     "paths": [
+      7125
+     ],
+     "rotation_deg": -9.6426
+    },
+    {
+     "paths": [
+      6962
+     ],
+     "rotation_deg": -8.8953
+    },
+    {
+     "paths": [
+      6932
+     ],
+     "rotation_deg": 80.8357
+    },
+    {
+     "paths": [
+      6517
+     ],
+     "rotation_deg": -10.1104
+    },
+    {
+     "paths": [
+      681
+     ],
+     "rotation_deg": -9.4493
+    },
+    {
+     "paths": [
+      7196
+     ],
+     "rotation_deg": -75.8943
+    }
+   ]
+  },
+  {
+   "digit": "1",
+   "samples": [
+    {
+     "paths": [
+      234
+     ],
+     "rotation_deg": -9.6662
+    },
+    {
+     "paths": [
+      5328
+     ],
+     "rotation_deg": -18.3557
+    },
+    {
+     "paths": [
+      6905
+     ],
+     "rotation_deg": 81.4329
+    },
+    {
+     "paths": [
+      7033
+     ],
+     "rotation_deg": 17.95
+    },
+    {
+     "paths": [
+      5433
+     ],
+     "rotation_deg": 72.2929
+    },
+    {
+     "paths": [
+      6963
+     ],
+     "rotation_deg": -8.8953
+    },
+    {
+     "paths": [
+      6992
+     ],
+     "rotation_deg": -9.2679
+    },
+    {
+     "paths": [
+      1078
+     ],
+     "rotation_deg": -9.7613
+    }
+   ]
+  },
+  {
+   "digit": "2",
+   "samples": [
+    {
+     "paths": [
+      1203
+     ],
+     "rotation_deg": -9.6502
+    },
+    {
+     "paths": [
+      727
+     ],
+     "rotation_deg": -9.9398
+    },
+    {
+     "paths": [
+      1150
+     ],
+     "rotation_deg": -8.8565
+    },
+    {
+     "paths": [
+      608
+     ],
+     "rotation_deg": -9.8444
+    },
+    {
+     "paths": [
+      8380
+     ],
+     "rotation_deg": -75.1364
+    },
+    {
+     "paths": [
+      1081
+     ],
+     "rotation_deg": -9.7613
+    },
+    {
+     "paths": [
+      951
+     ],
+     "rotation_deg": 80.0241
+    },
+    {
+     "paths": [
+      7072
+     ],
+     "rotation_deg": -10.1425
+    }
+   ]
+  },
+  {
+   "digit": "3",
+   "samples": [
+    {
+     "paths": [
+      1496
+     ],
+     "rotation_deg": -9.2235
+    },
+    {
+     "paths": [
+      6823
+     ],
+     "rotation_deg": 80.3629
+    },
+    {
+     "paths": [
+      1544
+     ],
+     "rotation_deg": -9.0929
+    },
+    {
+     "paths": [
+      6897
+     ],
+     "rotation_deg": 81.1029
+    },
+    {
+     "paths": [
+      6408
+     ],
+     "rotation_deg": -9.1189
+    },
+    {
+     "paths": [
+      6948
+     ],
+     "rotation_deg": -9.1045
+    },
+    {
+     "paths": [
+      577
+     ],
+     "rotation_deg": -9.8618
+    },
+    {
+     "paths": [
+      233
+     ],
+     "rotation_deg": -9.4721
+    }
+   ]
+  },
+  {
+   "digit": "4",
+   "samples": [
+    {
+     "paths": [
+      5244,
+      5245
+     ],
+     "rotation_deg": -18.2949
+    },
+    {
+     "paths": [
+      8105,
+      8106
+     ],
+     "rotation_deg": -10.233
+    },
+    {
+     "paths": [
+      977,
+      978
+     ],
+     "rotation_deg": -9.104
+    },
+    {
+     "paths": [
+      5259,
+      5260
+     ],
+     "rotation_deg": -17.9434
+    },
+    {
+     "paths": [
+      7240,
+      7241
+     ],
+     "rotation_deg": -9.0095
+    },
+    {
+     "paths": [
+      989,
+      990
+     ],
+     "rotation_deg": -9.1792
+    },
+    {
+     "paths": [
+      753,
+      754
+     ],
+     "rotation_deg": -8.7324
+    },
+    {
+     "paths": [
+      7227,
+      7228
+     ],
+     "rotation_deg": -9.0829
+    }
+   ]
+  },
+  {
+   "digit": "5",
+   "samples": [
+    {
+     "paths": [
+      1263
+     ],
+     "rotation_deg": -9.3776
+    },
+    {
+     "paths": [
+      540
+     ],
+     "rotation_deg": -9.4006
+    },
+    {
+     "paths": [
+      6733
+     ],
+     "rotation_deg": -9.8489
+    },
+    {
+     "paths": [
+      6647
+     ],
+     "rotation_deg": -8.7424
+    },
+    {
+     "paths": [
+      524
+     ],
+     "rotation_deg": -8.4033
+    },
+    {
+     "paths": [
+      1548
+     ],
+     "rotation_deg": -9.0929
+    },
+    {
+     "paths": [
+      420
+     ],
+     "rotation_deg": -9.086
+    },
+    {
+     "paths": [
+      6740
+     ],
+     "rotation_deg": -9.7048
+    }
+   ]
+  },
+  {
+   "digit": "6",
+   "samples": [
+    {
+     "paths": [
+      6545
+     ],
+     "rotation_deg": -9.3757
+    },
+    {
+     "paths": [
+      600
+     ],
+     "rotation_deg": -9.4291
+    },
+    {
+     "paths": [
+      7118
+     ],
+     "rotation_deg": -9.5325
+    },
+    {
+     "paths": [
+      6693
+     ],
+     "rotation_deg": -10.0547
+    },
+    {
+     "paths": [
+      406
+     ],
+     "rotation_deg": -10.0709
+    },
+    {
+     "paths": [
+      6424
+     ],
+     "rotation_deg": -9.3326
+    },
+    {
+     "paths": [
+      6837
+     ],
+     "rotation_deg": 80.7042
+    },
+    {
+     "paths": [
+      702
+     ],
+     "rotation_deg": -9.3258
+    }
+   ]
+  },
+  {
+   "digit": "7",
+   "samples": [
+    {
+     "paths": [
+      1069
+     ],
+     "rotation_deg": -8.6036
+    },
+    {
+     "paths": [
+      1093
+     ],
+     "rotation_deg": -9.7701
+    },
+    {
+     "paths": [
+      6972
+     ],
+     "rotation_deg": -9.4478
+    },
+    {
+     "paths": [
+      7373
+     ],
+     "rotation_deg": -18.263
+    },
+    {
+     "paths": [
+      1039
+     ],
+     "rotation_deg": -9.0019
+    },
+    {
+     "paths": [
+      1231
+     ],
+     "rotation_deg": -8.8067
+    },
+    {
+     "paths": [
+      5485
+     ],
+     "rotation_deg": 6.7001
+    },
+    {
+     "paths": [
+      7085
+     ],
+     "rotation_deg": 7.3863
+    }
+   ]
+  },
+  {
+   "digit": "8",
+   "samples": [
+    {
+     "paths": [
+      635
+     ],
+     "rotation_deg": -9.1245
+    },
+    {
+     "paths": [
+      1410
+     ],
+     "rotation_deg": -8.8848
+    },
+    {
+     "paths": [
+      6942
+     ],
+     "rotation_deg": -9.1855
+    },
+    {
+     "paths": [
+      6667
+     ],
+     "rotation_deg": -9.6732
+    },
+    {
+     "paths": [
+      1145
+     ],
+     "rotation_deg": -9.7346
+    },
+    {
+     "paths": [
+      6610
+     ],
+     "rotation_deg": -9.4165
+    },
+    {
+     "paths": [
+      8584
+     ],
+     "rotation_deg": -18.5535
+    },
+    {
+     "paths": [
+      896
+     ],
+     "rotation_deg": -9.54
+    }
+   ]
+  },
+  {
+   "digit": "9",
+   "samples": [
+    {
+     "paths": [
+      474
+     ],
+     "rotation_deg": -9.3295
+    },
+    {
+     "paths": [
+      1047
+     ],
+     "rotation_deg": -9.0311
+    },
+    {
+     "paths": [
+      609
+     ],
+     "rotation_deg": -9.9181
+    },
+    {
+     "paths": [
+      6426
+     ],
+     "rotation_deg": -8.8468
+    },
+    {
+     "paths": [
+      263
+     ],
+     "rotation_deg": -9.6999
+    },
+    {
+     "paths": [
+      901
+     ],
+     "rotation_deg": -9.7344
+    },
+    {
+     "paths": [
+      547
+     ],
+     "rotation_deg": -9.1069
+    },
+    {
+     "paths": [
+      6850
+     ],
+     "rotation_deg": 80.8435
+    }
+   ]
+  }
+ ]
+}

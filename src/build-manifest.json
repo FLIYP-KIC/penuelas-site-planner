@@ -13,6 +13,7 @@
     "@@FILE:src/interaction.js@@": "src/interaction.js",
     "@@FILE:src/loans.js@@": "src/loans.js",
     "@@FILE:scripts/data/financing-workbooks.json@@": "scripts/data/financing-workbooks.json",
+    "@@FILE:src/aligned-report.js@@": "src/aligned-report.js",
     "@@FILE:src/viewer.js@@": "src/viewer.js",
     "@@FILE:src/data/planinfra.json@@": "src/data/planinfra.json",
     "@@FILE:src/data/plan_sheets.json@@": "src/data/plan_sheets.json",
@@ -21,7 +22,9 @@
     "@@FILE:src/registered-preview.js@@": "src/registered-preview.js",
     "@@FILE:src/data/registered_candidates.json@@": "src/data/registered_candidates.json",
     "@@FILE:scripts/data/sheet3-lot-review.json@@": "scripts/data/sheet3-lot-review.json",
-    "@@FILE:src/data/aligned_homes.json@@": "src/data/aligned_homes.json"
+    "@@FILE:src/data/aligned_homes.json@@": "src/data/aligned_homes.json",
+    "@@FILE:src/data/aligned_earthwork.json@@": "src/data/aligned_earthwork.json",
+    "@@FILE:src/data/sheet4_comparison.json@@": "src/data/sheet4_comparison.json"
   },
   "binary": {
     "@@BASE64:4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319@@": "assets/embedded/4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319.jpg",
