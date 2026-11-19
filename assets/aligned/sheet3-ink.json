@@ -1,0 +1,32 @@
+{
+  "source_page": 3,
+  "sheet": "SI101",
+  "document_crs": "EPSG:32161",
+  "texture_crs": "EPSG:4326, viewer geographic extent",
+  "size": [
+    2048,
+    2048
+  ],
+  "clip_pt": [
+    76,
+    135,
+    1985,
+    1630
+  ],
+  "table_exclusion_pt": [
+    1808,
+    726,
+    1985,
+    1520
+  ],
+  "source_sha256": "fff4a9927e030425abb3e33b4fd3d97b63897de4a96f07fa4b3c7833b3dcb67c",
+  "terrain_meta_sha256": "8340b69d16ef7ac046d67086714e5b73c9cfdda6a92ed15118bab314f80f3b3c",
+  "generator_sha256": "270ead145c121e14d0688dc5437adf992d4759daac1f4106664a698cbcfac2a1",
+  "coefficients": [
+    168070.25279472332,
+    226165.9480514043,
+    0.35298735559216193,
+    7.934682598471952e-06
+  ],
+  "asset_sha256": "d554e93dd5ca01c54985a718ca88f0f36cc627b02a1fdcd27bdca714770b8abb"
+}

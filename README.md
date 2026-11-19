@@ -19,7 +19,7 @@ To view the preserved baseline directly, serve the repository root and open `/te
 
 ## What is in this repository
 
-- `src/index.html`, `src/styles.css`, `src/viewer.js`, `src/review.js`: editable viewer source. The HTML and JavaScript contain build tokens, so run the build before opening them.
+- `src/index.html`, `src/styles.css`, `src/viewer.js`, `src/review.js`, `src/registered-preview.js`: editable viewer source. The HTML and JavaScript contain build tokens, so run the build before opening them.
 - `src/outline.js`, `src/interaction.js`: small helpers with no browser dependencies (outline geometry, click-versus-drag, lot-number visibility). They are unit-tested in Node.
 - `src/data/`: extracted viewer data; `src/build-manifest.json` maps source and binary assets into the standalone build.
 - `assets/embedded/`, `vendor/`: extracted imagery, terrain data and the original bundled Three.js/OrbitControls, with their existing license notices.
@@ -43,6 +43,8 @@ node tests/validate-viewer.cjs
 node --test tests/*.test.cjs
 .venv/bin/python scripts/audit_geometry.py
 .venv/bin/python scripts/extract_sheet_lots.py
+.venv/bin/python scripts/identify_sheet_lots.py
+.venv/bin/python scripts/register_sheet_lots.py
 ```
 
 The audit writes `reports/geometry/audit.json`, `repair-queue.csv`, `homes-outside-lot.csv` and `lots-review.geojson`. Besides lot areas, overlaps and parcel containment, it compares each modeled home with its own lot, measures how much traced street centerline runs inside lots, and totals drawn against plan area per phase. It does not change boundaries. The current baseline contains known geometry problems; tests record these counts so changes require review. A successful check means the recorded baseline is reproducible, not that the lots are survey-accurate.
@@ -55,7 +57,11 @@ Layout, map interaction and rendering are not covered by the automated checks. T
 
 ## Accuracy and next work
 
-The current audit finds **43 lots needing review**, including 28 with area differences above 20%, 21 overlapping pairs and one lot extending outside the modeled parcel. Those groups overlap. Plan areas and coordinates are inherited and need independent verification. See the [prioritized geometry review](docs/geometry-repair-queue.md).
+The page now opens with **Survey-aligned preview**: 178 lots recovered from the engineer's lotification sheet and registered to documented survey corners. All 178 are within 1% of their printed area and none overlap. Lot 197 uses its printed dimensions (361.87 m²). The area table prints 351.87 m², so the engineer should confirm which is intended. In Overview, **Plan overlay** shows the March 2014 sheet 3 drawing over the aligned map, with an opacity slider. **Homes** toggles concept Kahlua placements on these lots and opens on by default. The original layout also retains the older plan image and Summary/PDF.
+
+The seven-point fit is checked against 49 held-out survey corners: 4.6 cm RMS **document agreement, not field accuracy**. No field check is available. Seven southern corners remain unlocated on the lotification sheet. Printed dimensions are read directly from the sheet: 609 of 623 labelled straight lot edges match within 15 cm, every edge that differs has a recorded explanation, and three lots (33, 53, 189) have printed lengths for the engineer to confirm. Streets run midway between the printed lot frontages. Sewer traces remain approximate. See [the registration review](docs/sheet3-registration-review.md) for provenance and remaining checks.
+
+The inherited-geometry audit finds **43 lots needing review**, including 28 with area differences above 20%, 21 overlapping pairs and one lot extending outside the modeled parcel. Those groups overlap. Plan areas and coordinates are inherited and need independent verification. See the [prioritized geometry review](docs/geometry-repair-queue.md).
 
 The audit also reports disagreements between layers: 24 of 178 modeled homes extend beyond their own lot, 29% of the traced street centerline runs through lot polygons, and Phase 1 lots are drawn 21% smaller in total than their plan-table areas. These show that the layers disagree, not which one is wrong. The measurements and their limits are in [the roadmap](docs/roadmap.md#findings-from-the-november-16-2026-review).
 
@@ -68,3 +74,30 @@ The next implementation sequence is documented in [the roadmap](docs/roadmap.md)
 Keep `main` as the baseline. Work in a descriptive branch, commit related changes, and open a PR with the problem, behavior change, validation and remaining uncertainty. Preserve original sources and record provenance for derived geometry. PRs remain open for review until merging is requested. Do not enable public hosting or change repository visibility without explicit direction.
 
 Initial baseline imported November 16, 2026. No public license is granted to project documents. Embedded third-party code retains its original license notices.
+
+## Initial PR 4 follow-up: identify the recovered lots
+
+Run `.venv/bin/python scripts/identify_sheet_lots.py` to decode the circled lot numbers directly from the sheet's vector glyphs and associate them with candidate shapes. The script writes `reports/sheet3-identified/lot-identification.svg` (a self-contained, zoomable comparison with the original drawing), `lot-identification.csv`, and `identified-lots.sheet.json`.
+
+The initial conservative pass decodes all 215 circled labels; 139 of the 178 deal lots have a one-to-one candidate, including 136 within 1% of the inherited table area. Lots 182, 183 and 197 need area review; another 39 deal lots have no recovered closed candidate. Two faces contain multiple labels and 14 have none, so they are left unassigned. See [the identification review](docs/sheet3-identification-review.md).
+
+These outputs use local PDF points, **not geographic coordinates**. Use the SVG for visual comparison. Do not load the sheet JSON or legacy candidate GeoJSON as longitude/latitude, or use these candidates as corrected viewer boundaries before ground registration and dimensional checks.
+
+## Current PR 5 continuation: recover and register all project lots
+
+Run `.venv/bin/python scripts/register_sheet_lots.py` for reproducible review outputs under `reports/registered/`: `registration-review.json`, `registered-lots.geojson` (longitude/latitude, EPSG:4326) and `recovered-lots.svg` (source-sheet coordinates and nominal-scale areas). This second pass retains short edges, follows two explicitly reviewed curved frontages, and joins only documented consecutive parcel corners. It resolves all 178 project lots.
+
+To deliberately refresh the separate checked-in preview after reviewing the outputs:
+
+```sh
+.venv/bin/python scripts/register_sheet_lots.py --viewer-data src/data/registered_candidates.json
+python3 scripts/build.py
+```
+
+Tests fail if checked-in preview data differ from the current source/configuration/scripts, allowing only a 1e-10 absolute tolerance for numeric roundoff across platforms. The generator stops on changed source documents, ambiguous project labels, excessive registration residuals, invalid polygons or material lot overlaps. Source files and inherited home/earthwork data remain preserved.
+
+The checked-in aligned overlay can be refreshed with `.venv/bin/python scripts/render_aligned_plan.py`. CI runs the same script with `--check` to verify the source and texture provenance. The offline viewer build still uses the Python standard library.
+
+The active [remaining work order and Muse crosswalk](docs/roadmap.md#remaining-work-order) tracks geometry, home/grading, infrastructure, permits/financing and presentation. The [site-cost intake](docs/site-cost-intake.md) records the newly received 27-home site-development estimate and the planned quantity-based Phase 2 costing.
+
+The aligned home overlay fits an 8.14 × 17.04 m envelope that includes the roof and carport to each recovered lot. Each home faces its lot's street frontage, follows its row on corner lots and keeps the owner-accepted 3.5 m front setback assumption. All 178 fit their own lots with no overlaps. Lot 53, a wedge lot, appears amber for orientation review. Driveway access and design grading remain pending. See the [aligned home review](docs/aligned-home-review.md).

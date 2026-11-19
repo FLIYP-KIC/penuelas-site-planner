@@ -15,7 +15,11 @@
     "@@FILE:src/data/planinfra.json@@": "src/data/planinfra.json",
     "@@FILE:src/data/plan_sheets.json@@": "src/data/plan_sheets.json",
     "@@FILE:src/data/audited_lots.json@@": "src/data/audited_lots.json",
-    "@@FILE:src/review.js@@": "src/review.js"
+    "@@FILE:src/review.js@@": "src/review.js",
+    "@@FILE:src/registered-preview.js@@": "src/registered-preview.js",
+    "@@FILE:src/data/registered_candidates.json@@": "src/data/registered_candidates.json",
+    "@@FILE:scripts/data/sheet3-lot-review.json@@": "scripts/data/sheet3-lot-review.json",
+    "@@FILE:src/data/aligned_homes.json@@": "src/data/aligned_homes.json"
   },
   "binary": {
     "@@BASE64:4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319@@": "assets/embedded/4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319.jpg",
@@ -51,6 +55,7 @@
     "@@BASE64:84672e085008dc396384544cc8243e235cc2142b6a751ed3aa50785ca6d32b52@@": "assets/embedded/84672e085008dc396384544cc8243e235cc2142b6a751ed3aa50785ca6d32b52.jpg",
     "@@BASE64:ef0bd53a83c4d01453554c2eea0d6351c5de9690330342d898b415fe3c4ac4c1@@": "assets/embedded/ef0bd53a83c4d01453554c2eea0d6351c5de9690330342d898b415fe3c4ac4c1.jpg",
     "@@BASE64:70c033ce3cf7a5367038b88313144321e8e1b16f7a8f707d98b3d22410925d03@@": "assets/embedded/70c033ce3cf7a5367038b88313144321e8e1b16f7a8f707d98b3d22410925d03.jpg",
-    "@@BASE64:052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029@@": "assets/embedded/052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029.bin"
+    "@@BASE64:052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029@@": "assets/embedded/052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029.bin",
+    "@@BASE64:sheet3-aligned-ink@@": "assets/aligned/sheet3-ink.png"
   }
 }

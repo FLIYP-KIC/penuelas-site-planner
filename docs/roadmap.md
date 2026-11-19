@@ -1,11 +1,43 @@
 # Development roadmap
 
-Updated November 16, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
+Updated November 18, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
+
+## Remaining work order
+
+This is the active sequence agreed with the owner. Use it for PR scope and handoffs. Mark a task complete only when its listed evidence is recorded here or in the linked review.
+
+1. **Align the plan image and finish lot/street review. Complete in PR 5.** All 178 lots, the street centerlines and the printed-dimension comparison are done. Evidence is in the [registration review](sheet3-registration-review.md#step-1-result-november-18-2026). Printed lengths on lots 33, 53 and 189 are listed for the engineer to confirm.
+2. **Rebuild home placement and grading.** Restore the placement and earthwork methods in the repository. Position the Kahlua footprint using reviewed frontage and source setback rules, check driveway access and house/lot containment, then derive pad elevations and cut/fill from the available DEM and grading sheets. Show placement failures and assumptions. Concept homes now face each lot's street frontage on the aligned view, with containment checks. Lot 53 needs orientation review. Finish setback verification, driveway access and design pad/earthwork checks before treating placements as accepted. The new site-cost workbook supports later pricing once scope and quantities are reconciled.
+3. **Complete infrastructure layers.** Validate the sanitary sheet/profile registration and transcribe supported sizes, slopes and inverts. Add storm drainage, potable water, electrical routes and easements from the source sheets. Record planned/existing status where evidenced and keep unknowns visible.
+4. **Close permit and financing gaps in parallel.** Verify current issued documents, Phase 2 commencement conditions and the Kahlua/TIPS building-system question. Reconcile both monthly financial workbooks, including the pending draw assumptions identified in Muse’s handoff. Build the 151-home site estimate from quantities and the new rates, then reconcile it with existing infrastructure/pad budgets. See [site cost intake](site-cost-intake.md).
+5. **Finish presentation.** Add north-up orthographic viewing and a scale bar, simplify layer navigation, update Summary/PDF for the reviewed geometry, and include the reconciled financial outputs. Preserve visible source and accuracy information.
+
+### Owner decisions, November 18, 2026
+
+- Use the 3.5 m front allowance as the planning assumption. It fits all 178 homes.
+- Where printed dimensions and the area table disagree, follow the printed dimensions if they are the best fit. Lot 197 prints 27.00 × 13.50 m with a 3.50 m corner radius, about 361.87 m², against 351.87 m² in the table.
+- No field check is available. Results remain document-based.
+- PR 5 stays open until step 1 is complete and checked.
+
+### Alignment with Muse
+
+Reviewed against `mvp-spec-3d-site-plan-tool.md` (November 11, 2026) and sections 5, 6.4 and 9–10 of `Sagrado-Corazon-II-Build-Handoff.html`.
+
+| Muse deliverable | Current build | Work still required |
+|---|---|---|
+| Terrain, georeferenced lots and click inspection | Built and expanded with 178 recovered lots, document control checks and an aligned source overlay | Engineer confirmation of printed lengths on lots 33, 53 and 189 |
+| Home massing, views and layers | Concept massing fitted to all 178 recovered lots, plus original comparison | Review lot 53's orientation, detailed Kahlua model, setbacks, access and grading |
+| Live phase economics | Inputs, phase totals and simple scenarios built | Monthly financing reconciliation, per-home cost stack, site estimate integration and timeline |
+| Cut/fill and measuring | Measuring built, inherited earthwork retained in original layout | Rebuild pad/volume calculations for moved lots and verify against grading drawings |
+| Screenshot and summary | Existing screenshot/export behavior | Update aligned Summary/PDF and reconciled figures |
+| Expansion features | Source reader, permit register, route layers and geometry audit added | Flood/wetland/soil screening, zoning-fit checks, detailed utilities and month-by-month staging |
+
+Muse’s original viewer milestones are largely implemented. Its remaining expansion work still applies, and the new geometry review requires the dependent home/earthwork calculations to be reassessed. Layout generation and multi-project support remain later optional work from the handoff. The handoff’s original accuracy statements and money figures are historical inputs to the current review. Its unresolved Phase 2 draw decision and possible double-counted infrastructure equity still require reconciliation.
 
 ## Done
 
 - **Reproducible build and geometry review** (PR 1, merged November 16, 2026). Editable source recovered from the standalone HTML, Step 13 reproduced byte for byte, automatic build and geometry checks, and the 43-lot review queue exported as CSV and GeoJSON.
-- **Lot shapes from the sheet 3 vectors** (PR 4). A tested extraction script and a GeoJSON export of candidate shapes in sheet coordinates. No lot numbers or ground positions yet.
+- **Lot shapes from the sheet 3 vectors** (PR 4). A tested extraction script and a GeoJSON export of candidate shapes in sheet coordinates. Initial PR 4 output had no lot numbers or ground positions. The first identification pass read all 215 printed labels and provided 139 one-to-one deal-lot candidates. PR 5 now recovers all 178 and adds a separate survey-aligned preview; see the registration review.
 - **Layer-agreement checks in the audit** (PR 3). Homes against their lots, street centerlines against lots, and drawn against plan area per phase, with a `homes-outside-lot.csv` export.
 - **Presentation fixes** (PR 2). No geometry, routes or financial figures changed.
   - Dragging to rotate the map no longer selects a lot or changes the readout when the mouse is released.
@@ -18,7 +50,7 @@ Updated November 16, 2026. The project is a private 3D planning and evidence vie
   - On phones the map starts uncovered, with both panels collapsed.
   - The Summary/PDF note states the audit count and no longer calls the parcel boundary exact.
 
-## Findings from the November 16, 2026 review
+## Findings from the inherited-build review on November 16, 2026
 
 These are screening results against the inherited data, not survey findings. The home, street and phase-area rows are reproduced by `scripts/audit_geometry.py` and pinned by tests (PR 3), so any change to them needs review. They show that layers disagree, not which layer is wrong.
 
@@ -38,22 +70,25 @@ Other findings:
 
 - **No CAD is available.** The owner confirmed this on November 16, 2026, so the engineer's PDF is the best geometry source on hand.
 - **Sheet 3 of the PDF is true vector linework at 1:1000**, with printed dimensions on lot edges and bearings on streets. Coordinates appear snapped to a 0.24 pt grid, about 8.5 cm on the ground.
-- **Many lot shapes can be recovered from it.** Lot side and rear lines are stroked, but frontage lines are drawn as thin six-sided filled shapes. `scripts/extract_sheet_lots.py` (PR 4) takes the stroked lines plus the centerlines of those filled shapes, lengthens line ends by 1 pt so they meet, and builds closed shapes. It recovers 188 lot-sized shapes, 145 of which match a deal-lot plan-table area within 1%; 77 shapes fall between 309.8 and 312.5 m², against the standard plan area of 312 m². The sheet shows 215 lots. The match ignores which lot is which, so 145 is an upper bound on lots recovered at the right size. Heavy lines that curl back on themselves, as some cul-de-sac frontages may, are ignored rather than guessed, so lots there can stay open.
-- **Lot numbers cannot be attached by position yet.** The existing sheet-to-ground registration is off by a median of about 6 m, half a lot width, so 115 of the 143 lots that found an area-matching shape nearby had more than one candidate. Lots with no area-matching shape nearby include 29–34, 54–55, 69–72 and 198–199; the causes have not been diagnosed.
+- **Many lot shapes can be recovered from it.** Lot side and rear lines are stroked, but frontage lines are drawn as thin six-sided filled shapes. `scripts/extract_sheet_lots.py` (PR 4) takes the stroked lines plus the centerlines of those filled shapes, lengthens line ends by 1 pt so they meet, and builds closed shapes. It recovers 188 lot-sized shapes, 145 of which match a deal-lot plan-table area within 1%; 77 shapes fall between 309.8 and 312.5 m², against the standard plan area of 312 m². The sheet shows 215 lots. That original match ignores which lot is which, so 145 is an upper bound on lots recovered at the right size. With printed labels attached in the follow-up, 136 deal-lot candidates match their own table area within 1%. That conservative pass ignored frontages that curl back on themselves. The subsequent recovery follows the two reviewed curved strips explicitly.
+- **The previous ground-position matching attempt was ambiguous.** The existing sheet-to-ground registration is off by a median of about 6 m, half a lot width, so 115 of the 143 lots that found an area-matching shape nearby had more than one candidate. Lots with no area-matching shape nearby include 29–34, 54–55, 69–72 and 198–199; the causes have not been diagnosed.
 - **Cut, fill, pad elevations and home positions cannot be regenerated.** `project.json` points to scripts under `hidden_files/terrain_work/` that are not in the repository. These values will be stale once lot boundaries move.
 - **The terrain is displayed on a 300 × 349 grid** (about 4.3 m cells) with nearest-cell lookup, although the source DEM is 1 m.
 - **Imagery is about 1 m per pixel** across a 1.27 × 1.55 km frame, so it blurs at lot level.
 - **The bottom bar on the Money tab headlines the phase-block peak** ($24.7M at default inputs). That figure is not a loan or equity requirement, and it is far above the monthly loan peaks the handoff reports for the workbooks (about $6.0–6.5M for Phase 2). The workbooks have not been reconciled in this review.
 
-## Next: lot accuracy
+## Current: step 1 complete in PR 5
 
-1. Attach lot numbers to the recovered shapes. The printed numbers are vector outlines, not text, so read them by grouping identical digit shapes and decoding them from lots whose plan-table area is unique.
-2. Register sheet 3 to the 63 surveyed boundary points, which carry printed coordinates, if the same corners can be identified on the sheet. Record the control points and residuals, and compare the fitted scale with the nominal 1:1000. Existing traced lot centers cannot validate the same lot positions.
-3. Recover the lots that did not close, then validate every candidate lot against its printed area and edge dimensions. Store candidates separately with source page, control points and residuals. Do not scale lots solely to match area or clip them into the parcel.
-4. Review shared edges, frontage and road space as a connected block, starting with lots 187, 33, 67, 68 and 47 and overlap clusters 27–34 and 64–85. Validate areas, overlap, containment, dimensions and lot count before promoting changes.
-5. Reposition homes and recalculate earthwork only after corrected lot geometry is accepted. This needs the earthwork method rebuilt inside the repository.
+All 178 lots are recovered from the engineer's sheet and registered to the survey. Areas, overlaps, parcel containment, printed dimensions and street centerlines are checked, with results in the [registration review](sheet3-registration-review.md#step-1-result-november-18-2026). **Homes** toggles 178 conceptual placements that face their street frontage. Lot 53 needs orientation review.
 
-Acceptance: every changed polygon has provenance, topology checks and a visual source comparison. Any remaining location uncertainty is visible to the user.
+## Next: step 2, home placement and grading
+
+1. Check driveway access for each home and review lot 53's orientation and the seven homes within 1 m of a side lot line.
+2. Rebuild the pad and earthwork method in this repository for the recovered lots. The original calculation scripts are missing. Report assumptions, DEM resolution and exclusions, and do not reuse stale values on moved lots.
+3. Compare pad elevations with the grading sheet.
+4. Update Summary/PDF for the recovered geometry and home layout. It is disabled in the aligned view today.
+
+Acceptance: every changed polygon has provenance, dimensional/topology checks and visual source comparison. Unresolved geometry and field uncertainty remain visible. This is not a construction or staking dataset.
 
 ## Then: presentation mode, infrastructure and readability
 
@@ -75,3 +110,7 @@ Acceptance: layers can be reviewed independently; each added feature has an iden
 - Reconcile the financial model with the workbooks on a monthly cash-flow basis, including financing peaks and timing. Preserve the approved Phase 1 $250,000 sale assumption and clearly label alternatives.
 
 Acceptance: permit status changes are backed by dated evidence; model differences are explained rather than hidden in a single headline total.
+
+## Aligned home overlay continuation
+
+The Homes button stays in the survey-aligned mode, with homes initially visible. The placement search finds each lot's street frontage, follows the direction of the row on corner lots, and sets the home square to that frontage. It checks a full roof/carport rectangular envelope and a 3.5 m front allowance inherited from the handoff. The owner accepted that allowance as the planning assumption on November 18, 2026. Amber massing marks a home turned more than 15 degrees from its frontage, which currently applies to lot 53. See the [aligned home review](aligned-home-review.md). The viewer seats models above sampled terrain for inspection. It presents no recalculated design pads or earthwork volumes for these homes.

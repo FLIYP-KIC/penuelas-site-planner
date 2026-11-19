@@ -141,8 +141,12 @@ def count_table_matches(areas: list[float], table: list[float], tolerance: float
     return matched
 
 
-def read_linework(pdf_path: Path, page_number: int = LOTIFICATION_PAGE) -> list[LineString]:
-    """Stroked lines plus the centrelines of heavy filled lines, in unrotated page points."""
+def read_linework(pdf_path: Path, page_number: int = LOTIFICATION_PAGE, min_line_pt: float = MIN_LINE_PT,
+                  keep=None) -> list[LineString]:
+    """Stroked lines plus the centrelines of heavy filled lines, in unrotated page points.
+
+    An optional keep(path) function leaves selected drawing paths out.
+    """
     import pymupdf  # imported here so the geometry above can be used and tested without it
 
     def item_points(item: tuple) -> list[Point] | None:
@@ -157,9 +161,11 @@ def read_linework(pdf_path: Path, page_number: int = LOTIFICATION_PAGE) -> list[
         page.remove_rotation()
         lines = []
         for path in page.get_drawings():
+            if keep is not None and not keep(path):
+                continue
             runs = [points for points in map(item_points, path['items']) if points]
             if path['type'] in ('s', 'fs'):
-                lines += [line for line in map(LineString, runs) if line.length >= MIN_LINE_PT]
+                lines += [line for line in map(LineString, runs) if line.length >= min_line_pt]
             elif path['type'] == 'f':
                 lines += [line for line in map(centreline, split_subpaths(runs)) if line is not None]
     return lines
@@ -190,7 +196,7 @@ def main() -> None:
     features = [{'type': 'Feature', 'properties': {'area_m2': shape['area_m2']}, 'geometry': shape['geometry']}
                 for shape in result['shapes']]
     (args.output / 'candidate-shapes.geojson').write_text(
-        json.dumps({'type': 'FeatureCollection', 'features': features}, indent=2) + '\n')
+        json.dumps({'type': 'FeatureCollection', 'coordinate_space': 'Unrotated PDF points, y down; NOT longitude/latitude or RFC 7946 GeoJSON', 'source': result['source'], 'features': features}, indent=2) + '\n')
     report = {key: value for key, value in result.items() if key != 'shapes'}
     (args.output / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report['summary'], indent=2))

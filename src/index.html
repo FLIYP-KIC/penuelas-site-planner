@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Sagrado Corazón II — Step 13: plans & infrastructure</title>
+<title>Sagrado Corazón II — survey-aligned plan review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>@@FILE:src/styles.css@@</style></head><body>
 <div id="app"></div><div id="lotcard" aria-live="polite"></div><section id="planDrawer" class="drawer" hidden aria-label="Original drawing sheets"><header class="drawerHeader"><h2>Original drawing set</h2><select id="sheetSelect" aria-label="Drawing sheet"></select><select id="sheetZoom" aria-label="Sheet zoom"><option value="fit">Fit width</option><option value="2592">Full resolution</option><option value="3888">150%</option></select><button id="closeSheet">Back to map</button></header><p id="sheetCaption"></p><div class="sheetScroll"><img id="sheetImage" alt="Original drawing sheet"></div></section>
@@ -22,13 +22,14 @@
  <button data-v="orbit" aria-pressed="false">Orbit</button>
 </div>
 <div id="layers"><div class="layersHeader"><h3>Map layers</h3><button id="toggleLayers">Hide layers</button></div><div id="layerControls">
+<label class="previewSwitch"><input type="checkbox" id="reviewRegistered" checked> Survey-aligned preview</label><p id="previewStatus" class="noteText"></p>
 <label><input type="checkbox" id="reviewRoads" checked> <span style="color:#e2d3b7">━</span> Planned streets</label>
 <label><input type="checkbox" id="reviewSewer"> <span style="color:#f472b6">━</span> Sanitary routes</label>
 <label><input type="checkbox" id="reviewAreas"> <span style="color:#78dac6">━</span> Park / retention</label>
 <label><input type="checkbox" id="layLots" checked> Lot outlines</label>
 <label><input type="checkbox" id="reviewNumbers"> Lot numbers <span class="noteText">· zoom in to read</span></label>
 <label><input type="checkbox" id="reviewAudit"> Area discrepancy</label>
-<div class="noteText">Audit: green ≤10% · amber 10–20% · red &gt;20% area difference. Location accuracy is separate.</div>
+<div class="noteText" id="auditLegend">Audit: green ≤10% · amber 10–20% · red &gt;20% area difference. Location accuracy is separate.</div>
 <details><summary>Buildings &amp; context</summary>
 <label><input type="checkbox" id="layHomes"> Homes</label><label><input type="checkbox" id="layStickers"> Phase labels</label><label><input type="checkbox" id="reviewPins"> Control markers</label><label><input type="checkbox" id="layTrees"> Illustrative trees</label><label><input type="checkbox" id="layCars"> Illustrative cars</label><label><input type="checkbox" id="layUtil"> Terrain elevation</label></details>
 <div class="noteText">Streets: traced route ribbons, not surveyed widths. Sewer: surface projection, not burial depth.</div></div></div>
@@ -43,12 +44,16 @@
  <div id="introBox"><div class="eyebrow">SITE REVIEW · 178 PROPOSED HOMES</div><p>Read the development through its original plans.</p><div class="reviewActions"><button data-sheet="3">Lotification</button><button data-sheet="5">Street plan</button><button data-sheet="17">Sewer plan</button><button id="openPermits">Permits &amp; readiness</button></div><label class="fieldLabel" for="lotSelect">Inspect a lot</label><select id="lotSelect"><option value="">Choose lot…</option></select><p class="noteText">Road ribbons and sewer lines are approximate traces. Lot outlines remain under review. Use original sheets for design dimensions.</p><details><summary>More plan sheets</summary><div class="reviewActions"><button data-sheet="4">Grading</button><button data-sheet="12">Stormwater</button><button data-sheet="18">Potable water</button><button data-sheet="26">Primary electrical</button><button data-sheet="27">Secondary electrical</button><button data-sheet="30">Easements</button><button data-sheet="15">Entrance / PR-132</button><button data-sheet="1">All 30 sheets</button></div></details></div>
  <div class="row" id="toolsRow">
   <button id="tex" class="alt" aria-pressed="true">Satellite</button>
-  <button id="ovl" class="alt" aria-pressed="false">Plan overlay</button>
-  <button id="hme" class="alt" aria-pressed="false">Homes</button>
+  <button id="ovl" class="alt" aria-pressed="false" aria-describedby="overviewLayerStatus">Plan overlay</button>
+ <label id="alignedPlanControls" class="noteText" hidden>Sheet 3 opacity
+  <input id="alignedPlanOpacity" type="range" min="15" max="100" value="85">
+ </label>
+  <button id="hme" class="alt" aria-pressed="false" aria-describedby="overviewLayerStatus">Homes</button>
   <button id="msr" class="alt" aria-pressed="false">Measure two points</button>
   <button id="shot" class="alt">Screenshot PNG</button>
   <button id="sum" class="alt">Summary / PDF</button>
  </div>
+ <div id="overviewLayerMode"><p id="overviewLayerStatus" class="noteText" role="status"></p><button id="restoreAlignedPreview" hidden>Return to survey-aligned preview</button></div>
  <label id="exBox">Vertical exaggeration: <span id="exv">1.5</span>× <input type="range" id="ex" min="1" max="3" step="0.25" value="1.5" style="width:130px"></label>
  <details id="markersBox"><summary>Markers &amp; registration check</summary>
  <div id="markers" style="margin-top:6px"></div>
@@ -88,4 +93,5 @@
 <script>@@FILE:src/outline.js@@</script>
 <script>@@FILE:src/interaction.js@@</script>
 <script>@@FILE:src/viewer.js@@</script>
-<script>@@FILE:src/review.js@@</script></body></html>
+<script>@@FILE:src/review.js@@</script>
+<script>@@FILE:src/registered-preview.js@@</script></body></html>

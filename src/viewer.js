@@ -156,7 +156,7 @@ LOTS.forEach(function(L){
   g.add(box(8.14,0.28,10.96,matRoof,0,3.06,3.05));
   g.add(box(5.91,0.22,6.50,matSlab,0,2.62,-5.26));
   [[-2.65,-8.21],[2.65,-8.21],[-2.65,-2.31],[2.65,-2.31]].forEach(function(p){ g.add(box(0.18,2.45,0.18,matPost,p[0],1.40,p[1])); });
-  g.userData.pad=H.pad; g.userData.phase=L.phase; homeGroup.add(g);
+  g.userData.pad=H.pad; g.userData.phase=L.phase; g.userData.lot=L.lot; homeGroup.add(g);
 });
 function seatHomes(){ const v=parseFloat(exEl.value); homeGroup.children.forEach(function(g){ g.position.y=(g.userData.pad-EMIN)*v+0.12; }); }
 seatHomes();
@@ -217,11 +217,15 @@ document.getElementById('sum').onclick=function(){
 };
 document.getElementById('msr').onclick=function(){ measureMode=!measureMode; this.textContent=measureMode?'Measuring… click 2 points':'Measure two points'; if(!measureMode){ mPts.length=0; mGroup.clear(); mSpheres.length=0; mLine=null; } };
 const matOvl=new THREE.MeshStandardMaterial({map:texOvl, roughness:1, metalness:0});
+let terrainMaterialFor = surface => ({elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat})[surface];
+function updateTerrainSurface() {
+  mesh.material = terrainMaterialFor(terrainSurface(terrain));
+  document.getElementById('layUtil').checked=terrain.elevation;
+}
 /* The three terrain buttons share one state; the rules live in nextTerrainState (src/interaction.js). */
 function pressTerrainButton(button){
   terrain=nextTerrainState(terrain, button);
-  mesh.material={elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat}[terrainSurface(terrain)];
-  document.getElementById('layUtil').checked=terrain.elevation;
+  updateTerrainSurface();
 }
 document.getElementById('tex').onclick=()=>pressTerrainButton('satellite');
 document.getElementById('ovl').onclick=()=>pressTerrainButton('overlay');
@@ -244,9 +248,10 @@ renderer.domElement.addEventListener('click', e=>{
   const p=hit.point;
   const c=Math.max(0,Math.min(COLS-1,Math.round((p.x+W/2)/dx))), r=Math.max(0,Math.min(ROWS-1,Math.round((p.z+D/2)/dz)));
   const el=elev[r*COLS+c];
-  const lon=META.minlon+(c/(COLS-1))*(META.maxlon-META.minlon), lat=META.maxlat-(r/(ROWS-1))*(META.maxlat-META.minlat);
+  const {lon,lat}=terrainHitCoordinates(p.x,p.z,META);
   let msg='Elevation '+el.toFixed(1)+' m ('+(el*3.28084).toFixed(0)+' ft) · '+lat.toFixed(6)+', '+lon.toFixed(6);
-  const li=LOTSP.findIndex(function(q){ return inPoly(lon,lat,q); }); if(li>=0){ const L=LOTS[li]; msg+=' · LOT '+L.lot+' · Block '+L.block+' — '+L.area_table_m2.toFixed(2)+' m² · '+Math.round(L.area_table_m2*10.7639).toLocaleString()+' sq ft · '+(L.area_table_m2/3930.5).toFixed(3)+' cuerdas '+('· Phase '+L.phase+' · '+mfmt(mv('m_price'+L.phase)))+' · Pad EL. '+L.pad.toFixed(2)+' m · Cut ≈ '+L.cut.toLocaleString()+' m³ · Fill ≈ '+L.fill.toLocaleString()+' m³'; showLotCard(L); } else if(inPoly(lon,lat,SCH)) msg+=' · Escuela Josefa Vélez Bauza parcel'; else if(inPoly(lon,lat,BND)) msg+=' · inside mother parcel (Phase 2 land)';
+  const L=window.findDisplayedLot ? window.findDisplayedLot(lon,lat) : LOTS[LOTSP.findIndex(q=>inPoly(lon,lat,q))]; if(L){ msg+=' · LOT '+L.lot+' · Block '+L.block+' — '+L.area_table_m2.toFixed(2)+' m² · '+Math.round(L.area_table_m2*10.7639).toLocaleString()+' sq ft · '+(L.area_table_m2/3930.5).toFixed(3)+' cuerdas '+('· Phase '+L.phase+' · '+mfmt(mv('m_price'+L.phase)))+(window.displayedLotScreeningNote ? window.displayedLotScreeningNote(L) : ' · Pad EL. '+L.pad.toFixed(2)+' m · Cut ≈ '+L.cut.toLocaleString()+' m³ · Fill ≈ '+L.fill.toLocaleString()+' m³'); showLotCard(L); } else if(inPoly(lon,lat,SCH)) msg+=' · Escuela Josefa Vélez Bauza parcel'; else if(inPoly(lon,lat,BND)) msg+=' · inside mother parcel (Phase 2 land)';
+  if(window.displayedHitReadout)msg=window.displayedHitReadout(msg,L,el);
   if(measureMode){
     if(mPts.length===2){ mPts.length=0; mGroup.clear(); mSpheres.length=0; mLine=null; }
     mPts.push({lat:lat, lon:lon});
@@ -434,7 +439,7 @@ applyVis();
 
 /* ===== Step 11: panel tabs — Overview / Money / Data, one page at a time ===== */
 (function(){
-  const siteEls=['introBox','toolsRow','exBox','markersBox'].map(function(id){ return document.getElementById(id); });
+  const siteEls=['introBox','toolsRow','overviewLayerMode','exBox','markersBox'].map(function(id){ return document.getElementById(id); });
   const moneyEl=document.getElementById('money');
   const dataEl=document.getElementById('sourcesBox');
   const btns={site:document.getElementById('tabSite'), money:document.getElementById('tabMoney'), data:document.getElementById('tabData')};

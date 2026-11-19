@@ -117,3 +117,13 @@ test('a button press returns a new state and leaves the old one untouched', () =
   nextTerrainState(before, 'overlay');
   assert.deepEqual(before, START);
 });
+
+// Picking must preserve the actual terrain hit, rather than snapping to the ~4 m DEM cells.
+test('nearby terrain hits retain distinct geographic positions', () => {
+  const meta={W:1000,D:2000,minlon:-67,maxlon:-66,minlat:18,maxlat:20};
+  const a=context.terrainHitCoordinates(0,0,meta), b=context.terrainHitCoordinates(1,1,meta);
+  assert.equal(a.lon,-66.5);assert.equal(a.lat,19);
+  assert.ok(b.lon>a.lon);assert.ok(b.lat<a.lat);
+  assert.ok(Math.abs(b.lon-a.lon-.001)<1e-10);
+  assert.ok(Math.abs(a.lat-b.lat-.001)<1e-10);
+});

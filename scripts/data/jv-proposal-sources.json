@@ -1,0 +1,20 @@
+{
+  "received": "2026-11-18",
+  "status": "Draft for discussion. Reference only; not used by the viewer.",
+  "files": [
+    {
+      "file": "source-docs/originals/More_Penuelas_Investment_model_and_permits/Penuelas_27_Homes_JV_Model.xlsx",
+      "sha256": "3511d1f23b441319ecf90100a2356ecc65e9bb6fade5aaebec64bf00d6d51e6c"
+    },
+    {
+      "file": "source-docs/originals/More_Penuelas_Investment_model_and_permits/Updated_Penuelas_27_Homes_JV_Proposal.docx",
+      "sha256": "7c945236d26189260ed2b871221ddf9ab4b88d293515cb9d5cba508ae3940778"
+    }
+  ],
+  "same_as_archived": [
+    {
+      "file": "inputs/CONSTRUCTION COST - SITE (1).xlsx",
+      "sha256": "8af66d569c013825c4aa75f8365472f452a260ecc6cccff8e833cadbd95ed735"
+    }
+  ]
+}

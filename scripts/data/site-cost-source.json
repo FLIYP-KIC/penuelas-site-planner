@@ -1,0 +1,1253 @@
+{
+  "file": "inputs/CONSTRUCTION COST - SITE (1).xlsx",
+  "sha256": "8af66d569c013825c4aa75f8365472f452a260ecc6cccff8e833cadbd95ed735",
+  "sheet": "Descripcion  site",
+  "user_scope_homes": 27,
+  "cells": {
+    "A1": {
+      "value": "DESCRIPTION",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D1": {
+      "value": "# of UNITS",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E1": {
+      "value": "UNIT",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F1": {
+      "value": "COST PER UNIT",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G1": {
+      "value": "TOTAL COST",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "A2": {
+      "value": "Insurance, Bonds, Workers Comp, etc.",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D2": {
+      "value": 27.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E2": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F2": {
+      "value": 250.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G2": {
+      "value": 6750.0,
+      "formula": "F2*D2",
+      "formula_attributes": {}
+    },
+    "A3": {
+      "value": "Materials",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D3": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E3": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F3": {
+      "value": 1e-09,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G3": {
+      "value": 1e-09,
+      "formula": "F3*D3",
+      "formula_attributes": {
+        "t": "shared",
+        "ref": "G3:G5",
+        "si": "0"
+      }
+    },
+    "A4": {
+      "value": "Mobilization",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D4": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E4": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F4": {
+      "value": 10000.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G4": {
+      "value": 10000.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "0"
+      }
+    },
+    "A5": {
+      "value": "Demobilization",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D5": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E5": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F5": {
+      "value": 0.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G5": {
+      "value": 0.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "0"
+      }
+    },
+    "A6": {
+      "value": "Sub-Total",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F6": {
+      "value": 10250.000000001,
+      "formula": "SUM(F2:F5)",
+      "formula_attributes": {}
+    },
+    "G6": {
+      "value": 16750.000000001,
+      "formula": "SUM(G2:G5)",
+      "formula_attributes": {}
+    },
+    "A7": {
+      "value": "Movimiento de Tierra",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "A8": {
+      "value": "Plan Ces",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D8": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E8": {
+      "value": "ls",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F8": {
+      "value": 3380.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G8": {
+      "value": 3380.0,
+      "formula": "F8*D8",
+      "formula_attributes": {
+        "t": "shared",
+        "ref": "G8:G13",
+        "si": "1"
+      }
+    },
+    "A9": {
+      "value": "Clearing & Grubbing",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D9": {
+      "value": 27.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E9": {
+      "value": "ls",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F9": {
+      "value": 600.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G9": {
+      "value": 16200.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "1"
+      }
+    },
+    "A10": {
+      "value": "Cut & Fill",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D10": {
+      "value": 27.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E10": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F10": {
+      "value": 4200.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G10": {
+      "value": 113400.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "1"
+      }
+    },
+    "A11": {
+      "value": "House Pads",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D11": {
+      "value": 26.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E11": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F11": {
+      "value": 550.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G11": {
+      "value": 14300.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "1"
+      }
+    },
+    "A12": {
+      "value": "Additional Fill",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D12": {
+      "value": 26.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E12": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F12": {
+      "value": 650.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G12": {
+      "value": 16900.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "1"
+      }
+    },
+    "A13": {
+      "value": "Retention Pond",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D13": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E13": {
+      "value": "ls",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F13": {
+      "value": 45000.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G13": {
+      "value": 45000.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "1"
+      }
+    },
+    "A14": {
+      "value": "Sub-Total",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G14": {
+      "value": 209180.0,
+      "formula": "SUM(G8:G13)",
+      "formula_attributes": {}
+    },
+    "A15": {
+      "value": "Calles, Aceras, Encintados",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "A16": {
+      "value": "Driveways & Ramps",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D16": {
+      "value": 27.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E16": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F16": {
+      "value": 800.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G16": {
+      "value": 21600.0,
+      "formula": "F16*D16",
+      "formula_attributes": {
+        "t": "shared",
+        "ref": "G16:G20",
+        "si": "2"
+      }
+    },
+    "A17": {
+      "value": "Sidewalks",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D17": {
+      "value": 1872.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E17": {
+      "value": "pl",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F17": {
+      "value": 10.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G17": {
+      "value": 18720.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "2"
+      }
+    },
+    "A18": {
+      "value": "Curbs and Gutters",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D18": {
+      "value": 1872.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E18": {
+      "value": "pl",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F18": {
+      "value": 7.5,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G18": {
+      "value": 14040.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "2"
+      }
+    },
+    "A19": {
+      "value": "Roads (Asphalt)",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D19": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E19": {
+      "value": "L/S",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F19": {
+      "value": 45000.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G19": {
+      "value": 45000.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "2"
+      }
+    },
+    "A20": {
+      "value": "Ramps (ADA)",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D20": {
+      "value": 3.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E20": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F20": {
+      "value": 250.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G20": {
+      "value": 750.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "2"
+      }
+    },
+    "A21": {
+      "value": "Sub-Total",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G21": {
+      "value": 100110.0,
+      "formula": "SUM(G16:G20)",
+      "formula_attributes": {}
+    },
+    "A22": {
+      "value": "Distribucion de Agua ",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "A23": {
+      "value": "4\" \u0424 Tapping ",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D23": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E23": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F23": {
+      "value": 1e-09,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G23": {
+      "value": 1e-09,
+      "formula": "F23*D23",
+      "formula_attributes": {
+        "t": "shared",
+        "ref": "G23:G29",
+        "si": "3"
+      }
+    },
+    "A24": {
+      "value": "4\" tuberia R 14 & Cobre 1/2\" tipo K",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D24": {
+      "value": 262.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E24": {
+      "value": "ml",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F24": {
+      "value": 35.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G24": {
+      "value": 9170.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "3"
+      }
+    },
+    "A25": {
+      "value": "4\"  Hydrante y valvula",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D25": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E25": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F25": {
+      "value": 2479.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G25": {
+      "value": 2479.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "3"
+      }
+    },
+    "A26": {
+      "value": "M.J Piezas",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D26": {
+      "value": 8.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E26": {
+      "value": "ml",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F26": {
+      "value": 1000.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G26": {
+      "value": 8000.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "3"
+      }
+    },
+    "A27": {
+      "value": "Thrust Blocks / Restrainer ",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D27": {
+      "value": 3.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E27": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F27": {
+      "value": 400.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G27": {
+      "value": 1200.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "3"
+      }
+    },
+    "A28": {
+      "value": "Excavations",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D28": {
+      "value": 99.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E28": {
+      "value": "m3",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F28": {
+      "value": 70.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G28": {
+      "value": 6930.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "3"
+      }
+    },
+    "A29": {
+      "value": "Cinta Detectable",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D29": {
+      "value": 262.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E29": {
+      "value": "ml",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F29": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G29": {
+      "value": 262.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "3"
+      }
+    },
+    "A30": {
+      "value": "Sub-Total",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G30": {
+      "value": 28041.000000001,
+      "formula": "SUM(G23:G29)",
+      "formula_attributes": {}
+    },
+    "A31": {
+      "value": "Distribucion Sanitaria",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "A32": {
+      "value": "S.S Manholes 3.5 (H)",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D32": {
+      "value": 4.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E32": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F32": {
+      "value": 3500.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G32": {
+      "value": 14000.0,
+      "formula": "F32*D32",
+      "formula_attributes": {
+        "t": "shared",
+        "ref": "G32:G37",
+        "si": "4"
+      }
+    },
+    "A33": {
+      "value": "8\" tuberia SDR 35",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D33": {
+      "value": 262.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E33": {
+      "value": "ml",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F33": {
+      "value": 30.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G33": {
+      "value": 7860.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "4"
+      }
+    },
+    "A34": {
+      "value": "Cinta Detectable",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D34": {
+      "value": 262.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E34": {
+      "value": "ml",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F34": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G34": {
+      "value": 262.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "4"
+      }
+    },
+    "A35": {
+      "value": "Excavations",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D35": {
+      "value": 181.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E35": {
+      "value": "m3",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F35": {
+      "value": 60.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G35": {
+      "value": 10860.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "4"
+      }
+    },
+    "A36": {
+      "value": "Misc Parts",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D36": {
+      "value": 24.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E36": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F36": {
+      "value": 100.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G36": {
+      "value": 2400.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "4"
+      }
+    },
+    "A37": {
+      "value": "Air Vent",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D37": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E37": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F37": {
+      "value": 500.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G37": {
+      "value": 500.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "4"
+      }
+    },
+    "A38": {
+      "value": "Sub-Total",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G38": {
+      "value": 35882.0,
+      "formula": "SUM(G32:G37)",
+      "formula_attributes": {}
+    },
+    "A39": {
+      "value": "Distribucion Pluvial",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G39": {
+      "value": 0.0,
+      "formula": "D39*F39",
+      "formula_attributes": {
+        "t": "shared",
+        "ref": "G39",
+        "si": "5"
+      }
+    },
+    "A40": {
+      "value": "Pocetos de 4.5 (H)",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D40": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E40": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F40": {
+      "value": 3400.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G40": {
+      "value": 3400.0,
+      "formula": "F40*D40",
+      "formula_attributes": {}
+    },
+    "A41": {
+      "value": "Tuberia N-12 Corrugada",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D41": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E41": {
+      "value": "ml",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F41": {
+      "value": 1e-09,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G41": {
+      "value": 1e-09,
+      "formula": "F41*D41",
+      "formula_attributes": {
+        "t": "shared",
+        "ref": "G41:G42",
+        "si": "6"
+      }
+    },
+    "A42": {
+      "value": "Excavations",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D42": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E42": {
+      "value": "ml",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F42": {
+      "value": 1e-09,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G42": {
+      "value": 1e-09,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "6"
+      }
+    },
+    "A43": {
+      "value": "Sub-Total",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G43": {
+      "value": 3400.000000002,
+      "formula": "SUM(G39:G42)",
+      "formula_attributes": {}
+    },
+    "A44": {
+      "value": "Sistema Electrico y Comunicacion",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "A45": {
+      "value": "Site Comunication- Excavations",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D45": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E45": {
+      "value": "LS",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F45": {
+      "value": 4000.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G45": {
+      "value": 4000.0,
+      "formula": "F45*D45",
+      "formula_attributes": {}
+    },
+    "A46": {
+      "value": "Site Comunication - Rough In",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D46": {
+      "value": 27.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E46": {
+      "value": "house",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F46": {
+      "value": 1000.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G46": {
+      "value": 27000.0,
+      "formula": "F46*D46",
+      "formula_attributes": {}
+    },
+    "A47": {
+      "value": "Site Electrical - Excavations",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D47": {
+      "value": 1.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E47": {
+      "value": "LS",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F47": {
+      "value": 4000.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G47": {
+      "value": 4000.0,
+      "formula": "F47*D47",
+      "formula_attributes": {}
+    },
+    "A48": {
+      "value": "Site Electrical - Rough In",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D48": {
+      "value": 27.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E48": {
+      "value": "house",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F48": {
+      "value": 1500.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G48": {
+      "value": 40500.0,
+      "formula": "F48*D48",
+      "formula_attributes": {
+        "t": "shared",
+        "ref": "G48:G51",
+        "si": "7"
+      }
+    },
+    "A49": {
+      "value": "Conexion Casa y Alambrado",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D49": {
+      "value": 27.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E49": {
+      "value": "house",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F49": {
+      "value": 1250.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G49": {
+      "value": 33750.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "7"
+      }
+    },
+    "A50": {
+      "value": "Site Electrical - Alambrado Poste, Pedestales, etc",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D50": {
+      "value": 27.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E50": {
+      "value": "house",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F50": {
+      "value": 1250.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G50": {
+      "value": 33750.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "7"
+      }
+    },
+    "A51": {
+      "value": "Site Electrical - Transformadores",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D51": {
+      "value": 3.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E51": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F51": {
+      "value": 4000.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G51": {
+      "value": 12000.0,
+      "formula": null,
+      "formula_attributes": {
+        "t": "shared",
+        "si": "7"
+      }
+    },
+    "A52": {
+      "value": "Light Poles",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D52": {
+      "value": 5.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "E52": {
+      "value": "ea",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "F52": {
+      "value": 1500.0,
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G52": {
+      "value": 7500.0,
+      "formula": "F52*D52",
+      "formula_attributes": {}
+    },
+    "A53": {
+      "value": "Sub-Total",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "G53": {
+      "value": 162500.0,
+      "formula": "SUM(G45:G52)",
+      "formula_attributes": {}
+    },
+    "A54": {
+      "value": "TOTAL ORIGINAL CONTRACT ",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D54": {
+      "value": 555863.000000004,
+      "formula": "G6+G14+G21+G30+G38+G43+G53",
+      "formula_attributes": {}
+    },
+    "A55": {
+      "value": "Site Development Cost - Per Unit",
+      "formula": null,
+      "formula_attributes": {}
+    },
+    "D55": {
+      "value": 20587.518518518664,
+      "formula": "D54/27",
+      "formula_attributes": {}
+    },
+    "J63": {
+      "value": 78.0,
+      "formula": "46+32",
+      "formula_attributes": {}
+    }
+  }
+}
