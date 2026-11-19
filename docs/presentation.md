@@ -72,6 +72,8 @@ The summary now runs as follows:
    - The note keeps the register's distinction between what documents state, owner answers, and verified status.
 7. **Accuracy and limits.** Adds what the plan can be trusted for: true north, and a scale true for horizontal distances to within 0.04%.
 
+**Money table in the PDF.** The table shows the current Money tab inputs. Its caption identifies the Phase 1 one-pager and owner's TIPS estimate and the Phase 2 cash-flow workbook as the starting assumptions.
+
 **Money tab.** A read-only block under the loan peaks shows the same range, what it leaves out, the budget with its source, and the labels. It has no inputs, and the Money tab's inputs and figures are unchanged.
 
 **Building the summary.** The page is built before its window opens, and the renderer is restored in a `finally` block. A drawing failure can't leave an empty tab or a resized view.
