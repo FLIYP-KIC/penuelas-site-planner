@@ -207,7 +207,8 @@ function moneySection(money) {
   const rows = money.rows.map((row) => `<tr><td>${escapeHtml(row.label)}</td><td>${escapeHtml(row.homes)}</td><td>${escapeHtml(row.price)}</td><td>${escapeHtml(row.sales)}</td><td>${escapeHtml(row.costs)}</td><td>${escapeHtml(row.profit)}</td><td>${escapeHtml(row.margin)}</td></tr>`).join('');
   const { total } = money;
   return `<h2>Money</h2><table><thead><tr><th>Phase</th><th>Homes</th><th>Price</th><th>Sales</th><th>Costs</th><th>Profit</th><th>Margin</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td><td></td><td></td><td><b>${escapeHtml(total.sales)}</b></td><td><b>${escapeHtml(total.costs)}</b></td><td><b>${escapeHtml(total.profit)}</b></td><td></td></tr></tbody></table>
-<p>Phase-block peak cash: <b>${escapeHtml(money.peak)}</b>. This comes from the phase-block model and is not a loan or equity requirement.</p>`;
+${money.loans ? `<p><b>${escapeHtml(money.loans)}</b></p>` : ''}
+<p>Phase-block peak cash: ${escapeHtml(money.peak)}. This comes from the phase-block model and is not a loan or equity requirement.</p>`;
 }
 
 function lotRows(model) {

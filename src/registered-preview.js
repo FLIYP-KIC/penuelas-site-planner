@@ -206,7 +206,7 @@ function alignedSummaryModel() {
   engineerConfirm:[...confirm,`Lot 197: the area table prints ${lot197.plan_area_m2} m² and the printed dimensions give ${lot197.reference_area_m2} m².`],
   earthwork:ALIGNED_EARTHWORK,
   sheet4:ALIGNED_SHEET4,
-  money:{rows:[moneyRow(1),moneyRow(2)],total:{sales:mfmt(money.totS),costs:mfmt(money.totC),profit:mfmt(money.totS-money.totC)},peak:mfmt(money.peak)},
+  money:{rows:[moneyRow(1),moneyRow(2)],total:{sales:mfmt(money.totS),costs:mfmt(money.totC),profit:mfmt(money.totS-money.totC)},peak:mfmt(money.peak),loans:loanSummaryText(LOANS)},
   lots:REGISTERED_PLAN.lots.slice().sort((a,b)=>a.phase-b.phase||a.lot-b.lot).map(c=>{const home=alignedHomeByLot.get(c.lot);return {lot:c.lot,phase:c.phase,block:lotByNumber.get(c.lot).block,printedM2:c.reference_area_m2,recoveredM2:c.registered_area_m2,street:home.street,sideClearanceM:home.side_clearance_m,access:home.access,review:c.flags.length>0||home.frontage_review};})
  };
 }

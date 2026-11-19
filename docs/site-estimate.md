@@ -1,0 +1,81 @@
+# Phase 2 site estimate
+
+Prepared November 19, 2026 for step 4 of the [roadmap](roadmap.md). It prices site development for the 151 Phase 2 homes. **Rates** come from the 27-home site workbook described in the [site cost intake](site-cost-intake.md). **Quantities** come from the plan recovered in step 1, from step 2's lot earthwork, or are one per home. `scripts/site_estimate.py` writes the line-by-line result to `scripts/data/site-estimate.json`, and `tests/test_site_estimate.py` pins it. This is not a contractor quote.
+
+## Result
+
+| | Phase 2 estimate | Phase 2 workbook budget |
+|---|---:|---:|
+| Total | **$2,984,458** | $3,095,500 |
+| Per home | **$19,765** | $20,500 |
+
+**Left out** because they can't be priced from what is on hand:
+- Storm drainage.
+- Any Phase 2 retention pond.
+- Items the Phase 1 workbook prices at about $0: materials, demobilization, the water tapping, and the storm pipe and its excavation.
+- Hauling Phase 2's surplus earth: its lots have about 69,500 m³ more cut than fill, and Phase 1 has no line for hauling.
+
+The workbook's **$20,500 per lot** is within 0.5% of Phase 1's **$20,587.52 per home**, so the Phase 2 budget appears to carry the Phase 1 figure across rather than come from Phase 2 quantities. The estimate leaves **$111,042** of that budget for storm drainage, any Phase 2 pond, hauling the surplus cut and the unpriced items. The documents on hand can't show whether that is enough.
+
+| Section | Phase 1 (27 homes) | Phase 2 estimate (151 homes) |
+|---|---:|---:|
+| Insurance and mobilization | $16,750 | $47,750 |
+| Earthwork | $209,180 | $1,080,800 |
+| Streets, sidewalks and curbs | $100,110 | $569,579 |
+| Water | $28,041 | $162,928 |
+| Sanitary sewer | $35,882 | $210,648 |
+| Storm drainage | $3,400 | not estimated |
+| Electrical and communications | $162,500 | $912,754 |
+| **Total** | **$555,863** | **$2,984,458** |
+
+## How each quantity was found
+
+Each workbook line keeps its Phase 1 rate. Its Phase 2 quantity comes from one of these bases:
+
+| Basis | Lines | Phase 2 amount | Share |
+|---|---|---:|---:|
+| **Measured** | Sidewalks and curbs by lot frontage. Water and sewer pipe, fittings, excavation, manholes, hydrants, ADA ramps, light poles and utility trenching by street length. Cut and fill by step 2's lot volumes. | $1,457,552 | 49% |
+| **One per home** | Insurance, clearing, pads, driveways, electrical and communication hookups. Transformers at Phase 1's 3 per 27 homes, rounded up to 17. | $1,155,200 | 39% |
+| **Benchmark** | Additional fill at Phase 1's per-home price. Asphalt as Phase 1's lump sum scaled by street length. Mobilization and the erosion-control plan once each. | $371,706 | 12% |
+
+The biggest benchmark is now **asphalt at $260,176**, which needs a paving area from the street design.
+
+### Cut and fill from step 2's volumes
+
+Phase 1 prices cut and fill at $4,200 per home, $113,400 in all, with no volumes. Step 2's [earthwork review](earthwork-review.md) measures the earth each lot moves to reach the engineer's sheet 4 grades.
+
+| | Cut m³ | Fill m³ | Moved (cut + fill) m³ | Fill minus cut m³ |
+|---|---:|---:|---:|---:|
+| Phase 1, 27 lots | 2,203 | 11,990 | 14,193 | +9,786 |
+| Phase 2, 151 lots | 85,175 | 15,656 | 100,830 | −69,519 |
+
+Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per m³**. Phase 2's 100,830 m³ at that rate is **$805,620**, against $634,200 at the per-home price.
+
+- **What the volumes cover.** Lots only. Streets, the pond, common areas, walls, slopes, topsoil and rock are excluded, and the volumes are in place, with no allowance for swell.
+- **The two phases need opposite work.** Phase 1 needs mostly fill and Phase 2 mostly cut. Phase 2's surplus could cover Phase 1's fill, but hauling the rest is not priced.
+- **Additional fill** stays at Phase 1's per-home price, to stay cautious, even though Phase 2's lots have more cut than fill overall.
+- **The datum.** The earthwork review shows that a 0.15 m datum change moves the site's net cut by about 10,000 m³.
+
+## Measurements
+
+| | Phase 1 | Phase 2 | Ratio |
+|---|---:|---:|---:|
+| Lots | 27 | 151 | 5.59 |
+| Street centreline within 15 m of the lots | 328.9 m | 1,901.6 m | 5.78 |
+| Lot frontage, lot boundary within 8 m of a centreline | 595.9 m | 3,348.8 m | 5.62 |
+| Traced sewer routes within 20 m of the lots, as a check | 316.6 m | 1,891.5 m | 5.97 |
+
+- **Sidewalks and curbs.** Phase 1's measured frontage is 1,955 ft against the workbook's 1,872 ft, 4% higher because the measure also picks up the first metres of side lot lines. Phase 2 is scaled by the frontage ratio, so that bias cancels: 10,520 ft.
+- **Pipe.** Phase 1's water and sewer pipe are each 262 m against 328.9 m of street. Scaling by street length gives Phase 2 1,515 m of each. This assumes Phase 2 needs pipe along the same share of its streets.
+- **Counted items** (manholes, hydrants, ramps, light poles) are scaled the same way and rounded up. The water and sewer drawings govern the real counts.
+
+## Open items
+
+1. **Earthwork.** Cut and fill now use step 2's lot volumes. Still open: street and common-area earthwork, hauling Phase 2's surplus cut, the sheet 4 datum, and whether Phase 2 needs any imported fill.
+2. **Storm drainage and retention.** Phase 1 prices one inlet and carries the storm pipe at about $0. The one retention basin on the plan lies beside Phase 1, 18 m from its lots and 188 m from Phase 2's. The stormwater sheet decides whether Phase 2 needs its own.
+3. **Traced pipe lengths.** Step 3 replaces street-length scaling with measured water and sewer routes and counts from the drawings.
+4. **The Phase 1 workbook's open items** from the site cost intake carry over:
+   - 26 pads priced for 27 homes. Phase 2 uses one per home.
+   - Near-zero prices.
+   - Unconfirmed unit codes. M.J. pieces, for example, are listed in `ml` at $1,000 each.
+5. **Contractor pricing.** None of the rates has been confirmed for Phase 2's scope, timing or location.
