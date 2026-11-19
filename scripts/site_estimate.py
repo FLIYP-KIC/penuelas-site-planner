@@ -3,8 +3,8 @@
 The 27-home site workbook (scripts/data/site-cost-source.json) supplies every rate. Each line's
 Phase 2 quantity comes from the basis recorded in BASIS: one per home, lot frontage or street
 length measured on the recovered plan (src/data/registered_candidates.json), lot earthwork
-volumes from step 2 (src/data/aligned_earthwork.json), or the Phase 1 amount carried as a
-benchmark. Lines with no usable price or no Phase 2 scope are listed but
+volumes from step 2 (src/data/aligned_earthwork.json), the sewer network read from sheet 17
+(scripts/data/sewer-network.json), or the Phase 1 amount carried as a benchmark. Lines with no usable price or no Phase 2 scope are listed but
 left out of the total. The result is written to scripts/data/site-estimate.json.
 """
 import argparse
@@ -24,11 +24,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'scripts/data/site-cost-source.json'
 CANDIDATES = 'src/data/registered_candidates.json'
 EARTHWORK = 'src/data/aligned_earthwork.json'
+SEWER = 'scripts/data/sewer-network.json'
 RECORD = 'scripts/data/site-estimate.json'
 HOMES = {1: 27, 2: 151}
 STREET_REACH_M = 15.0  # centreline within this distance of a phase's lots serves that phase
 FRONTAGE_REACH_M = 8.0  # lot boundary within this distance of a centreline is frontage (half an 11-13 m right-of-way, plus margin)
 SEWER_REACH_M = 20.0
+SEWER_SERVES_SHARE = 0.25  # a run serves a phase when its lots lie within SEWER_REACH_M of this share of it
 UNPRICED = 0.01  # the workbook carries some prices of about $0.000000001
 
 # How each workbook row's Phase 2 quantity is found.
@@ -39,8 +41,8 @@ BASIS = {
     16: 'per home', 17: 'lot frontage', 18: 'lot frontage', 19: 'street length, scaled lump sum', 20: 'street length',
     23: 'unpriced', 24: 'street length', 25: 'street length', 26: 'street length', 27: 'street length',
     28: 'street length', 29: 'street length',
-    32: 'street length', 33: 'street length', 34: 'street length', 35: 'street length', 36: 'street length',
-    37: 'street length',
+    32: 'sewer network', 33: 'sewer network', 34: 'sewer network', 35: 'sewer network', 36: 'sewer network',
+    37: 'sewer network',
     40: 'not estimated', 41: 'unpriced', 42: 'unpriced',
     45: 'street length', 46: 'per home', 47: 'street length', 48: 'per home', 49: 'per home', 50: 'per home',
     51: 'homes ratio', 52: 'street length',
@@ -48,7 +50,7 @@ BASIS = {
 SECTIONS = [(2, 5), (8, 13), (16, 20), (23, 29), (32, 37), (40, 42), (45, 52)]
 # Grouping for the totals: how much of the estimate rests on measurement, counts or benchmarks.
 CONFIDENCE = {
-    'lot frontage': 'measured', 'street length': 'measured', 'earthwork volume': 'measured',
+    'lot frontage': 'measured', 'street length': 'measured', 'earthwork volume': 'measured', 'sewer network': 'measured',
     'per home': 'per home', 'homes ratio': 'per home',
     'per home, no volume basis': 'benchmark', 'street length, scaled lump sum': 'benchmark',
     'one per contract': 'benchmark',
@@ -61,9 +63,10 @@ RANGE_NOTE = ('Cut and fill is priced two ways: per home, as the Phase 1 workboo
               'Not a contractor quote.')
 NOT_ESTIMATED_REASON = {
     13: 'The one retention basin drawn on the plan lies beside Phase 1 (18 m from its lots, 188 m from Phase 2). '
-        'Whether Phase 2 drains to it or needs its own pond depends on the stormwater sheet.',
+        'The stormwater sheet (12) drains Phase 2 to two outfalls of its own, not to this basin, and draws no second '
+        'pond. Whether those outfalls need detention is for the engineer.',
     40: 'Phase 1 prices one inlet and carries the storm pipe and excavation at about $0, '
-        'so there is no storm drainage scope to scale.',
+        "so there is no storm drainage rate to price sheet 12's quantities with.",
 }
 
 
@@ -95,6 +98,65 @@ def measure(root=ROOT):
     return result
 
 
+def sewer_network(root=ROOT):
+    """The sewer runs and manholes read from sheet 17 that serve each phase.
+
+    A run serves the phase whose lots lie within SEWER_REACH_M of most of it, if that is at least
+    SEWER_SERVES_SHARE of its length. Runs past neither phase's lots join Phase 2 only when they connect to
+    Phase 2's runs alone, as its outlet run toward PR-132 does. The east trunk to PR-132 connects to Phase 1's
+    runs, but it also carries the east section's 37 lots outside the deal, so it is kept apart. A manhole
+    belongs to the phase whose runs meet it."""
+    plan = json.loads((root / CANDIDATES).read_text(encoding='utf-8'))
+    network = json.loads((root / SEWER).read_text(encoding='utf-8'))
+    project = lambda pts: [register.FROM_GEOGRAPHIC.transform(lon, lat) for lat, lon in pts]
+    reach = {ph: unary_union([Polygon(project(lot['poly'])) for lot in plan['lots'] if lot['phase'] == ph]).buffer(SEWER_REACH_M)
+             for ph in HOMES}
+    manholes, runs = network['manholes'], network['runs']
+    phase = {}
+    for k, run in enumerate(runs):
+        a, b = manholes[run['from']], manholes[run['to']]
+        line = LineString([(a['easting'], a['northing']), (b['easting'], b['northing'])])
+        share = {ph: line.intersection(area).length / line.length for ph, area in reach.items()}
+        best = max(share, key=share.get)
+        phase[k] = best if share[best] >= SEWER_SERVES_SHARE else None
+    meets = {}
+    for k, run in enumerate(runs):
+        for m in (run['from'], run['to']):
+            meets.setdefault(m, set()).add(k)
+    apart, placed = [], set()
+    for start in [k for k in phase if phase[k] is None]:
+        if start in placed:
+            continue
+        group, stack = set(), [start]
+        while stack:
+            k = stack.pop()
+            if k not in group:
+                group.add(k)
+                stack += [j for m in (runs[k]['from'], runs[k]['to']) for j in meets[m] if phase[j] is None]
+        placed |= group
+        joined = {phase[j] for k in group for m in (runs[k]['from'], runs[k]['to']) for j in meets[m] if phase[j] is not None}
+        apart.append((group, joined))
+    for group, joined in apart:
+        if joined == {2}:
+            for k in group:
+                phase[k] = 2
+    result = {}
+    for ph in HOMES:
+        own = sorted(k for k in phase if phase[k] == ph)
+        result[str(ph)] = {
+            'runs': len(own),
+            'pipe_m': round(sum(runs[k]['measured_m'] for k in own), 1),
+            'manholes': len({m for k in own for m in (runs[k]['from'], runs[k]['to'])}),
+            'unlabelled_m': round(sum(runs[k]['measured_m'] for k in own if 'length' not in runs[k]), 1),
+        }
+    return {'file': SEWER, 'sha256': hashlib.sha256((root / SEWER).read_bytes()).hexdigest(), **result,
+            'east_trunk_m': round(sum(runs[k]['measured_m'] for group, joined in apart if joined != {2} for k in group), 1),
+            'rule': 'A run serves the phase whose lots lie within 20 m of most of it, and of at least a quarter of it. '
+                    "Runs past neither phase join Phase 2 only when they connect to Phase 2's runs alone, as its outlet "
+                    'run toward PR-132 does. The east trunk to PR-132 also carries the 37 east-section lots outside the '
+                    'deal and is kept apart. The 12.7 m unlabelled link is counted, to stay on the cautious side.'}
+
+
 def earthwork(root=ROOT):
     """Lot cut and fill per phase from step 2, and the earth each phase moves (cut plus fill), in m³."""
     path = root / EARTHWORK
@@ -111,6 +173,8 @@ def build(root=ROOT):
     value = lambda ref: (cells.get(ref) or {}).get('value')
     lengths = measure(root)
     earth = earthwork(root)
+    sewer = sewer_network(root)
+    workbook_pipe_m = value('D33')  # the workbook's Phase 1 sewer pipe, the base for its per-metre items
     # Phase 1 prices cut and fill per home with no volumes; spread its total over the earth its lots move.
     rate_per_m3 = value('D10') * value('F10') / earth['1']['moved']
     ratio = {
@@ -133,6 +197,15 @@ def build(root=ROOT):
                 phase2_quantity = HOMES[2]  # one per home, whatever count Phase 1 priced
             elif basis == 'earthwork volume':
                 phase2_quantity, phase2_unit, phase2_price = earth['2']['moved'], 'm3', rate_per_m3
+            elif basis == 'sewer network':
+                if row == 32:
+                    phase2_quantity = sewer['2']['manholes']
+                elif unit.strip() == 'ml':
+                    phase2_quantity = sewer['2']['pipe_m']
+                else:  # excavation, misc parts and air vents at the workbook's amount per metre of its pipe
+                    phase2_quantity = quantity * sewer['2']['pipe_m'] / workbook_pipe_m
+                    if unit.strip().lower() in COUNTED_UNITS:
+                        phase2_quantity = math.ceil(phase2_quantity - 1e-9)
             else:
                 key = 'street length' if basis.startswith('street') else basis
                 phase2_quantity = quantity * ratio[key]
@@ -165,6 +238,7 @@ def build(root=ROOT):
         'homes': {'phase1': HOMES[1], 'phase2': HOMES[2]},
         'measured': {str(k): v for k, v in lengths.items()},
         'ratios': {k: round(v, 4) for k, v in ratio.items()},
+        'sewer_network': sewer,
         'earthwork': {**earth, 'phase1_rate_per_m3': round(rate_per_m3, 4),
                       'phase2_surplus_cut_m3': round(-earth['2']['fill_minus_cut'], 1),
                       'covers': 'Lots only. Streets, the pond, common areas, walls, slopes, topsoil and rock are excluded.'},
@@ -172,6 +246,8 @@ def build(root=ROOT):
             'phase1_frontage_ft': round(lengths[1]['frontage_m'] * 3.28084),
             'phase1_workbook_sidewalk_ft': value('D17'),
             'sewer_trace_ratio': round(lengths[2]['sewer_trace_m'] / lengths[1]['sewer_trace_m'], 4),
+            'phase1_drawn_sewer_m': sewer['1']['pipe_m'], 'phase1_workbook_sewer_m': workbook_pipe_m,
+            'phase1_drawn_manholes': sewer['1']['manholes'], 'phase1_workbook_manholes': value('D32'),
         },
         'rows': rows,
         'phase1_total': phase1_total,

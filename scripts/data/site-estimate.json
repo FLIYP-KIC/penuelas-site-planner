@@ -43,6 +43,24 @@
   "lot frontage": 5.6197,
   "street length": 5.7817
  },
+ "sewer_network": {
+  "file": "scripts/data/sewer-network.json",
+  "sha256": "234e44ec5f4b7d1f3a5a20caa67512a3572921504404fab02c455c601f5c332d",
+  "1": {
+   "runs": 7,
+   "pipe_m": 356.4,
+   "manholes": 8,
+   "unlabelled_m": 0
+  },
+  "2": {
+   "runs": 34,
+   "pipe_m": 1799.6,
+   "manholes": 33,
+   "unlabelled_m": 12.7
+  },
+  "east_trunk_m": 370.5,
+  "rule": "A run serves the phase whose lots lie within 20 m of most of it, and of at least a quarter of it. Runs past neither phase join Phase 2 only when they connect to Phase 2's runs alone, as its outlet run toward PR-132 does. The east trunk to PR-132 also carries the 37 east-section lots outside the deal and is kept apart. The 12.7 m unlabelled link is counted, to stay on the cautious side."
+ },
  "earthwork": {
   "file": "src/data/aligned_earthwork.json",
   "sha256": "5a5a9ff2ad052def072c8825b3f87b32c88e6f26731f29537e886c28f4964133",
@@ -65,7 +83,11 @@
  "checks": {
   "phase1_frontage_ft": 1955,
   "phase1_workbook_sidewalk_ft": 1872.0,
-  "sewer_trace_ratio": 5.9744
+  "sewer_trace_ratio": 5.9744,
+  "phase1_drawn_sewer_m": 356.4,
+  "phase1_workbook_sewer_m": 262.0,
+  "phase1_drawn_manholes": 8,
+  "phase1_workbook_manholes": 4.0
  },
  "rows": [
   {
@@ -183,7 +205,7 @@
    "basis": "not estimated",
    "phase2_quantity": null,
    "phase2_cost": null,
-   "reason": "The one retention basin drawn on the plan lies beside Phase 1 (18 m from its lots, 188 m from Phase 2). Whether Phase 2 drains to it or needs its own pond depends on the stormwater sheet."
+   "reason": "The one retention basin drawn on the plan lies beside Phase 1 (18 m from its lots, 188 m from Phase 2). The stormwater sheet (12) drains Phase 2 to two outfalls of its own, not to this basin, and draws no second pond. Whether those outfalls need detention is for the engineer."
   },
   {
    "row": 16,
@@ -324,9 +346,9 @@
    "rate": 3500.0,
    "phase1_quantity": 4.0,
    "phase1_cost": 14000.0,
-   "basis": "street length",
-   "phase2_quantity": 24,
-   "phase2_cost": 84000.0
+   "basis": "sewer network",
+   "phase2_quantity": 33,
+   "phase2_cost": 115500.0
   },
   {
    "row": 33,
@@ -335,9 +357,9 @@
    "rate": 30.0,
    "phase1_quantity": 262.0,
    "phase1_cost": 7860.0,
-   "basis": "street length",
-   "phase2_quantity": 1514.8,
-   "phase2_cost": 45444.13
+   "basis": "sewer network",
+   "phase2_quantity": 1799.6,
+   "phase2_cost": 53988.0
   },
   {
    "row": 34,
@@ -346,9 +368,9 @@
    "rate": 1.0,
    "phase1_quantity": 262.0,
    "phase1_cost": 262.0,
-   "basis": "street length",
-   "phase2_quantity": 1514.8,
-   "phase2_cost": 1514.8
+   "basis": "sewer network",
+   "phase2_quantity": 1799.6,
+   "phase2_cost": 1799.6
   },
   {
    "row": 35,
@@ -357,9 +379,9 @@
    "rate": 60.0,
    "phase1_quantity": 181.0,
    "phase1_cost": 10860.0,
-   "basis": "street length",
-   "phase2_quantity": 1046.49,
-   "phase2_cost": 62789.22
+   "basis": "sewer network",
+   "phase2_quantity": 1243.24,
+   "phase2_cost": 74594.11
   },
   {
    "row": 36,
@@ -368,9 +390,9 @@
    "rate": 100.0,
    "phase1_quantity": 24.0,
    "phase1_cost": 2400.0,
-   "basis": "street length",
-   "phase2_quantity": 139,
-   "phase2_cost": 13900.0
+   "basis": "sewer network",
+   "phase2_quantity": 165,
+   "phase2_cost": 16500.0
   },
   {
    "row": 37,
@@ -379,9 +401,9 @@
    "rate": 500.0,
    "phase1_quantity": 1.0,
    "phase1_cost": 500.0,
-   "basis": "street length",
-   "phase2_quantity": 6,
-   "phase2_cost": 3000.0
+   "basis": "sewer network",
+   "phase2_quantity": 7,
+   "phase2_cost": 3500.0
   },
   {
    "row": 40,
@@ -393,7 +415,7 @@
    "basis": "not estimated",
    "phase2_quantity": null,
    "phase2_cost": null,
-   "reason": "Phase 1 prices one inlet and carries the storm pipe and excavation at about $0, so there is no storm drainage scope to scale."
+   "reason": "Phase 1 prices one inlet and carries the storm pipe and excavation at about $0, so there is no storm drainage rate to price sheet 12's quantities with."
   },
   {
    "row": 41,
@@ -508,19 +530,19 @@
  ],
  "phase1_total": 555863.0,
  "phase1_total_in_workbook": 555863.000000004,
- "phase2_total": 2984458.48,
- "phase2_per_home": 19764.63,
+ "phase2_total": 3039692.04,
+ "phase2_per_home": 20130.41,
  "phase2_range": {
-  "low": 2813038.29,
-  "high": 2984458.48,
-  "low_per_home": 18629.39,
-  "high_per_home": 19764.63,
+  "low": 2868271.85,
+  "high": 3039692.04,
+  "low_per_home": 18995.18,
+  "high_per_home": 20130.41,
   "note": "Cut and fill is priced two ways: per home, as the Phase 1 workbook prices it (low), and by the earth the lots move at Phase 1's cost per m³ (high). Phase 1's lots are mostly fill and Phase 2's mostly cut, and no source prices cut and fill apart, so neither price is confirmed for Phase 2. The range lies between those two prices; it is not a bound on the cost, and hauling the surplus cut is outside both. Not a contractor quote."
  },
  "phase2_by_confidence": {
   "per home": 1155200.0,
   "benchmark": 371706.35,
-  "measured": 1457552.13
+  "measured": 1512785.69
  },
  "not_estimated": [
   "Retention Pond",
@@ -537,8 +559,8 @@
  "comparison": {
   "workbook_site_budget": 3095500.0,
   "workbook_site_budget_per_home": 20500.0,
-  "estimate_minus_budget": -111041.52,
-  "low_minus_budget": -282461.71,
+  "estimate_minus_budget": -55807.96,
+  "low_minus_budget": -227228.15,
   "phase1_scaled_by_homes": 3108715.3
  }
 }
