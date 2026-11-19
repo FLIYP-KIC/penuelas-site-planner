@@ -8,8 +8,8 @@ The owner agreed the split on November 19, 2026:
 |---|---|
 | 1. North-up plan view with a north arrow and scale bar | PR 16 |
 | 3–4. Summary/PDF for the reviewed geometry, with step 4's financial outputs, and the Money panel at 375 px | PR 17 |
-| 2. Simpler layer navigation | anita6483, alongside step 3's remaining layers, which use the same panel files |
-| Sewer run table scrolling sideways at 375 px | Step 3 |
+| 2. Simpler layer navigation | PR 20 groups lots, utilities and context and shows a legend for each active layer. |
+| Sewer and storm run tables on narrow screens | PR 20 adds sideways scrolling and a hint when columns extend past the panel. |
 
 ## 1. North-up plan view
 

@@ -134,7 +134,7 @@ function stormDataHtml(network) {
   }).join('');
   return '<details><summary>Storm drainage · sheet 12</summary><p class="noteText">' + stormSummaryText(network) + '</p>'
     + '<p class="noteText">' + stormDrainageText(network) + '</p>'
-    + '<div class="auditScroll"><table class="stormRuns" style="font-size:10px;width:100%;table-layout:fixed"><colgroup><col style="width:25%">'
+    + '<p class="noteText" hidden>Scroll sideways to see all columns.</p><div class="auditScroll" role="region" aria-label="Storm drainage runs" tabindex="0"><table class="stormRuns" style="font-size:10px;width:100%;table-layout:fixed"><colgroup><col style="width:25%">'
     + '<col style="width:22%"><col style="width:15%"><col style="width:18%"><col style="width:20%"></colgroup>'
     + '<thead><tr><th>Run</th><th>Length m</th><th>Size</th><th>Slope %</th><th>Review</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     + '<p class="noteText">Run: upstream → downstream. P: poceto (inlet). Reg.: registro (junction box). Length: printed / drawn. Slope: the fall between the printed inverts. '
