@@ -12,6 +12,26 @@ const bounds = model.boundary.reduce((b, [x, z]) => ({
   minZ: Math.min(z, b.minZ), maxZ: Math.max(z, b.maxZ),
 }), {minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity});
 const centre = [(bounds.minX + bounds.maxX) / 2, (bounds.minZ + bounds.maxZ) / 2];
+const ortho = document.getElementById('ortho');
+const basemap = () => document.querySelector('input[name="base"]:checked').value;
+const layers = [
+  ['Site plan', 'lots', 'Lot outlines & phase colours', '#f2cd83', true],
+  ['Site plan', 'numbers', 'Lot numbers', '#fff8e8', false],
+  ['Site plan', 'homes', 'Concept homes', '#fff6dd', true],
+  ['Site plan', 'streets', 'Planned streets', '#b4a48b', true],
+  ['Site plan', 'boundary', 'Survey boundary', '#f7f4aa', true],
+  ['Utilities', 'storm', 'Storm drains & outfalls', '#36baff', false],
+  ['Utilities', 'sewer', 'Sanitary sewer & manholes', '#e975c3', false],
+  ['Open space', 'park', 'Park', '#79cb76', true],
+  ['Open space', 'play', 'Play area', '#ffd379', true],
+  ['Open space', 'basin', 'Retention basin', '#75d4ca', true],
+];
+const visible = Object.fromEntries(layers.map(([,id,,,initial]) => [id, initial]));
+const colours = Object.fromEntries(layers.map(([,id,,colour]) => [id, colour]));
+const networks = ['sewer', 'storm'].map(id => {
+  const network = model[id], byId = new Map(network.nodes.map(p => [p.id, p.at]));
+  return {id, nodes: network.nodes, paths: network.runs.map(r => [byId.get(r.start), byId.get(r.end)])};
+});
 let selected = 0;
 for (const lot of model.lots) picker.add(new Option('Lot ' + lot.id, String(lot.id)));
 
@@ -20,7 +40,7 @@ function selectLot(id) {
   picker.value = id ? String(id) : '';
   const lot = model.lots.find(row => row.id === id);
   detail.textContent = lot ? 'Lot ' + id + ' · Phase ' + lot.phase + ' · ' +
-    lot.area.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' m² recovered area' :
+    lot.area.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' m² recovered area · ' + model.streetNames[lot.street] + ' · Pad ' + lot.pad + ' m · Cut ' + lot.cut.toLocaleString('en-US') + ' m³ · Fill ' + lot.fill.toLocaleString('en-US') + ' m³' :
     'Select a lot on the map to see its area.';
   display.draw();
 }
@@ -51,12 +71,15 @@ function webglView(renderer) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xdce7dc);
   const ground = new THREE.BufferGeometry();
-  const pos = [], col = [], faces = [];
+  const pos = [], col = [], uv = [], faces = [];
+  const groups = Object.fromEntries(layers.map(([,id]) => [id, new THREE.Group()]));
+  for (const group of Object.values(groups)) scene.add(group);
   const low = new THREE.Color(0x758d76), high = new THREE.Color(0x415d51);
   for (let j = 0; j < terrain.rows; j++) {
     for (let i = 0; i < terrain.cols; i++) {
       const k = j * terrain.cols + i, y = terrain.heightDm[k] / 10;
       pos.push((i / (terrain.cols - 1) - .5) * terrain.width, y, (j / (terrain.rows - 1) - .5) * terrain.depth);
+      uv.push(i / (terrain.cols - 1), 1 - j / (terrain.rows - 1));
       const c = low.clone().lerp(high, Math.min(1, y / 180));
       col.push(c.r, c.g, c.b);
       if (j + 1 < terrain.rows && i + 1 < terrain.cols) {
@@ -66,15 +89,22 @@ function webglView(renderer) {
   }
   ground.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   ground.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  ground.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   ground.setIndex(faces);
   ground.computeVertexNormals();
-  scene.add(new THREE.Mesh(ground, new THREE.MeshLambertMaterial({vertexColors: true})));
+  const terrainMaterial = new THREE.MeshLambertMaterial({vertexColors: true});
+  const surface = new THREE.Mesh(ground, terrainMaterial);
+  const photo = new THREE.Texture(ortho);
+  photo.minFilter = THREE.LinearFilter;
+  photo.generateMipmaps = false;
+  const photoMaterial = new THREE.MeshBasicMaterial({map: photo});
+  scene.add(surface);
   scene.add(new THREE.HemisphereLight(0xfffcf0, 0x687c71, .82));
   const sun = new THREE.DirectionalLight(0xfff5df, .57);
   sun.position.set(-350, 620, -200);
   scene.add(sun);
 
-  function line(points, colour, loop, lift) {
+  function line(group, points, colour, loop, lift) {
     const path = [];
     const n = loop ? points.length : points.length - 1;
     for (let i = 0; i < n; i++) {
@@ -87,29 +117,45 @@ function webglView(renderer) {
     }
     const [x,z] = loop ? points[0] : points[points.length - 1];
     path.push(new THREE.Vector3(x, heightAt(x,z) + lift, z));
-    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), new THREE.LineBasicMaterial({color:colour})));
+    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), new THREE.LineBasicMaterial({color:colour})));
   }
-  line(model.boundary, '#27574b', true, 1.9);
-  // Give the traced street centreline a symbolic width so it is readable at site scale.
-  const roadVertices = [];
-  const roadFaces = [];
-  for (const street of model.streets) {
-    for (let i=1; i<street.length; i++) {
-      const [ax,az]=street[i-1], [bx,bz]=street[i];
-      const length=Math.hypot(bx-ax,bz-az);
-      if (!length) continue;
-      const steps=Math.ceil(length/6), ox=1.8*(bz-az)/length, oz=-1.8*(bx-ax)/length;
-      for (let j=0; j<=steps; j++) {
-        const x=ax+(bx-ax)*j/steps, z=az+(bz-az)*j/steps, k=roadVertices.length/3;
-        roadVertices.push(x+ox,heightAt(x+ox,z+oz)+1.3,z+oz,x-ox,heightAt(x-ox,z-oz)+1.3,z-oz);
-        if(j) roadFaces.push(k-2,k-1,k,k,k-1,k+1);
+  line(groups.boundary, model.boundary, colours.boundary, true, 2.2);
+  // Tessellate symbolic line widths so long runs follow the terrain.
+  function ribbons(group, paths, colour, halfWidth, lift) {
+    const vertices = [], indices = [];
+    for (const path of paths) {
+      for (let i = 1; i < path.length; i++) {
+        const [ax, az] = path[i-1], [bx, bz] = path[i];
+        const length = Math.hypot(bx-ax, bz-az);
+        if (!length) continue;
+        const steps = Math.ceil(length/6), ox = halfWidth*(bz-az)/length, oz = -halfWidth*(bx-ax)/length;
+        for (let j = 0; j <= steps; j++) {
+          const x=ax+(bx-ax)*j/steps, z=az+(bz-az)*j/steps, k=vertices.length/3;
+          vertices.push(x+ox,heightAt(x+ox,z+oz)+lift,z+oz,x-ox,heightAt(x-ox,z-oz)+lift,z-oz);
+          if(j) indices.push(k-2,k-1,k,k,k-1,k+1);
+        }
       }
     }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+    geometry.setIndex(indices);
+    group.add(new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:colour,side:THREE.DoubleSide})));
   }
-  const roadGeometry=new THREE.BufferGeometry();
-  roadGeometry.setAttribute('position',new THREE.Float32BufferAttribute(roadVertices,3));
-  roadGeometry.setIndex(roadFaces);
-  scene.add(new THREE.Mesh(roadGeometry,new THREE.MeshBasicMaterial({color:0x6d786b,side:THREE.DoubleSide})));
+  ribbons(groups.streets, model.streets, colours.streets, 2, 1.3);
+  for (const [id, ring] of Object.entries(model.areas)) {
+    ribbons(groups[id], [[...ring, ring[0]]], colours[id], 1.8, 2.3);
+  }
+  for (const network of networks) {
+    ribbons(groups[network.id], network.paths, colours[network.id], 1.4, 3);
+    const dot = new THREE.SphereGeometry(2.6,8,6);
+    const marker = new THREE.MeshBasicMaterial({color:colours[network.id]});
+    for (const node of network.nodes) {
+      const [x,z] = node.at, mesh = new THREE.Mesh(dot,marker);
+      mesh.position.set(x,heightAt(x,z)+3,z);
+      if (node.kind === 2) mesh.scale.setScalar(1.7);
+      groups[network.id].add(mesh);
+    }
+  }
   const tiles = [];
   const walls = new THREE.MeshLambertMaterial({color:0xe3ded0, side:THREE.DoubleSide});
   const roof = new THREE.MeshLambertMaterial({color:0xfff6dd, side:THREE.DoubleSide});
@@ -123,8 +169,18 @@ function webglView(renderer) {
     const mesh = new THREE.Mesh(tile,new THREE.MeshBasicMaterial({color:phaseFill[lot.phase], side:THREE.DoubleSide}));
     mesh.userData.lot = lot;
     tiles.push(mesh);
-    scene.add(mesh);
-    line(ring,phaseEdge[lot.phase],true,1.8);
+    groups.lots.add(mesh);
+    const label = document.createElement('canvas');
+    label.width = 64; label.height = 32;
+    const ink = label.getContext('2d');
+    ink.fillStyle='#203c35'; ink.fillRect(0,0,64,32);
+    ink.fillStyle='white'; ink.font='bold 24px sans-serif'; ink.textAlign='center';
+    ink.fillText(String(lot.id),32,25);
+    const number = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(label),depthTest:false}));
+    const [lx,lz] = lot.label;
+    number.position.set(lx,heightAt(lx,lz)+8,lz); number.scale.set(9,4.5,1); number.renderOrder=5;
+    groups.numbers.add(number);
+    line(groups.lots,ring,phaseEdge[lot.phase],true,1.8);
     if (lot.home.length < 4) continue;
     const corners = lot.home.slice(0,4);
     const top = Math.max(...corners.map(([x,z])=>heightAt(x,z))) + 4.8;
@@ -141,7 +197,7 @@ function webglView(renderer) {
     building.addGroup(0,24,0);
     building.addGroup(24,6,1);
     building.computeVertexNormals();
-    scene.add(new THREE.Mesh(building,[walls,roof]));
+    groups.homes.add(new THREE.Mesh(building,[walls,roof]));
   }
 
   const camera = new THREE.PerspectiveCamera(43,1,.5,6000);
@@ -164,6 +220,8 @@ function webglView(renderer) {
     scaleKey((plan.top-plan.bottom)/(plan.zoom*map.clientHeight),mode==='plan');
   }
   function draw() {
+    for (const [id, group] of Object.entries(groups)) group.visible = visible[id];
+    surface.material = basemap() === 'satellite' && ortho.complete && ortho.naturalWidth ? photoMaterial : terrainMaterial;
     for (const mesh of tiles) {
       const lot = mesh.userData.lot;
       mesh.material.color.set(lot.id===selected ? highlight : phaseFill[lot.phase]);
@@ -207,9 +265,13 @@ function webglView(renderer) {
     const mouse=new THREE.Vector2(2*(event.clientX-box.left)/box.width-1,1-2*(event.clientY-box.top)/box.height);
     const ray=new THREE.Raycaster();
     ray.setFromCamera(mouse,mode==='plan'?plan:camera);
-    const hit=ray.intersectObjects(tiles)[0];
+    const hit=visible.lots && ray.intersectObjects(tiles)[0];
     if(hit) selectLot(hit.object.userData.lot.id);
   });
+  function loadPhoto() { photo.needsUpdate = true; draw(); }
+  if (ortho.complete && ortho.naturalWidth) loadPhoto();
+  else ortho.addEventListener('load',loadPhoto,{once:true});
+  draw();
   change('orbit');
   return {draw,fit};
 }
@@ -234,20 +296,48 @@ function flatView() {
       return p;
     }
     ctx.fillStyle='#dce7dc';ctx.fillRect(0,0,w,h);
-    ctx.strokeStyle='#28594f';ctx.stroke(path(model.boundary,true));
-    for(const lot of model.lots){
-      const p=path(lot.ring,true);paths.set(lot.id,p);
-      ctx.fillStyle=lot.id===selected?highlight:phaseFill[lot.phase];ctx.fill(p);
-      ctx.strokeStyle=phaseEdge[lot.phase];ctx.stroke(p);
-      ctx.fillStyle='#fff7e9';ctx.fill(path(lot.home,true));
+    if (basemap()==='satellite' && ortho.naturalWidth) {
+      ctx.drawImage(ortho,(-terrain.width/2-centre[0])/mpp+w/2,(-terrain.depth/2-centre[1])/mpp+h/2,terrain.width/mpp,terrain.depth/mpp);
     }
-    ctx.strokeStyle='#758475';model.streets.forEach(s=>ctx.stroke(path(s,false)));
+    if (visible.boundary) {ctx.strokeStyle=colours.boundary;ctx.stroke(path(model.boundary,true));}
+    paths.clear();
+    for(const lot of model.lots){
+      const p=path(lot.ring,true);
+      if (visible.lots) { paths.set(lot.id,p);
+      ctx.fillStyle=lot.id===selected?highlight:phaseFill[lot.phase];ctx.fill(p);
+      ctx.strokeStyle=phaseEdge[lot.phase];ctx.stroke(p); }
+      if (visible.homes) {ctx.fillStyle='#fff7e9';ctx.fill(path(lot.home,true));}
+    }
+    function strokes(id, lines, closed, width) {
+      if (!visible[id]) return;
+      ctx.strokeStyle=colours[id];ctx.lineWidth=Math.max(1.3,width/mpp);
+      for(const ring of lines) ctx.stroke(path(ring,closed));
+    }
+    strokes('streets',model.streets,false,4);
+    for(const [id,ring] of Object.entries(model.areas)) strokes(id,[ring],true,3);
+    for(const network of networks) {
+      if (!visible[network.id]) continue;
+      strokes(network.id,network.paths,false,2.8);
+      ctx.fillStyle=colours[network.id];
+      for (const node of network.nodes) {
+        const [x,z]=node.at;
+        ctx.beginPath();ctx.arc((x-centre[0])/mpp+w/2,(z-centre[1])/mpp+h/2,Math.max(2,(node.kind===2?4.4:2.6)/mpp),0,Math.PI*2);ctx.fill();
+      }
+    }
+    if (visible.numbers) {
+      ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='#203c35';ctx.fillStyle='white';
+      for(const lot of model.lots) {
+        const [x,z]=lot.label, px=(x-centre[0])/mpp+w/2, py=(z-centre[1])/mpp+h/2;
+        ctx.strokeText(lot.id,px,py);ctx.fillText(lot.id,px,py);
+      }
+    }
     scaleKey(mpp,true);
   }
   canvas.onclick=event=>{
     const box=canvas.getBoundingClientRect();
     for(const [id,p] of paths)if(ctx.isPointInPath(p,event.clientX-box.left,event.clientY-box.top)){selectLot(id);break;}
   };
+  ortho.addEventListener('load',draw,{once:true});
   draw();
   return {draw,fit:draw};
 }

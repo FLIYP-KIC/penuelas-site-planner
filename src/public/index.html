@@ -4,13 +4,29 @@
 <style>@@STYLES@@</style></head><body>
 <header><div><p class="location">PEÑUELAS · PUERTO RICO</p><h1>Sagrado Corazón II</h1></div>
 <div class="project"><strong>178</strong><span>proposed homes</span></div></header>
-<main id="map" aria-label="Interactive site plan"><div class="switch" aria-label="Map view"><button id="orbit" aria-pressed="true">3D view</button><button id="plan" aria-pressed="false">North-up plan</button></div>
+<main class="workspace">
+<div class="mapColumn">
+<section id="map" aria-label="Interactive site plan">
+<div class="switch" role="group" aria-label="Camera"><button id="orbit" aria-pressed="true">Aerial 3D</button><button id="plan" aria-pressed="false">North-up plan</button></div>
 <button id="reset" type="button">Fit site</button>
-<div id="mapKey" hidden><b>↑ N</b><span id="scale"></span></div></main>
-<section class="toolbar" aria-label="Map details"><div class="lookup"><label for="lot">Inspect a lot</label><select id="lot"><option value="">Choose a lot</option></select></div>
-<p id="detail" aria-live="polite">Select a lot on the map to see its area.</p>
-<div class="legend"><span><i class="p1"></i>Phase 1 · 27</span><span><i class="p2"></i>Phase 2 · 151</span></div></section>
-<footer><span>Concept site plan · Sheet 3 aligned to the 2013 survey; terrain from USGS 3DEP. Locations have not been field verified.</span><span id="gesture">Drag to rotate · scroll or pinch to zoom</span></footer>
+<div id="mapKey" hidden><b>↑ N</b><span id="scale"></span></div>
+</section>
+<section class="toolbar" aria-label="Lot details"><div class="lookup"><label for="lot">Inspect a lot</label><select id="lot"><option value="">Choose a lot</option></select></div>
+<p id="detail" aria-live="polite">Select a lot on the map to see its area.</p></section></div>
+<aside aria-label="Site information">
+<nav aria-label="Map panels"><button data-panel="layers" aria-controls="layers" aria-pressed="true">Layers</button><button data-panel="overview" aria-controls="overview" aria-pressed="false">Overview</button><button data-panel="data" aria-controls="data" aria-pressed="false">Data</button></nav>
+<section class="panel" id="layers"><h2>Map layers</h2>
+<fieldset><legend>Basemap</legend><div class="base"><label><input name="base" type="radio" value="satellite" checked>Satellite</label><label><input name="base" type="radio" value="terrain">Terrain</label></div>
+<small>2018 aerial imagery · USDA / USGS The National Map</small></fieldset>
+<div id="layerChoices"></div></section>
+<section class="panel" id="overview" hidden><h2>Project overview</h2><p>Urb. Sagrado Corazón II is a proposed two-phase residential development in Peñuelas, Puerto Rico.</p>
+<div class="phaseBox"><span><i class="p1"></i>Phase 1</span><b>27 homes</b><small>Lots 181–207</small></div>
+<div class="phaseBox"><span><i class="p2"></i>Phase 2</span><b>151 homes</b><small>Lots 1–151</small></div>
+<h3>Reading the plan</h3><p>The lot and street layout comes from sheet 3, aligned to the 2013 survey. House footprints show concept placements. The satellite basemap shows the land as photographed in 2018.</p>
+<h3>Drainage</h3><p>The drawings show one retention basin. Phase 2 drains through two other outfalls outside that basin.</p><p class="note">Locations and grading estimates are for planning. Field verification is still required.</p></section>
+<section class="panel" id="data" hidden><h2>Planning data</h2><div id="tables"></div></section></aside></main>
+<footer><span>Concept site plan · 2013 boundary survey and design sheets · USGS 3DEP terrain</span><span id="gesture">Drag to rotate · scroll or pinch to zoom</span></footer>
+<img id="ortho" alt="" hidden src="data:image/jpeg;base64,@@ORTHO@@">
 <script id="geometry" type="application/json">@@MODEL@@</script>
-<script>@@THREE@@</script><script>@@ORBIT@@</script><script>@@PLAN@@</script><script>@@VIEW@@</script>
+<script>@@THREE@@</script><script>@@ORBIT@@</script><script>@@PLAN@@</script><script>@@VIEW@@</script><script>@@PANELS@@</script>
 </body></html>
