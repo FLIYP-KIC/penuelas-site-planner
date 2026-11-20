@@ -18,11 +18,17 @@ class PublicDocument(HTMLParser):
     def __init__(self):
         super().__init__()
         self.resources = []
+        self.ids = set()
+        self.cameras = []
         self.in_model = False
         self.model = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if 'id' in attrs:
+            self.ids.add(attrs['id'])
+        if 'data-v' in attrs:
+            self.cameras.append(attrs['data-v'])
         self.resources.extend(attrs[key] for key in ('src', 'href', 'action') if key in attrs)
         self.in_model = tag == 'script' and attrs.get('id') == 'geometry'
 
@@ -54,6 +60,18 @@ class PublicViewerTests(unittest.TestCase):
                      'phase_profit', 'source_pdf', 'data:application/', 'jerryfoley@', 'brentfoley@'):
             self.assertNotIn(text.casefold(), self.html.casefold(), text)
         self.assertNotRegex(self.html, r'@@[A-Z_]+@@')
+
+    def test_public_shell_matches_the_main_viewer_and_excludes_private_controls(self):
+        main = PublicDocument()
+        main.feed((ROOT / 'src/index.html').read_text(encoding='utf-8'))
+        self.assertEqual(self.doc.cameras, main.cameras)
+        self.assertTrue({'app','tabs','togglePanel','planCamera','panel','layers','toggleLayers',
+                         'tabSite','tabData','lotcard','toolsRow','tex','ovl','msr','sum','shot',
+                         'ex','readout','planKey'} <= main.ids & self.doc.ids)
+        self.assertFalse({'tabMoney','money','loanPanel','bottombar','permitDrawer'} & self.doc.ids)
+        shared = (ROOT / 'src/styles.css').read_text(encoding='utf-8')
+        self.assertIn(shared, self.html)
+        self.assertNotRegex(shared, r'(?i)@import|url\s*\(|(?:^|[;{])\s*content\s*:')
 
     def test_only_public_geometry_fields_are_serialized(self):
         model = self.doc.model

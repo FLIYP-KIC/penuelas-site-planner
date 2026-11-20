@@ -1,39 +1,87 @@
 'use strict';
 
-for (const button of document.querySelectorAll('nav [data-panel]')) {
-  button.addEventListener('click', () => {
-    for (const peer of document.querySelectorAll('nav [data-panel]')) {
-      const active = peer === button;
-      peer.setAttribute('aria-pressed', String(active));
-      document.getElementById(peer.dataset.panel).hidden = !active;
+for(const button of document.querySelectorAll('.ptabs button')){
+  button.onclick=()=>{
+    for(const peer of document.querySelectorAll('.ptabs button')){
+      const on=peer===button;peer.classList.toggle('on',on);
+      peer.setAttribute('aria-pressed',String(on));byId(peer.dataset.panel).hidden=!on;
     }
-  });
+    document.body.classList.toggle('dataOpen',button.dataset.panel==='data');
+    byId('panel').scrollTop=0;
+  };
 }
-for (const radio of document.querySelectorAll('input[name="base"]')) radio.onchange = () => {
-  document.getElementById('elevKey').hidden = basemap() !== 'elevation';
+byId('togglePanel').onclick=function(){
+  const closed=document.body.classList.toggle('panelClosed');
+  this.textContent=closed?'Show panel':'Hide panel';this.setAttribute('aria-expanded',String(!closed));
+};
+byId('toggleLayers').onclick=function(){
+  const closed=byId('layers').classList.toggle('layersClosed');
+  this.textContent=closed?'Show layers':'Hide layers';this.setAttribute('aria-expanded',String(!closed));
+};
+const elevationButton=document.querySelector('[data-v="utilities"]');
+function changeSurface(action){
+  terrainState=nextTerrainState(terrainState,action);
+  const pressed=terrainPressed(terrainState);
+  byId('tex').setAttribute('aria-pressed',String(pressed.satellite));
+  byId('ovl').setAttribute('aria-pressed',String(pressed.overlay));
+  elevationButton.setAttribute('aria-pressed',String(pressed.elevation));
+  byId('layer-elevation').checked=pressed.elevation;
+  byId('elevKey').hidden=!pressed.elevation;byId('alignedPlanControls').hidden=!pressed.overlay;
+  display.draw();
+}
+byId('tex').onclick=()=>changeSurface('satellite');byId('ovl').onclick=()=>changeSurface('overlay');
+elevationButton.onclick=()=>changeSurface('elevation');byId('alignedPlanOpacity').oninput=display.draw;
+byId('ex').oninput=()=>{byId('exv').textContent=byId('ex').value;display.draw();};
+byId('msr').onclick=function(){
+  measuring=!measuring;measurePoints=[];this.setAttribute('aria-pressed',String(measuring));
+  byId('gesture').textContent=measuring?'Select the first measurement point.':'Drawing-aligned review · click a lot to inspect its recovered shape.';
   display.draw();
 };
-const layerChoices = document.getElementById('layerChoices');
-for (const title of new Set(layers.map(([group]) => group))) {
-  const field = document.createElement('fieldset'), legend = document.createElement('legend');
-  legend.textContent = title;
-  field.append(legend);
-  for (const [group,id,name,colour,initial] of layers) {
-    if (group !== title) continue;
-    const label = document.createElement('label'), input = document.createElement('input');
-    const mark = document.createElement('i');
-    mark.className = 'swatch'; mark.style.backgroundColor = colour;
-    input.type = 'checkbox'; input.checked = initial; input.id = 'layer-' + id;
-    input.onchange = () => {visible[id] = input.checked; display.draw();};
-    label.append(input,mark,document.createTextNode(name)); field.append(label);
-  }
-  if (title === 'Survey') {
-    const key = document.createElement('small');
-    key.textContent = 'Lot area agreement compares the outline with the drawing reference. Green is within 1%, amber is outside.';
-    field.append(key);
-  }
-  layerChoices.append(field);
+byId('shot').onclick=()=>{
+  display.draw();
+  map.querySelector('canvas').toBlob(blob=>{
+    if(!blob)return;
+    const link=document.createElement('a'), url=URL.createObjectURL(blob);
+    link.href=url;link.download='sagrado-corazon-site-plan.png';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  },'image/png');
+};
+
+const layerChoices=byId('layerChoices');
+const legends={
+  lots:'Phase 1 · blue outline. Phase 2 · gold outline.',
+  audit:'Green is within 1% of the drawing reference. Amber is outside that range.',
+  streets:'Traced route ribbons show the planned centreline.',
+  sewer:'Sheet 17 (2014). Sanitary runs and manholes are drawn at the surface.',
+  storm:'Sheet 12 (revised 2016). Larger dots mark outfalls. Phase 2 drains outside the retention basin.'
+};
+function layerInput(field,id,name,initial,colour,legend,onchange){
+  const label=document.createElement('label'), input=document.createElement('input');
+  input.type='checkbox';input.id='layer-'+id;input.checked=initial;input.onchange=onchange;
+  label.append(input,' ');
+  if(colour){const key=document.createElement('span');key.textContent='━ ';key.style.color=colour;label.append(key);}
+  label.append(name);field.append(label);
+  if(legend){const note=document.createElement('div');note.className='noteText layerLegend';note.textContent=legend;field.append(note);}
 }
+for(const title of new Set(layers.map(([group])=>group))){
+  const collapsible=['Buildings & context','Open space'].includes(title);
+  const group=document.createElement(collapsible?'details':'div');
+  group.className='layerGroup';
+  const heading=document.createElement(collapsible?'summary':'div');heading.className='layerGroupTitle';
+  heading.textContent=title;group.append(heading);
+  for(const [category,id,name,colour,initial] of layers){
+    if(category!==title)continue;
+    layerInput(group,id,name,initial,category==='Streets & utilities'?colour:null,legends[id],function(){
+      visible[id]=this.checked;
+      if(id==='homes')byId('hme').setAttribute('aria-pressed',String(this.checked));
+      display.draw();
+    });
+  }
+  if(title==='Buildings & context')layerInput(group,'elevation','Terrain elevation',false,null,null,()=>changeSurface('elevation'));
+  layerChoices.append(group);
+}
+byId('hme').onclick=()=>byId('layer-homes').click();
+initSheets();
 
 const tables = document.getElementById('tables');
 const fmt = (value, digits=1) => value == null ? '—' : value.toLocaleString('en-US',{maximumFractionDigits:digits});
@@ -47,8 +95,9 @@ function section(title, text) {
 function table(details, title, headings, rows) {
   const wrap = document.createElement('div'), t = document.createElement('table');
   const hint = document.createElement('small');
+  hint.className='noteText';
   hint.textContent = 'Scroll within the table for more rows or columns.';
-  wrap.className='scroll'; wrap.tabIndex=0; wrap.setAttribute('role','region'); wrap.setAttribute('aria-label',title);
+  wrap.className='auditScroll'; wrap.tabIndex=0; wrap.setAttribute('role','region'); wrap.setAttribute('aria-label',title);
   t.setAttribute('aria-label',title);
   const heading = t.createTHead().insertRow(), body = t.createTBody();
   for (const h of headings) {

@@ -107,7 +107,10 @@ def build():
                           'fit': int(c['role'] == 'fit'), 'residual': round(c['residual_m'], 3)}
                          for c in registration['controls']]
     model['terrain']['base'] = read_data('meta.json')['emin']
-    parts = {'STYLES': (view / 'map.css').read_text(encoding='utf-8'),
+    parts = {'SHARED_STYLES': (ROOT / 'src/styles.css').read_text(encoding='utf-8'),
+             'INTERACTION': (ROOT / 'src/interaction.js').read_text(encoding='utf-8'),
+             'SHEETS': (view / 'sheets.js').read_text(encoding='utf-8'),
+             'STYLES': (view / 'map.css').read_text(encoding='utf-8'),
              'MODEL': json.dumps(model, allow_nan=False, separators=(',', ':')).replace('<', '\\u003c'),
              'ORTHO': base64.b64encode((ROOT / 'assets/public/penuelas-ortho.jpg').read_bytes()).decode('ascii'),
              'PANELS': (view / 'panels.js').read_text(encoding='utf-8'),

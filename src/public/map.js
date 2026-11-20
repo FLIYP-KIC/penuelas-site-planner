@@ -4,8 +4,10 @@ const model = JSON.parse(document.getElementById('geometry').textContent);
 const map = document.getElementById('map');
 const picker = document.getElementById('lot');
 const detail = document.getElementById('detail');
+const byId = id => document.getElementById(id);
+let terrainState = {satellite:true,overlay:false,elevation:false};
 const phaseFill = ['', '#a6dce2', '#f2cd83'];
-const phaseEdge = ['', '#286877', '#8a642d'];
+const phaseEdge = ['', '#7dd3fc', '#e9bd78'];
 const highlight = '#f98635';
 const bounds = model.boundary.reduce((b, [x, z]) => ({
   minX: Math.min(x, b.minX), maxX: Math.max(x, b.maxX),
@@ -13,21 +15,21 @@ const bounds = model.boundary.reduce((b, [x, z]) => ({
 }), {minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity});
 const centre = [(bounds.minX + bounds.maxX) / 2, (bounds.minZ + bounds.maxZ) / 2];
 const ortho = document.getElementById('ortho');
-const basemap = () => document.querySelector('input[name="base"]:checked').value;
+const basemap = () => terrainSurface(terrainState);
 const layers = [
-  ['Site plan', 'lots', 'Lot outlines & phase colours', '#f2cd83', true],
-  ['Site plan', 'numbers', 'Lot numbers', '#fff8e8', false],
-  ['Site plan', 'homes', 'Concept homes', '#fff6dd', true],
-  ['Site plan', 'streets', 'Planned streets', '#b4a48b', true],
-  ['Site plan', 'boundary', 'Survey boundary', '#f7f4aa', true],
-  ['Site plan', 'phases', 'Phase labels', '#23534a', false],
-  ['Survey', 'controls', 'Survey control points', '#ff9c50', false],
-  ['Survey', 'audit', 'Lot area agreement', '#50a966', false],
-  ['Utilities', 'storm', 'Storm drains & outfalls', '#36baff', false],
-  ['Utilities', 'sewer', 'Sanitary sewer & manholes', '#e975c3', false],
-  ['Open space', 'park', 'Park', '#79cb76', true],
-  ['Open space', 'play', 'Play area', '#ffd379', true],
-  ['Open space', 'basin', 'Retention basin', '#75d4ca', true],
+  ['Lots','lots','Lot outlines','#7dd3fc',true],
+  ['Lots','numbers','Lot numbers','#fff8e8',false],
+  ['Lots','audit','Area discrepancy','#50a966',false],
+  ['Streets & utilities','streets','Planned streets','#e2d3b7',true],
+  ['Streets & utilities','sewer','Sanitary sewer','#f472b6',false],
+  ['Streets & utilities','storm','Storm drainage','#38bdf8',false],
+  ['Buildings & context','homes','Homes','#b7bec3',true],
+  ['Buildings & context','phases','Phase labels','#abc6bc',false],
+  ['Buildings & context','controls','Control markers','#ff9c50',false],
+  ['Buildings & context','boundary','Survey boundary','#ffd845',true],
+  ['Open space','park','Park','#79cb76',false],
+  ['Open space','play','Play area','#ffd379',false],
+  ['Open space','basin','Retention basin','#75d4ca',false],
 ];
 const visible = Object.fromEntries(layers.map(([,id,,,initial]) => [id, initial]));
 const colours = Object.fromEntries(layers.map(([,id,,colour]) => [id, colour]));
@@ -65,14 +67,54 @@ function selectLot(id) {
   selected = id;
   picker.value = id ? String(id) : '';
   const lot = model.lots.find(row => row.id === id);
-  detail.textContent = lot ? 'Lot ' + id + ' · Phase ' + lot.phase + ' · ' +
-    lot.area.toLocaleString('en-US', {maximumFractionDigits: 2}) + ' m² recovered area · ' + model.streetNames[lot.street] + ' · Pad ' + lot.pad + ' m · Cut ' + lot.cut.toLocaleString('en-US') + ' m³ · Fill ' + lot.fill.toLocaleString('en-US') + ' m³' :
-    'Select a lot on the map to see its area.';
+  const card = byId('lotcard');
+  card.style.display = lot ? 'block' : 'none';
+  detail.replaceChildren();
+  if (lot) {
+    const eyebrow = document.createElement('div'), heading = document.createElement('h3');
+    eyebrow.className='eyebrow';eyebrow.textContent='DRAWING-ALIGNED CANDIDATE · PHASE '+lot.phase;
+    heading.textContent='Lot '+lot.id+(model.streetNames[lot.street]?' / '+model.streetNames[lot.street]:'');
+    const stats=document.createElement('div');stats.className='lotStats';
+    const values=[
+      ['Plan reference',lot.reference,'m²'],['Recovered shape',lot.area,'m²'],
+      ['Design pad',lot.pad,'m'],['Existing ground',lot.existing,'m'],
+      ['Estimated cut',lot.cut,'m³'],['Estimated fill',lot.fill,'m³'],
+      ['Street frontage',lot.frontage,'m'],['Side clearance',lot.clearance,'m']
+    ];
+    for(const [label,value,unit] of values){
+      const cell=document.createElement('div'), number=document.createElement('strong');
+      number.textContent=value==null?'—':value.toLocaleString('en-US',{maximumFractionDigits:2})+' '+unit;
+      cell.append(label,number);stats.append(cell);
+    }
+    detail.append(eyebrow,heading,stats);
+  }
   display.draw();
 }
 picker.addEventListener('change', () => selectLot(Number(picker.value)));
 
 const terrain = model.terrain;
+let measuring=false, measurePoints=[];
+const overlayDrawing=planDrawing('lots',true);
+const blended=document.createElement('canvas');
+let blendedOpacity = -1;
+function overlayImage() {
+  const opacity=Number(byId('alignedPlanOpacity').value)/100;
+  if(opacity===blendedOpacity && blended.width===ortho.naturalWidth) return blended;
+  blended.width=ortho.naturalWidth||overlayDrawing.width;
+  blended.height=ortho.naturalHeight||overlayDrawing.height;
+  const ctx=blended.getContext('2d');
+  if(ortho.naturalWidth)ctx.drawImage(ortho,0,0,blended.width,blended.height);
+  ctx.globalAlpha=opacity;ctx.drawImage(overlayDrawing,0,0,blended.width,blended.height);
+  blendedOpacity=opacity;return blended;
+}
+function measureAt(x,z) {
+  if(measurePoints.length===2)measurePoints=[];
+  measurePoints.push([x,z]);
+  const [a,b]=measurePoints;
+  byId('gesture').textContent=b?'Horizontal distance · '+Math.hypot(b[0]-a[0],b[1]-a[1]).toFixed(1)+' m · click to measure again':'Select the second point.';
+  display.draw();
+}
+
 function heightAt(x, z) {
   const gx = Math.max(0, Math.min(terrain.cols - 1, (x / terrain.width + .5) * (terrain.cols - 1)));
   const gz = Math.max(0, Math.min(terrain.rows - 1, (z / terrain.depth + .5) * (terrain.rows - 1)));
@@ -83,12 +125,13 @@ function heightAt(x, z) {
 }
 
 function scaleKey(mpp, visible) {
-  document.getElementById('mapKey').hidden = !visible;
+  byId('planKey').hidden = !visible;
+  document.body.classList.toggle('planMode',visible);
   if (!visible) return;
   const bar = planScaleBar(mpp, map.clientWidth < 500 ? 82 : 125);
-  const label = document.getElementById('scale');
+  const label = byId('planScaleLabel');
   label.textContent = bar.label;
-  label.style.width = bar.px + 'px';
+  byId('planScaleBar').style.width = bar.px + 'px';
 }
 
 function webglView(renderer) {
@@ -124,6 +167,13 @@ function webglView(renderer) {
   photo.minFilter = THREE.LinearFilter;
   photo.generateMipmaps = false;
   const elevationMaterial = new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(elevation)});
+  const overlayMap = new THREE.Texture(blended);
+  overlayMap.minFilter=THREE.LinearFilter;overlayMap.generateMipmaps=false;
+  const overlayMaterial=new THREE.MeshBasicMaterial({map:overlayMap});
+  const measurement=new THREE.Group();scene.add(measurement);
+  const measureDot=new THREE.SphereGeometry(2.8,8,6);
+  const measureInk=new THREE.MeshBasicMaterial({color:0xffe64c,depthTest:false});
+  const measureLine=new THREE.LineBasicMaterial({color:0xffe64c,depthTest:false});
   const photoMaterial = new THREE.MeshBasicMaterial({map: photo});
   scene.add(surface);
   scene.add(new THREE.HemisphereLight(0xfffcf0, 0x687c71, .82));
@@ -203,8 +253,8 @@ function webglView(renderer) {
   }
   for (const phase of phaseLabels) mapLabel(phase.title,phase.at,54,groups.phases);
   const tiles = [];
-  const walls = new THREE.MeshLambertMaterial({color:0xe3ded0, side:THREE.DoubleSide});
-  const roof = new THREE.MeshLambertMaterial({color:0xfff6dd, side:THREE.DoubleSide});
+  const walls = new THREE.MeshLambertMaterial({color:0xe0e5e6, side:THREE.DoubleSide});
+  const roof = new THREE.MeshLambertMaterial({color:0xaab2b9, side:THREE.DoubleSide});
   for (const lot of model.lots) {
     const ring = lot.ring.slice();
     if (ring.length > 1 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1]) ring.pop();
@@ -212,7 +262,7 @@ function webglView(renderer) {
     const coords = ring.map(([x,z]) => new THREE.Vector2(x,z));
     tile.setAttribute('position',new THREE.Float32BufferAttribute(ring.flatMap(([x,z])=>[x,heightAt(x,z)+1.1,z]),3));
     tile.setIndex(THREE.ShapeUtils.triangulateShape(coords,[]).flat());
-    const mesh = new THREE.Mesh(tile,new THREE.MeshBasicMaterial({color:phaseFill[lot.phase], side:THREE.DoubleSide}));
+    const mesh = new THREE.Mesh(tile,new THREE.MeshBasicMaterial({color:phaseFill[lot.phase], side:THREE.DoubleSide, transparent:true,depthWrite:false,opacity:.14}));
     mesh.userData.lot = lot;
     tiles.push(mesh);
     groups.lots.add(mesh);
@@ -251,50 +301,80 @@ function webglView(renderer) {
   pan.maxZoom = 18;
   pan.mouseButtons.LEFT = THREE.MOUSE.PAN;
   pan.touches.ONE = THREE.TOUCH.PAN;
-  let mode = 'orbit';
+  let mode='aerial', spinning=false, animation=0;
   function render() {
-    renderer.render(scene,mode==='plan' ? plan : camera);
+    scene.scale.y=Number(byId('ex').value);
+    renderer.render(scene,mode==='plan'?plan:camera);
     scaleKey((plan.top-plan.bottom)/(plan.zoom*map.clientHeight),mode==='plan');
   }
   function draw() {
-    for (const [id, group] of Object.entries(groups)) group.visible = visible[id];
-    if (visible.audit) groups.lots.visible = true;
-    surface.material = basemap() === 'elevation' ? elevationMaterial : basemap() === 'satellite' && ortho.complete && ortho.naturalWidth ? photoMaterial : terrainMaterial;
-    for (const mesh of tiles) {
-      const lot = mesh.userData.lot;
-      mesh.material.color.set(lot.id===selected ? highlight : visible.audit ? areaColour(lot) : phaseFill[lot.phase]);
-      mesh.visible = visible.lots || visible.audit;
+    for(const [id,group] of Object.entries(groups)) group.visible=visible[id];
+    if(visible.audit) groups.lots.visible=true;
+    const base=basemap();
+    if(base==='overlay'){overlayImage();overlayMap.needsUpdate=true;}
+    surface.material=base==='overlay'?overlayMaterial:base==='elevation'?elevationMaterial:
+      base==='satellite'&&ortho.naturalWidth?photoMaterial:terrainMaterial;
+    for(const mesh of tiles){
+      const lot=mesh.userData.lot;
+      mesh.material.color.set(lot.id===selected?highlight:visible.audit?areaColour(lot):phaseFill[lot.phase]);
+      mesh.material.opacity=(lot.id===selected || visible.audit) ? .65 : .14;
+      mesh.visible=visible.lots||visible.audit;
+    }
+    for(const object of [...measurement.children]){
+      measurement.remove(object);if(object.isLine)object.geometry.dispose();
+    }
+    const points=measurePoints.map(([x,z])=>new THREE.Vector3(x,heightAt(x,z)+3,z));
+    for(const p of points){const dot=new THREE.Mesh(measureDot,measureInk);dot.position.copy(p);dot.renderOrder=8;measurement.add(dot);}
+    if(points.length===2){
+      const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),measureLine);
+      line.renderOrder=8;measurement.add(line);
     }
     render();
   }
   function fit() {
     const width=map.clientWidth, height=map.clientHeight, aspect=width/height;
     renderer.setSize(width,height,false);
-    camera.aspect=aspect;
-    camera.updateProjectionMatrix();
-    const distance=planFitDistance(bounds,aspect,camera.fov,.22);
-    camera.position.copy(target).add(new THREE.Vector3(-.20,.82,.64).normalize().multiplyScalar(distance));
+    camera.aspect=aspect;camera.updateProjectionMatrix();
+    target.y=heightAt(...centre)*Number(byId('ex').value);
+    const distance=planFitDistance(bounds,aspect,camera.fov,.07);
     orbit.target.copy(target);
+    camera.position.copy(target).add(new THREE.Vector3(0,.92,.4).normalize().multiplyScalar(distance));
+    if(mode==='entrance'){camera.position.set(240,Math.max(40,heightAt(240,760)*scene.scale.y+6),760);orbit.target.set(60,45,-260);}
+    if(mode==='street'){camera.position.set(216.7,heightAt(216.7,-33.8)*scene.scale.y+4,-33.8);orbit.target.set(190.7,heightAt(190.7,-443.8)*scene.scale.y+7,-443.8);}
     orbit.update();
-    const half=Math.max((bounds.maxZ-bounds.minZ)/2,(bounds.maxX-bounds.minX)/(2*aspect))*1.12;
-    aimPlanCamera(plan,target,half,aspect);
-    pan.target.copy(target);
-    pan.update();
+    const half=Math.max((bounds.maxZ-bounds.minZ)/2,(bounds.maxX-bounds.minX)/(2*aspect))*1.06;
+    aimPlanCamera(plan,target,half,aspect);pan.target.copy(target);pan.update();
     render();
   }
+  function spin() {
+    if(!spinning)return;
+    orbit.update();animation=requestAnimationFrame(spin);
+  }
+  function stopSpin() {
+    spinning=false;orbit.autoRotate=false;cancelAnimationFrame(animation);
+    document.querySelector('[data-v="orbit"]').setAttribute('aria-pressed','false');
+  }
   function change(next) {
-    mode=next;
-    orbit.enabled=mode==='orbit';
-    pan.enabled=mode==='plan';
-    document.getElementById('orbit').setAttribute('aria-pressed',String(orbit.enabled));
-    document.getElementById('plan').setAttribute('aria-pressed',String(pan.enabled));
-    document.getElementById('gesture').textContent=pan.enabled?'Drag to pan · scroll or pinch to zoom':'Drag to rotate · scroll or pinch to zoom';
+    stopSpin();mode=next;pan.enabled=mode==='plan';orbit.enabled=!pan.enabled;
+    byId('planCamera').setAttribute('aria-pressed',String(pan.enabled));
+    byId('gesture').textContent='Drawing-aligned review · click a lot to inspect its recovered shape.';
     fit();
+  }
+  byId('planCamera').onclick=()=>change(mode==='plan'?'aerial':'plan');
+  for(const button of document.querySelectorAll('[data-v]')){
+    const next=button.dataset.v;
+    if(next==='utilities')continue;
+    button.onclick=()=>{
+      if(next!=='orbit'){change(next);return;}
+      if(spinning){stopSpin();return;}
+      if(mode==='plan')change('aerial');
+      spinning=true;orbit.autoRotate=true;orbit.autoRotateSpeed=.7;
+      button.setAttribute('aria-pressed','true');spin();
+    };
   }
   orbit.addEventListener('change',render);
   pan.addEventListener('change',render);
-  document.getElementById('orbit').onclick=()=>change('orbit');
-  document.getElementById('plan').onclick=()=>change('plan');
+
   let down;
   const canvas=renderer.domElement;
   canvas.addEventListener('pointerdown',event=>{down=[event.clientX,event.clientY];});
@@ -304,6 +384,11 @@ function webglView(renderer) {
     const mouse=new THREE.Vector2(2*(event.clientX-box.left)/box.width-1,1-2*(event.clientY-box.top)/box.height);
     const ray=new THREE.Raycaster();
     ray.setFromCamera(mouse,mode==='plan'?plan:camera);
+    if(measuring){
+      const groundHit=ray.intersectObject(surface)[0];
+      if(groundHit)measureAt(groundHit.point.x,groundHit.point.z);
+      return;
+    }
     const hit=(visible.lots || visible.audit) && ray.intersectObjects(tiles)[0];
     if(hit) selectLot(hit.object.userData.lot.id);
   });
@@ -311,7 +396,7 @@ function webglView(renderer) {
   if (ortho.complete && ortho.naturalWidth) loadPhoto();
   else ortho.addEventListener('load',loadPhoto,{once:true});
   draw();
-  change('orbit');
+  change('aerial');
   return {draw,fit};
 }
 
@@ -321,13 +406,14 @@ function flatView() {
   map.append(canvas);
   const ctx=canvas.getContext('2d');
   const paths=new Map();
-  document.getElementById('orbit').disabled=true;
-  document.getElementById('orbit').setAttribute('aria-pressed','false');
-  document.getElementById('plan').setAttribute('aria-pressed','true');
-  document.getElementById('gesture').textContent='North-up plan · select a lot to inspect';
+  for(const b of document.querySelectorAll('[data-v]:not([data-v="utilities"]), #ex')) b.disabled=true;
+  byId('ex').value=1;byId('exv').textContent='1';
+  byId('planCamera').setAttribute('aria-pressed','true');byId('planCamera').disabled=true;
+  byId('gesture').textContent='North-up plan · select a lot to inspect.';
+  let mpp=1;
   function draw() {
     const w=canvas.width=map.clientWidth,h=canvas.height=map.clientHeight;
-    const mpp=1.14*Math.max((bounds.maxX-bounds.minX)/w,(bounds.maxZ-bounds.minZ)/h);
+    mpp=1.06*Math.max((bounds.maxX-bounds.minX)/w,(bounds.maxZ-bounds.minZ)/h);
     function path(ring,close) {
       const p=new Path2D();
       ring.forEach(([x,z],i)=>p[i?'lineTo':'moveTo']((x-centre[0])/mpp+w/2,(z-centre[1])/mpp+h/2));
@@ -335,7 +421,7 @@ function flatView() {
       return p;
     }
     ctx.fillStyle='#dce7dc';ctx.fillRect(0,0,w,h);
-    const backdrop = basemap()==='elevation' ? elevation : basemap()==='satellite' && ortho.naturalWidth ? ortho : null;
+    const backdrop = basemap()==='overlay' ? overlayImage() : basemap()==='elevation' ? elevation : basemap()==='satellite' && ortho.naturalWidth ? ortho : null;
     if (backdrop) {
       ctx.drawImage(backdrop,(-terrain.width/2-centre[0])/mpp+w/2,(-terrain.depth/2-centre[1])/mpp+h/2,terrain.width/mpp,terrain.depth/mpp);
     }
@@ -344,9 +430,9 @@ function flatView() {
     for(const lot of model.lots){
       const p=path(lot.ring,true);
       if (visible.lots || visible.audit) { paths.set(lot.id,p);
-      ctx.fillStyle=lot.id===selected?highlight:visible.audit?areaColour(lot):phaseFill[lot.phase];ctx.fill(p);
+      ctx.fillStyle=lot.id===selected?highlight:visible.audit?areaColour(lot):phaseFill[lot.phase];ctx.globalAlpha=(lot.id===selected||visible.audit) ? .65 : .14;ctx.fill(p);ctx.globalAlpha=1;
       ctx.strokeStyle=phaseEdge[lot.phase];ctx.stroke(p); }
-      if (visible.homes) {ctx.fillStyle='#fff7e9';ctx.fill(path(lot.home,true));}
+      if (visible.homes) {ctx.fillStyle='#b6bdc1';ctx.fill(path(lot.home,true));}
     }
     function strokes(id, lines, closed, width) {
       if (!visible[id]) return;
@@ -385,10 +471,15 @@ function flatView() {
         ctx.strokeText(lot.id,px,py);ctx.fillText(lot.id,px,py);
       }
     }
+    if(measurePoints.length){
+      ctx.strokeStyle='#ffe64c';ctx.lineWidth=2;ctx.stroke(path(measurePoints,false));ctx.fillStyle='#ffe64c';
+      for(const [x,z] of measurePoints){ctx.beginPath();ctx.arc((x-centre[0])/mpp+w/2,(z-centre[1])/mpp+h/2,3,0,Math.PI*2);ctx.fill();}
+    }
     scaleKey(mpp,true);
   }
   canvas.onclick=event=>{
     const box=canvas.getBoundingClientRect();
+    if(measuring){measureAt((event.clientX-box.left-box.width/2)*mpp+centre[0],(event.clientY-box.top-box.height/2)*mpp+centre[1]);return;}
     for(const [id,p] of paths)if(ctx.isPointInPath(p,event.clientX-box.left,event.clientY-box.top)){selectLot(id);break;}
   };
   ortho.addEventListener('load',draw,{once:true});
@@ -399,5 +490,6 @@ function flatView() {
 let renderer;
 try { renderer=new THREE.WebGLRenderer({antialias:true}); } catch { /* Use the north-up canvas plan. */ }
 const display=renderer?webglView(renderer):flatView();
-document.getElementById('reset').onclick=()=>{selectLot(0);display.fit();};
+byId('closeLot').onclick=()=>selectLot(0);
+new ResizeObserver(()=>document.documentElement.style.setProperty('--lotcard-height',byId('lotcard').offsetHeight+'px')).observe(byId('lotcard'));
 new ResizeObserver(display.fit).observe(map);
