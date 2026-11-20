@@ -42,7 +42,14 @@ byId('msr').onclick=function(){
 };
 byId('shot').onclick=()=>{
   display.draw();
-  map.querySelector('canvas').toBlob(blob=>{
+  const rendered=map.querySelector('canvas'), output=document.createElement('canvas');
+  output.width=rendered.width;output.height=rendered.height;
+  const ctx=output.getContext('2d');ctx.drawImage(rendered,0,0);
+  if(!byId('planKey').hidden){
+    drawPlanKey(ctx,{px:parseFloat(byId('planScaleBar').style.width),label:byId('planScaleLabel').textContent},
+      {width:output.width,height:output.height,pixelRatio:output.width/map.clientWidth});
+  }
+  output.toBlob(blob=>{
     if(!blob)return;
     const link=document.createElement('a'), url=URL.createObjectURL(blob);
     link.href=url;link.download='sagrado-corazon-site-plan.png';link.click();
