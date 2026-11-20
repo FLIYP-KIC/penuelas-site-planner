@@ -57,14 +57,19 @@ class PublicViewerTests(unittest.TestCase):
 
     def test_only_public_geometry_fields_are_serialized(self):
         model = self.doc.model
-        self.assertEqual(set(model), {'boundary','terrain','lots','streets','streetNames','areas','sewer','storm','water'})
-        self.assertEqual(set(model['terrain']), {'width', 'depth', 'cols', 'rows', 'heightDm'})
+        self.assertEqual(set(model), {'boundary','terrain','lots','streets','streetNames','areas','sewer','storm','water','controls'})
+        self.assertEqual(set(model['terrain']), {'width', 'depth', 'cols', 'rows', 'heightDm', 'base'})
         for lot in model['lots']:
             self.assertEqual(set(lot), {'id','phase','area','ring','home','reference','label','pad','existing',
                                         'cut','fill','street','frontage','clearance'})
             self.assertGreater(lot['area'], 0)
             self.assertGreaterEqual(len(lot['ring']), 3)
             self.assertGreaterEqual(len(lot['home']), 4)
+        self.assertEqual(len(model['controls']), 56)
+        self.assertEqual(sum(c['fit'] for c in model['controls']), 7)
+        for c in model['controls']:
+            self.assertEqual(set(c), {'point','index','fit','residual'})
+            self.assertIn(c['index'], range(len(model['boundary'])))
         self.assertCountEqual(model['streetNames'], ['Avenida Valdivieso'] + [f'Calle {n}' for n in range(1,13)])
         self.assertEqual(set(model['areas']), {'park','play','basin'})
         self.assertEqual(set(model['water']), {'main','diameter','hydrants','shared'})

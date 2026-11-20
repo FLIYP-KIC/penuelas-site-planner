@@ -20,6 +20,9 @@ const layers = [
   ['Site plan', 'homes', 'Concept homes', '#fff6dd', true],
   ['Site plan', 'streets', 'Planned streets', '#b4a48b', true],
   ['Site plan', 'boundary', 'Survey boundary', '#f7f4aa', true],
+  ['Site plan', 'phases', 'Phase labels', '#23534a', false],
+  ['Survey', 'controls', 'Survey control points', '#ff9c50', false],
+  ['Survey', 'audit', 'Lot area agreement', '#50a966', false],
   ['Utilities', 'storm', 'Storm drains & outfalls', '#36baff', false],
   ['Utilities', 'sewer', 'Sanitary sewer & manholes', '#e975c3', false],
   ['Open space', 'park', 'Park', '#79cb76', true],
@@ -32,6 +35,29 @@ const networks = ['sewer', 'storm'].map(id => {
   const network = model[id], byId = new Map(network.nodes.map(p => [p.id, p.at]));
   return {id, nodes: network.nodes, paths: network.runs.map(r => [byId.get(r.start), byId.get(r.end)])};
 });
+const phaseLabels = [1,2].map(phase => {
+  const lots = model.lots.filter(l => l.phase === phase);
+  return {title: 'Phase ' + phase, at: [0,1].map(axis => lots.reduce((sum,l) => sum+l.label[axis],0)/lots.length)};
+});
+function areaColour(lot) {
+  return Math.abs(lot.area / lot.reference - 1) <= .01 ? '#50a966' : '#f5a646';
+}
+function elevationImage() {
+  const image=document.createElement('canvas'), t=model.terrain;
+  image.width=t.cols;image.height=t.rows;
+  const ctx=image.getContext('2d'), pixels=ctx.createImageData(t.cols,t.rows);
+  const ramp=[[47,100,119],[124,170,126],[227,206,136],[153,95,78]];
+  const min=Math.min(...t.heightDm),max=Math.max(...t.heightDm);
+  t.heightDm.forEach((d,i)=>{
+    const level=3*(d-min)/(max-min), k=Math.min(2,Math.floor(level)), f=level-k;
+    for(let c=0;c<3;c++)pixels.data[4*i+c]=Math.round(ramp[k][c]*(1-f)+ramp[k+1][c]*f);
+    pixels.data[4*i+3]=255;
+  });
+  ctx.putImageData(pixels,0,0);
+  document.getElementById('elevKey').textContent='Low (blue) '+Math.round(t.base+min/10)+' m · High (rust) '+Math.round(t.base+max/10)+' m';
+  return image;
+}
+const elevation = elevationImage();
 let selected = 0;
 for (const lot of model.lots) picker.add(new Option('Lot ' + lot.id, String(lot.id)));
 
@@ -97,6 +123,7 @@ function webglView(renderer) {
   const photo = new THREE.Texture(ortho);
   photo.minFilter = THREE.LinearFilter;
   photo.generateMipmaps = false;
+  const elevationMaterial = new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(elevation)});
   const photoMaterial = new THREE.MeshBasicMaterial({map: photo});
   scene.add(surface);
   scene.add(new THREE.HemisphereLight(0xfffcf0, 0x687c71, .82));
@@ -145,6 +172,12 @@ function webglView(renderer) {
   for (const [id, ring] of Object.entries(model.areas)) {
     ribbons(groups[id], [[...ring, ring[0]]], colours[id], 1.8, 2.3);
   }
+  const pin = new THREE.SphereGeometry(3.1,8,6);
+  const pinMaterial = new THREE.MeshBasicMaterial({color:colours.controls});
+  for (const control of model.controls) {
+    const [x,z]=model.boundary[control.index], marker=new THREE.Mesh(pin,pinMaterial);
+    marker.position.set(x,heightAt(x,z)+3,z);groups.controls.add(marker);
+  }
   for (const network of networks) {
     ribbons(groups[network.id], network.paths, colours[network.id], 1.4, 3);
     const dot = new THREE.SphereGeometry(2.6,8,6);
@@ -156,6 +189,19 @@ function webglView(renderer) {
       groups[network.id].add(mesh);
     }
   }
+  function mapLabel(title, at, width, group) {
+    const label = document.createElement('canvas');
+    label.width = 128; label.height = 40;
+    const ink = label.getContext('2d');
+    ink.fillStyle='#203c35'; ink.fillRect(0,0,128,40);
+    ink.fillStyle='white'; ink.font='bold 29px sans-serif'; ink.textAlign='center';
+    ink.fillText(title,64,30);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(label),depthTest:false}));
+    const [x,z] = at;
+    sprite.position.set(x,heightAt(x,z)+8,z); sprite.scale.set(width,width*40/128,1); sprite.renderOrder=5;
+    group.add(sprite);
+  }
+  for (const phase of phaseLabels) mapLabel(phase.title,phase.at,54,groups.phases);
   const tiles = [];
   const walls = new THREE.MeshLambertMaterial({color:0xe3ded0, side:THREE.DoubleSide});
   const roof = new THREE.MeshLambertMaterial({color:0xfff6dd, side:THREE.DoubleSide});
@@ -170,16 +216,7 @@ function webglView(renderer) {
     mesh.userData.lot = lot;
     tiles.push(mesh);
     groups.lots.add(mesh);
-    const label = document.createElement('canvas');
-    label.width = 64; label.height = 32;
-    const ink = label.getContext('2d');
-    ink.fillStyle='#203c35'; ink.fillRect(0,0,64,32);
-    ink.fillStyle='white'; ink.font='bold 24px sans-serif'; ink.textAlign='center';
-    ink.fillText(String(lot.id),32,25);
-    const number = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(label),depthTest:false}));
-    const [lx,lz] = lot.label;
-    number.position.set(lx,heightAt(lx,lz)+8,lz); number.scale.set(9,4.5,1); number.renderOrder=5;
-    groups.numbers.add(number);
+    mapLabel(String(lot.id),lot.label,13,groups.numbers);
     line(groups.lots,ring,phaseEdge[lot.phase],true,1.8);
     if (lot.home.length < 4) continue;
     const corners = lot.home.slice(0,4);
@@ -221,10 +258,12 @@ function webglView(renderer) {
   }
   function draw() {
     for (const [id, group] of Object.entries(groups)) group.visible = visible[id];
-    surface.material = basemap() === 'satellite' && ortho.complete && ortho.naturalWidth ? photoMaterial : terrainMaterial;
+    if (visible.audit) groups.lots.visible = true;
+    surface.material = basemap() === 'elevation' ? elevationMaterial : basemap() === 'satellite' && ortho.complete && ortho.naturalWidth ? photoMaterial : terrainMaterial;
     for (const mesh of tiles) {
       const lot = mesh.userData.lot;
-      mesh.material.color.set(lot.id===selected ? highlight : phaseFill[lot.phase]);
+      mesh.material.color.set(lot.id===selected ? highlight : visible.audit ? areaColour(lot) : phaseFill[lot.phase]);
+      mesh.visible = visible.lots || visible.audit;
     }
     render();
   }
@@ -265,7 +304,7 @@ function webglView(renderer) {
     const mouse=new THREE.Vector2(2*(event.clientX-box.left)/box.width-1,1-2*(event.clientY-box.top)/box.height);
     const ray=new THREE.Raycaster();
     ray.setFromCamera(mouse,mode==='plan'?plan:camera);
-    const hit=visible.lots && ray.intersectObjects(tiles)[0];
+    const hit=(visible.lots || visible.audit) && ray.intersectObjects(tiles)[0];
     if(hit) selectLot(hit.object.userData.lot.id);
   });
   function loadPhoto() { photo.needsUpdate = true; draw(); }
@@ -296,15 +335,16 @@ function flatView() {
       return p;
     }
     ctx.fillStyle='#dce7dc';ctx.fillRect(0,0,w,h);
-    if (basemap()==='satellite' && ortho.naturalWidth) {
-      ctx.drawImage(ortho,(-terrain.width/2-centre[0])/mpp+w/2,(-terrain.depth/2-centre[1])/mpp+h/2,terrain.width/mpp,terrain.depth/mpp);
+    const backdrop = basemap()==='elevation' ? elevation : basemap()==='satellite' && ortho.naturalWidth ? ortho : null;
+    if (backdrop) {
+      ctx.drawImage(backdrop,(-terrain.width/2-centre[0])/mpp+w/2,(-terrain.depth/2-centre[1])/mpp+h/2,terrain.width/mpp,terrain.depth/mpp);
     }
     if (visible.boundary) {ctx.strokeStyle=colours.boundary;ctx.stroke(path(model.boundary,true));}
     paths.clear();
     for(const lot of model.lots){
       const p=path(lot.ring,true);
-      if (visible.lots) { paths.set(lot.id,p);
-      ctx.fillStyle=lot.id===selected?highlight:phaseFill[lot.phase];ctx.fill(p);
+      if (visible.lots || visible.audit) { paths.set(lot.id,p);
+      ctx.fillStyle=lot.id===selected?highlight:visible.audit?areaColour(lot):phaseFill[lot.phase];ctx.fill(p);
       ctx.strokeStyle=phaseEdge[lot.phase];ctx.stroke(p); }
       if (visible.homes) {ctx.fillStyle='#fff7e9';ctx.fill(path(lot.home,true));}
     }
@@ -322,6 +362,20 @@ function flatView() {
       for (const node of network.nodes) {
         const [x,z]=node.at;
         ctx.beginPath();ctx.arc((x-centre[0])/mpp+w/2,(z-centre[1])/mpp+h/2,Math.max(2,(node.kind===2?4.4:2.6)/mpp),0,Math.PI*2);ctx.fill();
+      }
+    }
+    if (visible.controls) {
+      ctx.fillStyle=colours.controls;
+      for(const control of model.controls) {
+        const [x,z]=model.boundary[control.index]; ctx.beginPath();
+        ctx.arc((x-centre[0])/mpp+w/2,(z-centre[1])/mpp+h/2,Math.max(2,3.1/mpp),0,Math.PI*2);ctx.fill();
+      }
+    }
+    if (visible.phases) {
+      ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='white';ctx.lineWidth=4;ctx.strokeStyle='#203c35';
+      for(const {title,at:[x,z]} of phaseLabels) {
+        const px=(x-centre[0])/mpp+w/2,py=(z-centre[1])/mpp+h/2;
+        ctx.strokeText(title,px,py);ctx.fillText(title,px,py);
       }
     }
     if (visible.numbers) {

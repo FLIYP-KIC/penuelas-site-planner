@@ -16,14 +16,14 @@
 <aside aria-label="Site information">
 <nav aria-label="Map panels"><button data-panel="layers" aria-controls="layers" aria-pressed="true">Layers</button><button data-panel="overview" aria-controls="overview" aria-pressed="false">Overview</button><button data-panel="data" aria-controls="data" aria-pressed="false">Data</button></nav>
 <section class="panel" id="layers"><h2>Map layers</h2>
-<fieldset><legend>Basemap</legend><div class="base"><label><input name="base" type="radio" value="satellite" checked>Satellite</label><label><input name="base" type="radio" value="terrain">Terrain</label></div>
-<small>2018 aerial imagery · USDA / USGS The National Map</small></fieldset>
+<fieldset><legend>Basemap</legend><div class="base"><label><input name="base" type="radio" value="satellite" checked>Satellite</label><label><input name="base" type="radio" value="terrain">Terrain</label><label><input name="base" type="radio" value="elevation">Elevation</label></div>
+<small>2018 aerial imagery · USDA / USGS The National Map</small><small id="elevKey" hidden></small></fieldset>
 <div id="layerChoices"></div></section>
 <section class="panel" id="overview" hidden><h2>Project overview</h2><p>Urb. Sagrado Corazón II is a proposed two-phase residential development in Peñuelas, Puerto Rico.</p>
 <div class="phaseBox"><span><i class="p1"></i>Phase 1</span><b>27 homes</b><small>Lots 181–207</small></div>
 <div class="phaseBox"><span><i class="p2"></i>Phase 2</span><b>151 homes</b><small>Lots 1–151</small></div>
 <h3>Reading the plan</h3><p>The lot and street layout comes from sheet 3, aligned to the 2013 survey. House footprints show concept placements. The satellite basemap shows the land as photographed in 2018.</p>
-<h3>Drainage</h3><p>The drawings show one retention basin. Phase 2 drains through two other outfalls outside that basin.</p><p class="note">Locations and grading estimates are for planning. Field verification is still required.</p></section>
+<h3>Drainage</h3><p>The drawings show one retention basin. Phase 2 drains through two other outfalls outside that basin.</p><h3>Permits and readiness</h3><p>As of the November 19, 2026 document review, current verification was still open for the construction permit, Phase 1 PUI, Phase 2 prerequisites, agency endorsements and the approved lot count. The 178 homes shown are the proposed layout.</p><p class="note">Locations and grading estimates are for planning. Field verification is still required.</p></section>
 <section class="panel" id="data" hidden><h2>Planning data</h2><div id="tables"></div></section></aside></main>
 <footer><span>Concept site plan · 2013 boundary survey and design sheets · USGS 3DEP terrain</span><span id="gesture">Drag to rotate · scroll or pinch to zoom</span></footer>
 <img id="ortho" alt="" hidden src="data:image/jpeg;base64,@@ORTHO@@">

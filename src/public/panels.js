@@ -9,7 +9,10 @@ for (const button of document.querySelectorAll('nav [data-panel]')) {
     }
   });
 }
-for (const radio of document.querySelectorAll('input[name="base"]')) radio.onchange = display.draw;
+for (const radio of document.querySelectorAll('input[name="base"]')) radio.onchange = () => {
+  document.getElementById('elevKey').hidden = basemap() !== 'elevation';
+  display.draw();
+};
 const layerChoices = document.getElementById('layerChoices');
 for (const title of new Set(layers.map(([group]) => group))) {
   const field = document.createElement('fieldset'), legend = document.createElement('legend');
@@ -23,6 +26,11 @@ for (const title of new Set(layers.map(([group]) => group))) {
     input.type = 'checkbox'; input.checked = initial; input.id = 'layer-' + id;
     input.onchange = () => {visible[id] = input.checked; display.draw();};
     label.append(input,mark,document.createTextNode(name)); field.append(label);
+  }
+  if (title === 'Survey') {
+    const key = document.createElement('small');
+    key.textContent = 'Lot area agreement compares the outline with the drawing reference. Green is within 1%, amber is outside.';
+    field.append(key);
   }
   layerChoices.append(field);
 }
@@ -69,3 +77,7 @@ table(lots,'Lots and homes',['Lot','Phase','Street','Traced (m²)','Reference (m
 const grade = section('Grading and earthwork','Planning estimates use design pad elevations and existing USGS terrain. Cut and fill are approximate lot quantities.');
 table(grade,'Grading by lot',['Lot','Pad (m)','Ground (m)','Cut (m³)','Fill (m³)'],
   model.lots.map(l=>[l.id,fmt(l.pad,2),fmt(l.existing,2),fmt(l.cut),fmt(l.fill)]));
+
+const survey = section('Survey alignment','Sheet 3 matches seven survey corners used for the fit and 49 independent document checks. Seven southern corners could not be located on sheet 3. Agreement between drawings measures alignment on paper.');
+table(survey,'Control points',['Survey point','Role','Residual (m)'],
+  model.controls.map(c=>[c.point,c.fit?'Fit':'Check',fmt(c.residual,3)]));

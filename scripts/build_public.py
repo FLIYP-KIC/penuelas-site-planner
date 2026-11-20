@@ -97,6 +97,16 @@ def build():
                          read_data('bnd.json'), read_data('meta.json'), (ROOT / DEM).read_bytes(),
                          read_data('aligned_earthwork.json'), engineering_data('sewer'),
                          engineering_data('storm'), engineering_data('water'))
+    survey = json.loads((ROOT / 'survey-boundary.json').read_text(encoding='utf-8'))
+    registration = read_data('registered_candidates.json')['registration']
+    # The boundary geometry is rounded for the viewer. Match the original survey by position.
+    boundary = read_data('bnd.json')
+    index = {(p['lat'], p['lon']): i for i, p in enumerate(boundary)}
+    by_number = {p['pt']: index[(p['lat'], p['lon'])] for p in survey}
+    model['controls'] = [{'point': c['survey_point'], 'index': by_number[c['survey_point']],
+                          'fit': int(c['role'] == 'fit'), 'residual': round(c['residual_m'], 3)}
+                         for c in registration['controls']]
+    model['terrain']['base'] = read_data('meta.json')['emin']
     parts = {'STYLES': (view / 'map.css').read_text(encoding='utf-8'),
              'MODEL': json.dumps(model, allow_nan=False, separators=(',', ':')).replace('<', '\\u003c'),
              'ORTHO': base64.b64encode((ROOT / 'assets/public/penuelas-ortho.jpg').read_bytes()).decode('ascii'),

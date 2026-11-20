@@ -30,3 +30,7 @@ table{border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;
 th,td{padding:5px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #d6ded5}th{background:#e6ede3;position:sticky;top:0}th:first-child,td:first-child{text-align:left}
 @media(max-width:800px){.workspace{grid-template-columns:minmax(0,1fr) 255px}.panel{padding:15px 12px}.toolbar{padding:10px 14px}nav{padding:5px}nav button{padding:4px}}
 @media(max-width:650px){.workspace{display:flex;flex-direction:column}.panel{max-height:none;padding:16px}.toolbar{padding:9px 14px}#map{min-height:315px;height:51svh;max-height:540px;flex:auto}aside{border:0;border-top:1px solid #bdcabd}nav{padding:5px 10px}.panel label{min-height:37px}#detail{min-height:20px}.panel h2{font-size:25px}}
+
+.base{gap:4px;flex-wrap:wrap}.base label{padding:4px;flex:1 0 auto;font-size:13px}
+#elevKey::before{content:'';display:block;height:6px;border-radius:2px;margin:5px 0;background:linear-gradient(90deg,#2f6477,#7caa7e,#e3ce88,#995f4e)}
+@media(max-width:430px){header{gap:7px}h1{font-size:clamp(23px,6.1vw,26px)}.project span{white-space:nowrap;font-size:11px}}
