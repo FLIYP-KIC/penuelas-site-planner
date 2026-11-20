@@ -18,6 +18,9 @@ byId('toggleLayers').onclick=function(){
   const closed=byId('layers').classList.toggle('layersClosed');
   this.textContent=closed?'Show layers':'Hide layers';this.setAttribute('aria-expanded',String(!closed));
 };
+if(matchMedia('(max-width: 550px)').matches) {
+  byId('togglePanel').click();byId('toggleLayers').click();
+}
 const elevationButton=document.querySelector('[data-v="utilities"]');
 function changeSurface(action){
   terrainState=nextTerrainState(terrainState,action);
@@ -73,11 +76,21 @@ for(const title of new Set(layers.map(([group])=>group))){
     if(category!==title)continue;
     layerInput(group,id,name,initial,category==='Streets & utilities'?colour:null,legends[id],function(){
       visible[id]=this.checked;
+      if(['park','play','basin'].includes(id)){
+        const states=['park','play','basin'].map(key=>visible[key]), master=byId('layer-areas');
+        master.checked=states.every(Boolean);master.indeterminate=!master.checked&&states.some(Boolean);
+      }
       if(id==='homes')byId('hme').setAttribute('aria-pressed',String(this.checked));
       display.draw();
     });
   }
   if(title==='Buildings & context')layerInput(group,'elevation','Terrain elevation',false,null,null,()=>changeSurface('elevation'));
+  if(title==='Streets & utilities'){
+    layerInput(group,'areas','Park / retention',false,'#78dac6','Park, play area and retention basin outlines from sheet 3.',function(){
+      for(const id of ['park','play','basin']) {visible[id]=this.checked;byId('layer-'+id).checked=this.checked;}
+      display.draw();
+    });
+  }
   layerChoices.append(group);
 }
 byId('hme').onclick=()=>byId('layer-homes').click();

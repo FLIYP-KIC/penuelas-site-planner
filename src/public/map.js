@@ -71,6 +71,7 @@ function selectLot(id) {
   card.style.display = lot ? 'block' : 'none';
   detail.replaceChildren();
   if (lot) {
+    if(matchMedia('(max-width: 550px)').matches && !document.body.classList.contains('panelClosed') && !byId('overview').hidden)byId('togglePanel').click();
     const eyebrow = document.createElement('div'), heading = document.createElement('h3');
     eyebrow.className='eyebrow';eyebrow.textContent='DRAWING-ALIGNED CANDIDATE · PHASE '+lot.phase;
     heading.textContent='Lot '+lot.id+(model.streetNames[lot.street]?' / '+model.streetNames[lot.street]:'');
@@ -138,7 +139,7 @@ function webglView(renderer) {
   map.append(renderer.domElement);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xdce7dc);
+  scene.background = new THREE.Color(0x0b0e11);
   const ground = new THREE.BufferGeometry();
   const pos = [], col = [], uv = [], faces = [];
   const groups = Object.fromEntries(layers.map(([,id]) => [id, new THREE.Group()]));
@@ -198,7 +199,7 @@ function webglView(renderer) {
   }
   line(groups.boundary, model.boundary, colours.boundary, true, 2.2);
   // Tessellate symbolic line widths so long runs follow the terrain.
-  function ribbons(group, paths, colour, halfWidth, lift) {
+  function ribbons(group, paths, colour, halfWidth, lift, opacity=1) {
     const vertices = [], indices = [];
     for (const path of paths) {
       for (let i = 1; i < path.length; i++) {
@@ -216,9 +217,10 @@ function webglView(renderer) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
     geometry.setIndex(indices);
-    group.add(new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:colour,side:THREE.DoubleSide})));
+    group.add(new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:colour,side:THREE.DoubleSide,transparent:opacity<1,opacity,depthWrite:opacity===1})));
   }
-  ribbons(groups.streets, model.streets, colours.streets, 2, 1.3);
+  ribbons(groups.streets,model.streets,'#b7a586',2.4,1.3,.62);
+  for(const street of model.streets)line(groups.streets,street,colours.streets,false,1.8);
   for (const [id, ring] of Object.entries(model.areas)) {
     ribbons(groups[id], [[...ring, ring[0]]], colours[id], 1.8, 2.3);
   }
@@ -253,8 +255,17 @@ function webglView(renderer) {
   }
   for (const phase of phaseLabels) mapLabel(phase.title,phase.at,54,groups.phases);
   const tiles = [];
-  const walls = new THREE.MeshLambertMaterial({color:0xe0e5e6, side:THREE.DoubleSide});
-  const roof = new THREE.MeshLambertMaterial({color:0xaab2b9, side:THREE.DoubleSide});
+  // Same Kahlua roof, body, carport and posts as the main survey-aligned view.
+  // Each public envelope starts at the front-right corner and runs toward the rear.
+  const house = new THREE.Group();
+  function box(w,h,d,colour,x,y,z) {
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:colour}));
+    mesh.position.set(x,y,z);house.add(mesh);
+  }
+  box(7.70,2.75,10.52,0xf3ede2,0,1.55,3.05);
+  box(8.14,.28,10.96,0x707578,0,3.06,3.05);
+  box(5.91,.22,6.50,0x8f9599,0,2.62,-5.26);
+  for(const x of [-2.65,2.65])for(const z of [-8.21,-2.31])box(.18,2.45,.18,0x595d60,x,1.40,z);
   for (const lot of model.lots) {
     const ring = lot.ring.slice();
     if (ring.length > 1 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1]) ring.pop();
@@ -270,24 +281,14 @@ function webglView(renderer) {
     line(groups.lots,ring,phaseEdge[lot.phase],true,1.8);
     if (lot.home.length < 4) continue;
     const corners = lot.home.slice(0,4);
-    const top = Math.max(...corners.map(([x,z])=>heightAt(x,z))) + 4.8;
-    const points = corners.flatMap(([x,z]) => [x,heightAt(x,z)+.6,z]);
-    for (const [x,z] of corners) points.push(x,top,z);
-    const building = new THREE.BufferGeometry();
-    building.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
-    const idx = [];
-    for (let i=0; i<4; i++) {
-      const next=(i+1)%4;
-      idx.push(i,i+4,next,next,i+4,next+4);
-    }
-    building.setIndex(idx.concat([4,5,6,4,6,7]));
-    building.addGroup(0,24,0);
-    building.addGroup(24,6,1);
-    building.computeVertexNormals();
-    groups.homes.add(new THREE.Mesh(building,[walls,roof]));
+    const [x,z]=[0,1].map(axis=>corners.reduce((sum,p)=>sum+p[axis],0)/4);
+    const placed=house.clone();
+    placed.position.set(x,Math.max(heightAt(x,z),...corners.map(p=>heightAt(...p)))+3.2,z);
+    placed.rotation.y=Math.atan2(corners[1][0]-corners[0][0],corners[1][1]-corners[0][1]);
+    groups.homes.add(placed);
   }
 
-  const camera = new THREE.PerspectiveCamera(43,1,.5,6000);
+  const camera = new THREE.PerspectiveCamera(55,1,1,8000);
   const plan = new THREE.OrthographicCamera(-1,1,1,-1,1,10000);
   plan.up.set(0,0,-1);
   const orbit = new THREE.OrbitControls(camera,renderer.domElement);
@@ -336,9 +337,8 @@ function webglView(renderer) {
     renderer.setSize(width,height,false);
     camera.aspect=aspect;camera.updateProjectionMatrix();
     target.y=heightAt(...centre)*Number(byId('ex').value);
-    const distance=planFitDistance(bounds,aspect,camera.fov,.07);
-    orbit.target.copy(target);
-    camera.position.copy(target).add(new THREE.Vector3(0,.92,.4).normalize().multiplyScalar(distance));
+    orbit.target.set(80,0,-60);
+    camera.position.set(80,950,360);
     if(mode==='entrance'){camera.position.set(240,Math.max(40,heightAt(240,760)*scene.scale.y+6),760);orbit.target.set(60,45,-260);}
     if(mode==='street'){camera.position.set(216.7,heightAt(216.7,-33.8)*scene.scale.y+4,-33.8);orbit.target.set(190.7,heightAt(190.7,-443.8)*scene.scale.y+7,-443.8);}
     orbit.update();
