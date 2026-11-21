@@ -243,9 +243,26 @@ restoreAlignedPreview.onclick = () => {
  changePreview();
  document.getElementById('ovl').focus();
 };
+document.getElementById('openElectricalData').onclick = () => {
+ if(document.body.classList.contains('panelClosed')) document.getElementById('togglePanel').click();
+ const layers=document.getElementById('layers');
+ if(matchMedia(COMPACT_LAYOUT_QUERY).matches&&!layers.classList.contains('layersClosed')) document.getElementById('toggleLayers').click();
+ document.getElementById('tabData').click();
+ const details=document.getElementById('electricalData');
+ details.open=true;
+ const heading=details.querySelector('summary');
+ heading.focus({preventScroll:true});
+ heading.scrollIntoView({block:'start'});
+};
 previewSwitch.addEventListener('change',changePreview);
 document.addEventListener('change',syncCandidateLots);
 ['tabSite','tabMoney','tabData'].forEach(id=>document.getElementById(id).addEventListener('click',()=>document.body.classList.toggle('dataOrMoney',id!=='tabSite')));
+// The review link opens both electrical systems in a north-up plan view.
+if(location.hash==='#electrical'){
+ document.getElementById('reviewPrimaryPower').checked=true;
+ document.getElementById('reviewSecondaryPower').checked=true;
+ setPlanMode(true);
+}
 changePreview();
 layerHomes = true;
 document.getElementById('layHomes').checked = true;

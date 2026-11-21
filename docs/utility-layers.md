@@ -177,7 +177,7 @@ The layer is the planned network as drawn, at the ground surface, not at pipe de
 
 ## Electrical distribution on sheets 26 and 27
 
-The September 2013 electrical design separates the overhead distribution on ES101 (sheet 26) from the underground distribution on ES102 (sheet 27). ES103 (sheet 28) defines the symbols. ES104 (sheet 29) gives the one-line diagram for checking pole labels. In the main viewer, open **Map layers → Streets & utilities** and turn on either electrical layer. The Data tab links to all four sheets.
+The September 2013 electrical design separates the overhead distribution on ES101 (sheet 26) from the underground distribution on ES102 (sheet 27). ES103 (sheet 28) defines the symbols. ES104 (sheet 29) gives the one-line diagram for checking pole labels. In the main viewer, open **Map layers → Streets & utilities** and turn on either electrical layer. Select **Electrical details** below the enabled layers to open their Data tables and all four source sheets. A viewer link ending in `#electrical` opens the north-up plan with both electrical layers on.
 
 | Map feature | Drawing evidence | Coverage |
 |---|---|---|

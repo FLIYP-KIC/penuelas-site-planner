@@ -64,6 +64,7 @@ function syncReviewLayers(){
  infraGroups.storm.visible=document.getElementById('reviewStorm').checked;
  infraGroups.primaryPower.visible=document.getElementById('reviewPrimaryPower').checked;
  infraGroups.secondaryPower.visible=document.getElementById('reviewSecondaryPower').checked;
+ document.getElementById('openElectricalData').hidden=!document.getElementById('reviewRegistered').checked||!(infraGroups.primaryPower.visible||infraGroups.secondaryPower.visible);
  infraGroups.area.visible=document.getElementById('reviewAreas').checked;
  pinGroup.visible=document.getElementById('reviewPins').checked;
  const audit=document.getElementById('reviewAudit').checked;
