@@ -104,7 +104,7 @@ body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height
 #alignedPlanControls { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 #alignedPlanOpacity { flex: 1; min-width: 0; }
 /* Where the panel is narrow, the run tables scroll sideways in their box rather than overlapping their columns. */
-.stormRuns{min-width:194px}.sewerRuns{min-width:220px}
+.stormRuns{min-width:194px}.sewerRuns{min-width:220px}.electricalRuns{min-width:200px}
 /* Map layers: grouped, with each layer's legend shown only while the layer is on. */
 .layerGroup{margin-top:8px}
 .layerGroupTitle{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#a1c8bb;margin:2px 0}

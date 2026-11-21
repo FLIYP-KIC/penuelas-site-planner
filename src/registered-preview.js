@@ -128,7 +128,7 @@ function syncCandidateLots(){
 seatCandidateLots();exEl.addEventListener('input',()=>{seatCandidateLots();syncCandidateLots();});
 controls.addEventListener('change',syncCandidateLots);
 const priorApplyVis=applyVis;applyVis=function(){priorApplyVis();syncCandidateLots();};window.__applyVis=applyVis;
-window.displayedInfrastructure=()=>previewEnabled()?REGISTERED_PLAN.features.filter(f=>f.kind!=='sewer').concat(sewerFeatures(SEWER_NETWORK),stormFeatures(STORM_NETWORK)):PLANINFRA.features;
+window.displayedInfrastructure=()=>previewEnabled()?REGISTERED_PLAN.features.filter(f=>f.kind!=='sewer').concat(sewerFeatures(SEWER_NETWORK),stormFeatures(STORM_NETWORK),electricalFeatures(ELECTRICAL_NETWORK)):PLANINFRA.features;
 window.findDisplayedLot=(lon,lat)=>previewEnabled()?lotByNumber.get(candidatePolygons.find(c=>inPoly(lon,lat,c.points))?.lot):LOTS[LOTSP.findIndex(p=>inPoly(lon,lat,p))];
 window.displayedLotScreeningNote=L=>previewEnabled()?lotEarthworkReadout(ALIGNED_EARTHWORK,L.lot):' · Pad EL. '+L.pad.toFixed(2)+' m · Cut ≈ '+L.cut.toLocaleString()+' m³ · Fill ≈ '+L.fill.toLocaleString()+' m³';
 window.displayedHitReadout=(message,L,elevation)=>previewEnabled()&&L?`Lot ${L.lot} · Recovered ${candidateByLot.get(L.lot).registered_area_m2.toFixed(2)} m² · Elev. ${elevation.toFixed(1)} m`:message;
@@ -150,8 +150,8 @@ showLotCard=function(L){
    ? `<details><summary>Printed length to confirm</summary>${openEdges.map(note=>`<p class="noteText">${note.note}</p>`).join('')}</details>`
    : '');
  const edgeNote=c.flags.includes('parcel_edge_review')?`<p class="flag">Parcel edge review: ${c.outside_parcel_m2.toFixed(2)} m² falls outside the transcribed survey boundary. No clipping applied.</p>`:'';
- card.innerHTML=`<button class="x" id="closeLot" aria-label="Close lot">×</button><div class="eyebrow">DRAWING-ALIGNED CANDIDATE · PHASE ${c.phase}</div><h3>Lot ${L.lot} / Block ${L.block}</h3><div class="lotStats"><div>${printedBasis?'Printed dimensions':'Plan table'}<strong>${c.reference_area_m2.toLocaleString()} m²</strong></div><div>Recovered shape<strong>${c.registered_area_m2.toLocaleString()} m²</strong></div></div><p class="${c.flags.length?'flag':'noteText'}">${c.area_difference_pct>0?'+':''}${c.area_difference_pct.toFixed(2)}% area difference. ${areaNote}</p>${edgeNote}${evidenceNote}${homeEconomicsHtml(HOME_ECONOMICS,L.lot,L.phase,mv('m_price'+L.phase))}<p class="noteText">Recovered from sheet 3 and aligned to sheet 2 survey coordinates. Field position is not independently verified.</p><p class="noteText">${homeNote}</p>${lotEarthworkCard(ALIGNED_EARTHWORK,L.lot)}<p class="noteText">${lotSheet4Note(ALIGNED_SHEET4,L.lot)}</p><button id="lotSource">Open lotification sheet</button>`;
- card.style.display='block';document.getElementById('closeLot').onclick=()=>{card.style.display='none';window.selectedLotForCard=null;syncCandidateLots();};document.getElementById('lotSource').onclick=()=>openSheet(3);syncCandidateLots();
+ card.innerHTML=`<button class="x" id="closeLot" aria-label="Close lot">×</button><div class="eyebrow">DRAWING-ALIGNED CANDIDATE · PHASE ${c.phase}</div><h3>Lot ${L.lot} / Block ${L.block}</h3><div class="lotStats"><div>${printedBasis?'Printed dimensions':'Plan table'}<strong>${c.reference_area_m2.toLocaleString()} m²</strong></div><div>Recovered shape<strong>${c.registered_area_m2.toLocaleString()} m²</strong></div></div><p class="${c.flags.length?'flag':'noteText'}">${c.area_difference_pct>0?'+':''}${c.area_difference_pct.toFixed(2)}% area difference. ${areaNote}</p>${edgeNote}${evidenceNote}${homeEconomicsHtml(HOME_ECONOMICS,L.lot,L.phase,mv('m_price'+L.phase))}<p class="noteText">Recovered from sheet 3 and aligned to sheet 2 survey coordinates. Field position is not independently verified.</p><p class="noteText">${homeNote}</p>${lotEarthworkCard(ALIGNED_EARTHWORK,L.lot)}<p class="noteText">${lotSheet4Note(ALIGNED_SHEET4,L.lot)}</p>${electricalLotHtml(ELECTRICAL_NETWORK,L.lot)}<button id="lotSource">Open lotification sheet</button>`;
+ card.style.display='block';document.getElementById('closeLot').onclick=()=>{card.style.display='none';window.selectedLotForCard=null;syncCandidateLots();};document.getElementById('lotSource').onclick=()=>openSheet(3);document.getElementById('lotElectricalSource')?.addEventListener('click',()=>openSheet(27));syncCandidateLots();
 };
 select.onchange=()=>{
  const L=lotByNumber.get(Number(select.value));if(!L)return;showLotCard(L);
@@ -180,6 +180,10 @@ function changePreview(){
    : 'Original layout shown. Home positions and grading use the earlier lot traces.';
  restoreAlignedPreview.hidden = enabled;
  const carsToggle=document.getElementById('layCars');carsToggle.disabled=enabled;carsToggle.title=enabled?'Cars belong to the inherited layout.':'';
+ for(const id of ['reviewPrimaryPower','reviewSecondaryPower']){
+   const toggle=document.getElementById(id);toggle.disabled=!enabled;
+   toggle.title=enabled?'':'Electrical linework is registered to the survey-aligned view.';
+ }
  const stormToggle=document.getElementById('reviewStorm');stormToggle.disabled=!enabled;stormToggle.title=enabled?'':'Storm drainage is read for the survey-aligned view only.';
  if (enabled) {
    layerCars = false;
@@ -192,8 +196,8 @@ function changePreview(){
  document.getElementById('auditLegend').textContent=enabled?'Amber: area or parcel-edge review. Area discrepancy colors agreeing candidates green. Document alignment is not field verification.':legacyAuditLegend;
  const sources=document.getElementById('sourcesBox');
  runTableObserver.disconnect();
- sources.innerHTML=enabled?previewDataPanel()+sewerDataHtml(SEWER_NETWORK)+stormDataHtml(STORM_NETWORK):legacySourcesHTML;
- sources.querySelectorAll('.sewerRuns, .stormRuns').forEach(table=>runTableObserver.observe(table.parentElement));
+ sources.innerHTML=enabled?previewDataPanel()+sewerDataHtml(SEWER_NETWORK)+stormDataHtml(STORM_NETWORK)+electricalDataHtml(ELECTRICAL_NETWORK):legacySourcesHTML;
+ sources.querySelectorAll('.sewerRuns, .stormRuns, .electricalRuns').forEach(table=>runTableObserver.observe(table.parentElement));
  sources.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(Number(b.dataset.sheet)));
  select.querySelectorAll('option').forEach(o=>{const L=lotByNumber.get(Number(o.value));if(L)o.textContent=`Lot ${L.lot} · ${L.block}${(enabled?candidateByLot.get(L.lot).flags.length:isAreaFlagged(L.lot))?' · review':''}`;});
  updateTerrainSurface();

@@ -3,6 +3,7 @@ const PLANINFRA=@@FILE:src/data/planinfra.json@@;
 const PLAN_SHEETS=@@FILE:src/data/plan_sheets.json@@;
 const AUDITED_LOTS=@@FILE:src/data/audited_lots.json@@;
 const SEWER_NETWORK=@@FILE:scripts/data/sewer-network.json@@;
+const ELECTRICAL_NETWORK=@@FILE:scripts/data/electrical-network.json@@;
 const STORM_NETWORK=@@FILE:scripts/data/storm-network.json@@;
 const HOME_ECONOMICS=@@FILE:scripts/data/home-economics.json@@;
 const byAudit=new Map(AUDITED_LOTS.map(l=>[l.lot,l]));
@@ -25,7 +26,7 @@ function lotOpacity(isOutline,dim,audit,selected){
  if(dim)return LOT_OPACITY.fillDimmed;
  return selected?LOT_OPACITY.fillSelected:audit?LOT_OPACITY.fillAudit:LOT_OPACITY.fill;
 }
-const infraGroups={street:new THREE.Group(),sewer:new THREE.Group(),storm:new THREE.Group(),area:new THREE.Group()};
+const infraGroups={street:new THREE.Group(),sewer:new THREE.Group(),storm:new THREE.Group(),primaryPower:new THREE.Group(),secondaryPower:new THREE.Group(),area:new THREE.Group()};
 Object.values(infraGroups).forEach(g=>scene.add(g));
 function terrainPoint(lat,lon,lift){const xz=lonLatToXZ(lon,lat);return new THREE.Vector3(xz[0],(elevAt(lon,lat)-EMIN)*exVal()+lift,xz[1]);}
 function drawInfrastructure(){
@@ -61,6 +62,8 @@ function syncReviewLayers(){
  infraGroups.street.visible=document.getElementById('reviewRoads').checked;
  infraGroups.sewer.visible=document.getElementById('reviewSewer').checked;
  infraGroups.storm.visible=document.getElementById('reviewStorm').checked;
+ infraGroups.primaryPower.visible=document.getElementById('reviewPrimaryPower').checked;
+ infraGroups.secondaryPower.visible=document.getElementById('reviewSecondaryPower').checked;
  infraGroups.area.visible=document.getElementById('reviewAreas').checked;
  pinGroup.visible=document.getElementById('reviewPins').checked;
  const audit=document.getElementById('reviewAudit').checked;
@@ -83,7 +86,7 @@ function updateLotLabels(){
  });
 }
 controls.addEventListener('change',updateLotLabels);
-['reviewRoads','reviewSewer','reviewStorm','reviewAreas','reviewPins','reviewAudit','reviewNumbers'].forEach(id=>document.getElementById(id).onchange=syncReviewLayers);
+['reviewRoads','reviewSewer','reviewStorm','reviewPrimaryPower','reviewSecondaryPower','reviewAreas','reviewPins','reviewAudit','reviewNumbers'].forEach(id=>document.getElementById(id).onchange=syncReviewLayers);
 const originalApplyVis=applyVis;applyVis=function(){originalApplyVis();syncReviewLayers();};window.__applyVis=applyVis;
 const originalShowLot=showLotCard;
 showLotCard=function(L){
