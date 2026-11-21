@@ -8,12 +8,12 @@ Anita endorsed the lot profiles and utility work, can supply updated pricing or 
 
 | Expansion step | Extends original roadmap step | First result to review |
 | --- | --- | --- |
-| 1. House-to-street profiles | 2 · Home placement and grading | Two Calle 4 lot sheets with ground, pad and driveway in side view |
-| 2. Easements and utilities by lot | 3 · Infrastructure | Sheet 30 over the pilot lots and a service record with drawing references |
-| 3. Phase 2 contractor pricing | 3 and 4 · Quantities and costs | A bid sheet and a comparison using prices Anita selects |
-| 4. Permits, batches and funding | 4 · Permit and financing evidence | A monthly private schedule showing what a delay changes |
-| 5. Detailed Kahlua home | 2 and 5 · Home fit and presentation | One full-scale house that Anita can check against the drawings |
-| 6. Public tour and lot links | 5 · Presentation | A bilingual tour and a link that opens the same lot on a phone or laptop |
+| [1. House-to-street profiles](#1-house-to-street-profiles-on-calle-4) | 2 · Home placement and grading | Two Calle 4 lot sheets with ground, pad and driveway in side view |
+| [2. Easements and utilities by lot](#2-electrical-easements-and-utility-service-by-lot) | 3 · Infrastructure | Sheet 30 over the pilot lots and a service record with drawing references |
+| [3. Phase 2 contractor pricing](#3-a-contractor-pricing-package-for-phase-2) | 3 and 4 · Quantities and costs | A bid sheet and a comparison using prices Anita selects |
+| [4. Permits, batches and funding](#4-permits-construction-batches-and-monthly-funding) | 4 · Permit and financing evidence | A monthly private schedule showing what a delay changes |
+| [5. Detailed Kahlua home](#5-a-detailed-kahlua-home-from-blender-or-unreal) | 2 and 5 · Home fit and presentation | One full-scale house that Anita can check against the drawings |
+| [6. Public tour and lot links](#6-a-bilingual-public-tour-and-direct-lot-links) | 5 · Presentation | A bilingual tour and a link that opens the same lot on a phone or laptop |
 
 ## 1. House-to-street profiles on Calle 4
 
@@ -32,7 +32,7 @@ Both driveways clear a 3.0 m lane in plan. Lot 53 also has a printed boundary le
 2. Plot the two surfaces on labelled axes. Show a driveway slope only where the endpoint elevations and horizontal distance support it. Show a gap and a specific field question where a street or curb elevation is missing. Keep the owner's 3.5 m front allowance identified as a planning assumption.
 3. Add a printable lot sheet with a north-up map, section line, profile, drawing references, and space for the actual curb and pad readings, date and reviewer.
 
-**Acceptance.** Selecting 53 or 54 highlights the same section on the map, in the chart and in print. The displayed cut agrees with the lot record after rounding. A missing endpoint yields a question rather than a numeric slope. Once the two sheets are useful in review, extend the section generator to other streets with supported profiles and label coverage for the rest.
+**Acceptance.** Selecting 53 or 54 highlights the same section on the map, in the chart and in print. The displayed cut agrees with the lot record after rounding. If the curb elevation is missing, the slope field reads “Street elevation needed” and links to the relevant sheet. Once the two sheets are useful in review, extend the section generator to other streets with supported profiles and label coverage for the rest.
 
 ## 2. Electrical easements and utility service by lot
 
@@ -56,6 +56,56 @@ The November project estimate applies rates from the 27-home site workbook to qu
 | Earthwork and hauling | The sheet 4 lot model puts Phase 2 at about 69,519 m³ net cut and Phase 1 at about 9,786 m³ net fill | Price excavation, placement, hauling and disposal with units. Evaluate reuse against timing, material suitability and compaction. Net cut alone does not establish haul quantities. |
 | Shared water approach | Sheet 18 measures 112.7 m outside the western main takeoff | Show one shared amount with the tapping scope and phase allocation open until decided. |
 
-Prepare a quantity sheet with source, unit, quantity, unit rate, inclusions and extended amount. Give contractors space to identify omissions and bundled work. Record a missing price as **unpriced**. Show the two Phase 2 storm outfalls on the bid plan and carry the detention question to the engineer. Sheet 12 routes Phase 1 runoff to the retention basin shown on the plan. [Storm drainage review](utility-layers.md#6-where-the-storm-water-goes)
+Prepare a quantity sheet with source, unit, quantity, unit rate, inclusions and extended amount. Give contractors space to identify omissions and bundled work. Record a missing price as **unpriced**. When an update covers house construction, record it in the separate per-home model. [Per-home reconciliation](financing-reconciliation.md)
+
+Show the two Phase 2 storm outfalls on the bid plan and carry the detention question to the engineer. Sheet 12 routes Phase 1 runoff to the retention basin shown on the plan. [Storm drainage review](utility-layers.md#6-where-the-storm-water-goes)
 
 **Acceptance.** Deliver a private bid sheet and a side-by-side estimate. Reproduce the published baseline, apply Anita's designated prices to the same quantities, then list quantity changes separately. Every revised amount traces to a price and a unit. Bundled excavation and shared items are counted once. Unpriced work remains visible beside the total.
+
+## 4. Permits, construction batches and monthly funding
+
+Build a private calendar that answers “What is scheduled this month, what evidence are we waiting for, and how would a delay affect funding?” Start from the reconciled monthly workbooks and the existing permit register. Keep the adopted bank model and the draft joint venture in separate scenarios. [Financing reconciliation](financing-reconciliation.md) · [Permit readiness](permit-readiness.md)
+
+1. Give each milestone a phase or batch, planned month, prerequisite, person following up, and supporting document. Record actual dates only with their source. Where the workbook gives a count of starts or closings, show that count. Individual homes can be assigned when the team identifies the lots in a batch.
+2. Test the calendar against two real timing questions. The April 2025 permit memo gives June 22, 2027 as the Phase 1 incidental permit expiry, while the workbook schedules construction through October. The Phase 2 workbook schedules a January 2027 start. Its evidence list includes the 151-lot permit payment, workers’ compensation policy, incidental permit, tree inventory/mitigation and traffic study or written waiver. Keep historical statements, owner reports and dated verification distinguishable. [Historical permit memo](../source-docs/permit-summary.pdf) · [Engineer’s letter](../source-docs/engineer-letter.pdf)
+3. Start with the original monthly draws and closings. Add a scenario that shifts one batch by a month and recalculates the affected draws, closing receipts, interest and remaining balance. Show when the bank loan peaks, when developer funding peaks in the JV case, and which milestone moved. Keep the adopted baseline available for comparison.
+
+**Acceptance.** At the adopted settings each phase reproduces its reconciled month-end loan balances to the cent. As a separate check, the draft 27-home JV uses three batches of nine. The workbook’s three-month build gives peak developer funding of **$2,520,000 in May 2027**. The proposal’s four-month build gives **$2,685,000 in June 2027**, a **$165,000** difference in that scenario. An outstanding permit has a visible follow-up even when the calendar shows a planned start. [JV sources and timing reconciliation](jv-proposal-intake.md)
+
+## 5. A detailed Kahlua home from Blender or Unreal
+
+Anita can start modelling one house while the Calle 4 work proceeds. The first useful review is a front view and an overhead view of that house on a real lot. The native Blender or Unreal project can stay with the model author. The viewer needs a lightweight export it can place repeatedly.
+
+**Drawing basis.** Both archived Kahlua PDFs contain six pages with title blocks numbered **2 through 7**. Start with the visible floor plan, elevations and roof dimensions. Note which revision you used and identify sheet 1 if it becomes available. Record enclosed floor area, covered carport area and gross area separately. The model approval describes reinforced concrete and block. Identify a TIPS version as proposed while its approval is outstanding. [Kahlua drawings](../inputs/Plano_-_Casa_Modelo_Kahlua.pdf) · [February 2023 drawing file](../source-docs/originals/Penuelas_plans/PLANO%20-%202023.02.08%20MODELO%20KAHLUA%20ACTUALIZADO.pdf) · [Model approval](../source-docs/kahlua-approval.pdf)
+
+| Handoff from Anita or the model author | How to use it |
+| --- | --- |
+| An initial exterior with the entrance, roof overhang, carport slab and columns, doors and windows | Check silhouette and frontage early. Use the floor plan to orient the entry and carport before spending time on finish materials. |
+| One self-contained GLB with compact materials and any textures embedded | Import the same asset from either authoring tool. Include one known drawing dimension in metres for checking export scale. |
+| A marked front view and plan view showing the carport side, floor level and model origin | Align the floor plane and reference point with the saved placement. In the viewer’s local frame the carport faces toward negative Z before the lot rotation is applied. |
+| The drawing revision, measured outside width and length including overhangs, and any assumed finishes | Compare the export with the current **8.14 × 17.04 m** placement envelope. Resolve dimensional differences against the drawings before repeating the asset across the site. |
+
+**Integration order.** Use a simple first export to check scale and orientation on a Phase 1 lot and on the turned home on lot 53. Add exterior finishes and a floor-plan view for the selected home. Use shared geometry and materials for the wider aerial view. If the source justifies a changed envelope, rerun placement, driveway and earthwork checks for affected lots. Keep the model’s display height distinct from the design pad value in the lot profile. [Home placement method](aligned-home-review.md) · [Blender GLB export](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) · [Unreal GLB export](https://dev.epicgames.com/documentation/en-us/unreal-engine/exporting-unreal-engine-content-to-gltf)
+
+**Acceptance.** Anita can compare the floor plan, front elevation and street-level view of the same house. A known length measures correctly in the browser, the carport faces the saved driveway, and the 30° rotation applies once on lot 53. Check all 178 placements, phase filters and the Homes switch. Record GLB size, time to first usable view and frame rate during the same orbit on a laptop and a phone, comparing each device with its current viewer baseline. Use the lightweight model for distant houses if the detailed version slows navigation.
+
+## 6. A bilingual public tour and direct lot links
+
+A visitor should be able to send someone a specific lot, open it in English or Spanish, and understand where it sits in the development. Build on the existing public site's camera, layer controls and printable summary. Review the physical features in the private viewer first, then bring approved material to the same public address. [Public viewer](https://sagrado-corazon-ii.ablazefrost7.chatgpt.site) · [Public build and sharing plan in PR 23](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/23)
+
+1. Add **Share this lot** and a language selector. Use the lot number in the link so it survives a new build. For example, a proposed link ending in `#lot=53&lang=es` would open lot 53 with Spanish labels. Preserve the selection when switching languages. An unknown lot should offer the site map and a way to choose another.
+2. Create three short tour stops. Start at the PR-132 entrance, show where the 27 Phase 1 homes fit, then cross to the 151 Phase 2 lots. Add a drainage stop or toggle showing the Phase 1 route to the basin and the two Phase 2 outfalls. Translate the legends, evidence qualifiers and print captions along with the controls. [Drainage evidence](utility-layers.md#6-where-the-storm-water-goes)
+3. Add dated, owner-approved site photos where available, with a location and view direction. A later flood-screening overlay should identify the effective flood map and the advisory elevation map separately, with agency, map date, coverage and legend. Distinguish mapped information from a site-specific determination. [Puerto Rico Planning Board flood maps](https://portaldeinundacion.jp.pr.gov/mapas.html)
+
+**Acceptance.** A signed-out visitor can follow a shared lot link, switch languages, reopen the tour and print a nonfinancial summary. Test that the public HTML, data, downloadable assets and print output contain only approved fields. Costs, profits, funding scenarios, bids, private source drawings and invite lists belong in the restricted workflow. Check private sign-in and test the public links at 1440, 1024, 768 and 375 px.
+
+## First handoffs and review order
+
+| When | Handoff | Review decision |
+| --- | --- | --- |
+| Start now | Assemble the Calle 4 profiles and the two one-page lot sheets. Review the sheet 30 symbols against those lots. | Are the section line, elevations and possible crossings clear enough to use at a site meeting? |
+| Alongside the pilot | Anita can name the governing price source or share an update, and start the Kahlua exterior in her preferred tool. | Which items can be priced now? Does the first model export match the agreed dimensions and frontage? |
+| After the pilot review | Expand supported utility associations and profiles. Compare contractor quantities and rates. Build the private monthly schedule from the adopted records. | Which discrepancies require a field measurement, a revised quote or a dated permit document? |
+| After private review of each feature | Bring the approved geography, home model and bilingual content to the existing public site in reviewable PRs. | Can a visitor open and understand the same lot in either language, with only public material in the download? |
+
+For each build, put the source revision, checked examples, unresolved questions and preview link in its PR. Use the project checks for the data or viewer affected. For layout changes, inspect all four agreed widths. Record engineer or field answers with the lot, sheet, date and measurement so a later revision can reproduce the decision.
