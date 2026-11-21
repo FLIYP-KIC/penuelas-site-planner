@@ -9,6 +9,7 @@ import json
 import math
 
 from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import substring
 from shapely.strtree import STRtree
 
 from utility_sheet_reader import (ROOT, CANDIDATES, geographic, load_drawings,
@@ -90,8 +91,10 @@ def secondary_geometry(paths):
             continue
         kind = ''.join(s[0] for s in p['items'])
         rect = p['rect']
-        if kind in ('l','c') and max(rect.width, rect.height) > 1.4:
-            edges[i] = path_parts(p)[0]
+        if kind in ('l', 'c', 'cc') and max(rect.width, rect.height) > 1.4:
+            parts = path_parts(p)
+            if len(parts) == 1:
+                edges[i] = parts[0]
         elif kind == 'cccc' and all(8.1 < n < 8.7 for n in (rect.width,rect.height)):
             markers[i] = LineString(path_parts(p)[0])
         elif kind in ('qu','re','llll','lll') and all(7 < n < 13 for n in (rect.width,rect.height)):
@@ -124,13 +127,21 @@ class ServiceTracer:
         matches = []
         for j in self.lines.query(Point(xy), predicate='dwithin', distance=.5):
             idx = self.edge_ids[j]
-            segment = self.edges[idx]
-            if idx in seen or len(segment) != 2 or min(math.dist(xy,p) for p in segment) < .5:
+            if idx in seen:
                 continue
-            for end in segment:
-                dot = sum((xy[k]-previous[k])*(end[k]-xy[k]) for k in (0,1))
-                if dot > .85*math.dist(xy,previous)*math.dist(xy,end) and self.pedestal(end) is not None:
-                    matches.append((idx,end))
+            line = self.lines.geometries[j]
+            position = line.project(Point(xy))
+            if min(position, line.length - position) < .5:
+                continue
+            for finish in (0, line.length):
+                tail = list(substring(line, position, finish).coords)
+                if self.pedestal(tail[-1]) is None:
+                    continue
+                # Test the local direction and retain every bend of the drawn frontage.
+                a, b = tail[:2]
+                dot = sum((xy[k] - previous[k]) * (b[k] - a[k]) for k in (0, 1))
+                if dot > .85 * math.dist(previous, xy) * math.dist(a, b):
+                    matches.append((idx, tail))
         return matches[0] if len(matches) == 1 else None
 
     def trace(self, arrow, tip, heel):
@@ -156,9 +167,9 @@ class ServiceTracer:
                 link = self.frontage(used,xy,coords[-2])
                 if link is None:
                     break
-                idx, end = link
+                idx, tail = link
                 used.append(idx)
-                coords.append(end)
+                coords.extend(tail if tail[0] != xy else tail[1:])
             else:
                 break
         return certain[0], certain[1], None

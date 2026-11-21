@@ -175,6 +175,20 @@ The **Map layers** panel groups the layers under Lots, Streets & utilities, and 
 
 The layer is the planned network as drawn, at the ground surface, not at pipe depth. `src/storm.js` turns `scripts/data/storm-network.json` into map features and table rows, and `tests/storm.test.cjs` covers it.
 
+## Electrical distribution on sheets 26 and 27
+
+The September 2013 electrical design separates the overhead distribution on ES101 (sheet 26) from the underground distribution on ES102 (sheet 27). ES103 (sheet 28) defines the symbols. ES104 (sheet 29) gives the one-line diagram for checking pole labels. In the main viewer, open **Map layers → Streets & utilities** and turn on either electrical layer. The Data tab links to all four sheets.
+
+| Map feature | Drawing evidence | Coverage |
+|---|---|---|
+| Orange overhead primary | 38 selected line traces between labelled project poles P3–P43 on ES101 | 1,538.4 m of visible linework in plan. The sum excludes breaks at symbols and measures horizontal routes. |
+| Purple underground lot service | Solid ES102 arrow and shaft, matched by the arrow tip inside a registered lot | 178 project lots, with 27 in Phase 1 and 151 in Phase 2. For 171 lots a continuous trace reaches a pedestal symbol. |
+| Pale dashed secondary feeder | 39 stretches of identifiable ES102 feeder dashes | 282 printed dashes stay separate. These stretches cover part of the feeder network. |
+
+For lots **27, 86, 87, 188, 189, 192 and 193**, the map shows the service arrow and confirmed approach. The supply endpoint still needs drawing review. Each lot card opens sheet 27 and says how far its service was traced. The viewer draws both systems at the terrain surface. Heights, burial depths, installed conditions and conductor quantities require other evidence.
+
+`scripts/read_electrical_sheets.py` checks the source PDF fingerprint and uses each sheet's own fit to sheet 3. It retains the original PDF path indices and WGS84 display coordinates in `scripts/data/electrical-network.json`. The feeder selection excludes conductor markings for street lighting, spare conduits and ambiguous overlaps. Existing roadside linework and the separate transmission corridor are outside the project layer.
+
 ## Limits
 
 - Elevations, slopes and sizes are as printed: the sewer on the February 2014 sheet, the storm drainage on the sheet revised in February 2016. None is field verified.
@@ -189,4 +203,4 @@ The layer is the planned network as drawn, at the ground surface, not at pipe de
 1. Ask the engineer about Registro "A", the 31.58 m run from Poceto 18 to 19, and whether Phase 2's two outfalls need detention.
 2. Read the sewer profile sheets for diameters and to confirm the drop manholes and the `.1924` labels.
 3. Add the supported sheet 18 water features to the map and confirm the shared feed allocation.
-4. Read the electrical (26 and 27) and easement (30) sheets.
+4. Review the remaining secondary feeder stretches and seven unconfirmed service endpoints on sheet 27, then read the easements on sheet 30.

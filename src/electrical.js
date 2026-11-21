@@ -14,7 +14,7 @@ function electricalLotHtml(network, lot) {
   const service = network.services.find(s => s.lot === lot);
   if (!service) return '';
   const status = service.pedestal_path == null
-    ? 'The service arrow is mapped. Its connection to a pedestal is unresolved.'
+    ? 'The service arrow is mapped. The drawing trace does not confirm its supply endpoint.'
     : 'The service arrow can be traced to a secondary pedestal on sheet 27.';
   return `<details><summary>Electrical service</summary><p>${status}</p><p class="noteText">Proposed underground service · ES102, September 2013.</p><button type="button" id="lotElectricalSource">Open secondary electrical sheet</button></details>`;
 }
