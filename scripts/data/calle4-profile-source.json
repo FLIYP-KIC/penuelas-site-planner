@@ -1,0 +1,23 @@
+{
+  "source_pdf": "inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf",
+  "source_sha256": "fff4a9927e030425abb3e33b4fd3d97b63897de4a96f07fa4b3c7833b3dcb67c",
+  "pilot_lots": [53, 54],
+  "reviewed_on": "2026-11-26",
+  "grading_sheet": {"page": 4, "title": "SI101 · Plano de Nivelación", "date": "February 2014", "revision": "March 2, 2016: Phase 1 levels", "vertical_reference": "Not identified; engineer confirmation needed"},
+  "street_plan": {"page": 5, "title": "SI103 · Plano de Calles", "date": "February 2014", "revision": "No later revision identified in title block", "scale": "1:1000"},
+  "street_profile": {"page": 7, "title": "SI302 · Perfiles de Calles · Calle 4", "date": "February 2014", "revision": "No later revision identified in title block", "vertical_reference": "Not identified; engineer confirmation needed", "horizontal_scale": "1:1000", "vertical_scale": "1:100"},
+  "control_method": "Manually read station dots on unrotated sheet 5 (PDF points, top-left origin); positions picked to about 1 pt (0.35 m). Sheet 5 similarity registration maps to sheet 3, then to the survey. Page 7 values transcribed and checked visually. The station axis runs from the cul-de-sac centre (0+00) through the turn (0+09.00) to Calle 1 (0+38.13). A nearest-axis station is a reference only: it does not establish the curb elevation on the turning circle.",
+  "street_controls": [
+    {"station_m": 0, "station_label": "0+00", "page_pt": [703.2, 466.5], "design_axis_m": 101.39, "historical_ground_m": 105.25, "label": "Cul-de-sac centre / empieza Calle 4"},
+    {"station_m": 9, "station_label": "0+09.00", "page_pt": [720.5, 485], "design_axis_m": 101.18, "historical_ground_m": 104.82, "label": "Viraje"},
+    {"station_m": 38.13, "station_label": "0+38.13", "page_pt": [802.1, 498.7], "design_axis_m": 100.53, "historical_ground_m": 103, "label": "Calle 1 junction"}
+  ],
+  "curb_question": "Confirm the cul-de-sac grading and the proposed curb / driveway tie-in elevation at C, plus the actual carport slab and property-line levels at A and B. Sheet 7 gives street-axis grades, not an identified curb elevation at either pilot connection. Confirm the sheet 4 / sheet 7 vertical datum against the lidar before comparing or setting grades.",
+  "assumptions": [
+    "The section follows the saved geometric access check: front centre of carport to property line, then nearest point on the recovered Calle 4 trace. The 3.0 m lane is a planning assumption.",
+    "Sheet 4 lot elevations use the existing earthwork plane fit and higher value of stacked front-corner pairs. Stop that surface at the property line; do not extend it across the road reserve.",
+    "The 3.5 m front allowance is the owner's planning assumption, not a verified legal setback.",
+    "The sheet 4 pad value is the lot surface at the home centre, not a surveyed or designed carport slab elevation. The viewer's raised display model is not an elevation source.",
+    "No vertical datum correction is applied. USGS reports NAVD 88; compatibility with the drawings and Puerto Rico PRVD02 needs confirmation."
+  ]
+}

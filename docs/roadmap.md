@@ -4,6 +4,8 @@ Updated November 18, 2026. The project is a private 3D planning and evidence vie
 
 ## Remaining work order
 
+**November 26 continuation:** Anita's [six-step expansion proposal (PR 25)](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/25) extends this original sequence. Expansion step 1 is the [Calle 4 house-to-street pilot](calle4-profiles.md): lots 53 and 54 now have source-labelled ground/lot sections, matching map markers and printable review sheets. Curb elevations and the vertical datum still need confirmation, so driveway slopes remain unavailable. The pilot covers 2 of 178 homes. Electrical easements, contractor pricing, monthly scenarios, the detailed Kahlua model and bilingual lot links follow the proposal's review order.
+
 This is the active sequence agreed with the owner. Use it for PR scope and handoffs. Mark a task complete only when its listed evidence is recorded here or in the linked review.
 
 1. **Align the plan image and finish lot/street review. Complete in PR 5.** All 178 lots, the street centerlines and the printed-dimension comparison are done. Evidence is in the [registration review](sheet3-registration-review.md#step-1-result-november-18-2026). Printed lengths on lots 33, 53 and 189 are listed for the engineer to confirm.
@@ -37,6 +39,8 @@ Reviewed against `mvp-spec-3d-site-plan-tool.md` (November 11, 2026) and section
 Muse’s original viewer milestones are largely implemented. Its remaining expansion work still applies, and the new geometry review requires the dependent home/earthwork calculations to be reassessed. Layout generation and multi-project support remain later optional work from the handoff. The handoff’s original accuracy statements and money figures are historical inputs to the current review. Its unresolved Phase 2 draw decision and possible double-counted infrastructure equity still require reconciliation.
 
 ## Done
+
+- **Expansion 1 pilot, November 26, 2026:** Calle 4 profiles for lots 53/54, source/revision/datum records, explicit road-reserve gaps, and printable lot sheets with field-reading space. See the [pilot evidence and continuation](calle4-profiles.md). This does not close original step 2's engineer/field questions or claim site-wide profile coverage.
 
 - **Reproducible build and geometry review** (PR 1, merged November 16, 2026). Editable source recovered from the standalone HTML, Step 13 reproduced byte for byte, automatic build and geometry checks, and the 43-lot review queue exported as CSV and GeoJSON.
 - **Lot shapes from the sheet 3 vectors** (PR 4). A tested extraction script and a GeoJSON export of candidate shapes in sheet coordinates. Initial PR 4 output had no lot numbers or ground positions. The first identification pass read all 215 printed labels and provided 139 one-to-one deal-lot candidates. PR 5 now recovers all 178 and adds a separate survey-aligned preview; see the registration review.

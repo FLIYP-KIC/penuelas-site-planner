@@ -32,7 +32,10 @@
     "@@FILE:scripts/data/sheet3-lot-review.json@@": "scripts/data/sheet3-lot-review.json",
     "@@FILE:src/data/aligned_homes.json@@": "src/data/aligned_homes.json",
     "@@FILE:src/data/aligned_earthwork.json@@": "src/data/aligned_earthwork.json",
-    "@@FILE:src/data/sheet4_comparison.json@@": "src/data/sheet4_comparison.json"
+    "@@FILE:src/data/sheet4_comparison.json@@": "src/data/sheet4_comparison.json",
+    "@@FILE:src/lot-profiles.js@@": "src/lot-profiles.js",
+    "@@FILE:src/profile-viewer.js@@": "src/profile-viewer.js",
+    "@@FILE:src/data/lot_profiles.json@@": "src/data/lot_profiles.json"
   },
   "binary": {
     "@@BASE64:4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319@@": "assets/embedded/4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319.jpg",

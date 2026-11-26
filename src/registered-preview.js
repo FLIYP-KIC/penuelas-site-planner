@@ -249,3 +249,5 @@ applyVis();
 syncToggleButtons();
 const candidateCard=document.getElementById('lotcard');
 new ResizeObserver(()=>document.documentElement.style.setProperty('--lotcard-height',candidateCard.offsetHeight+'px')).observe(candidateCard);
+
+@@FILE:src/profile-viewer.js@@

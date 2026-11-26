@@ -140,5 +140,13 @@ body.moneyMode #planKey{display:none}
 #planKey svg{height:20px}
 body.planMode #readout{max-width:calc(100vw - 170px)}}
 
+/* Private house-to-street review, independent of the map layer controls. */
+#houseProfileDialog{width:min(1080px,96vw);max-width:96vw;max-height:92vh;padding:0;border:1px solid #8ca79a;border-radius:12px;background:#fff;color:#253c34;box-sizing:border-box;overflow:auto}
+#houseProfileDialog::backdrop{background:#07150dd9}
+.profileToolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;background:#e9f0ec}
+.profileToolbar h2{font-size:15px;margin:0 auto 0 0}.profileToolbar span{font-size:12px}.lotProfileLink{border-block:1px solid #3a5147;padding:10px 0;margin:10px 0}
+@media(max-width:550px){#houseProfileDialog{width:96vw}.profileToolbar{padding:10px}.profileToolbar h2{width:100%}}
+@media print{body:has(#houseProfileDialog[open])>*:not(#houseProfileDialog){display:none!important}#houseProfileDialog[open]{position:static;display:block;width:100%;max-width:none;max-height:none;height:auto;overflow:visible;margin:0;padding:0;border:0;border-radius:0}#houseProfileDialog::backdrop{display:none}#houseProfileDialog .profileToolbar{display:none!important}}
+
 /* Money tab on phones: end the panel above the bottom bar, whose height the viewer measures (step 5). */
 @media(max-width:550px){body.moneyMode #panel{max-height:calc(100vh - 110px - var(--bottombar-height,99px))}}
