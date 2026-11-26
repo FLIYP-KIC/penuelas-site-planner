@@ -65,7 +65,7 @@ Choose a batch and a delay of 1 to 6 months on the Money tab. A batch is one mon
 | None (adopted) | Phase 1 $3,698,527, Jun 2027 · Phase 2 $6,341,621, Sep 2027 | $9,643,087, Jun 2027 | | |
 | Phase 1, July 2027 batch (4 homes), 1 month | $4,087,541, Jul 2027 (+$389,014) | $10,163,521, Jul 2027 (+$520,434) | +$2,853 | First Phase 1 closing to Aug 2027; construction to Nov 2027, further past the PUI expiry |
 | Phase 1, July 2027 batch, 3 months | $3,965,647, Jul 2027 | | +$8,996 | Construction to Jan 2028 |
-| Phase 2, July 2027 batch (4 homes), 1 month | $7,133,933, Jul 2027 (+$792,312) | $10,382,497, Jul 2027 (+$739,410) | +$6,255 | Phase 2 construction to Jul 2029 |
+| Phase 2, July 2027 batch (4 homes), 1 month | $7,133,932, Jul 2027 (+$792,312) | $10,382,497, Jul 2027 (+$739,410) | +$6,255 | Phase 2 construction to Jul 2029 |
 | Phase 2, October 2027 batch (6 homes), 1 month | $7,674,899, Oct 2027 (+$1,333,279) | $9,615,688, Jun 2027 | +$9,125 | |
 | Phase 1, December 2027 batch (4 homes), 1 month | $3,649,103, Jun 2027 (−$49,424) | | −$3,577 | Last Phase 1 closing to Jan 2028 |
 
