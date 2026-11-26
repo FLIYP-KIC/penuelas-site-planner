@@ -147,6 +147,11 @@ class MonthlyScheduleTests(unittest.TestCase):
         self.assertEqual(one['interest'], 167833.27)
         self.assertEqual(one['first_closing'], '2027-08')
         self.assertEqual(one['last_construction_draw'], '2027-11')
+        # Phase 2 is still borrowing that month, so the two loans together peak above the adopted $9,643,087.
+        self.assertEqual(one['both_loans'], {'amount': 10163521.06, 'month': '2027-07'})
+        phase2 = {(d['batch'], d['delay']): d for d in self.phases['phase2']['delays']}
+        self.assertEqual(phase2[('2027-07', 1)]['both_loans'], {'amount': 10382497.27, 'month': '2027-07'})
+        self.assertEqual(max(d['both_loans']['amount'] for d in phase2.values()), 10382497.27)
         three = delays[('2027-07', 3)]
         self.assertEqual(three['last_construction_draw'], '2028-01')
         self.assertEqual(three['months'], 14)

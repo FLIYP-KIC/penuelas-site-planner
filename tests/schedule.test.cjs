@@ -7,7 +7,7 @@ const vm = require('node:vm');
 // The viewer ships as classic scripts, so load the helper file the way the browser does.
 const context = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../src/loans.js'), 'utf8'), context);
-const { scheduleDelay, jvRoll, jvEvents, jvDelay, scheduleSeries, scheduleMoves, scheduleFlags, scheduleHtml,
+const { scheduleDelay, scheduleBothLoans, jvRoll, jvEvents, jvDelay, scheduleSeries, scheduleMoves, scheduleFlags, scheduleHtml,
   scheduleResultHtml, addMonths, signedDollars, axisDollars, loanSummary } = context;
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8'));
 const record = read('scripts/data/monthly-schedule.json');
@@ -32,6 +32,10 @@ test('with no delay, each phase reproduces its adopted month-end balances to the
     run.rolled.forEach((r, m) => near(r.balance, recorded[m].adopted_balance, `${key} ${recorded[m].month}`));
     assert.deepEqual(plain(run.events.peak), { amount: run.rolled.reduce((a, r) => Math.max(a, r.balance), 0), month: phase.events.peak.month });
     near(run.events.peak.amount, phase.events.peak.amount, `${key} peak`);
+    const both = scheduleBothLoans(record, key, run.months, run.rolled.map((r) => r.balance));
+    const adopted = financing.combined.loans_outstanding_peak_adopted;
+    assert.equal(both.month, adopted.month);
+    near(both.amount, adopted.amount, `${key} both loans`);
   }
 });
 
@@ -48,6 +52,9 @@ test('every delay the viewer offers matches the script', () => {
       near(e.peak.amount, pinned.peak.amount, `${label} peak`);
       near(e.interest, pinned.interest, `${label} interest`);
       near(e.end_position, pinned.end_position, `${label} end`);
+      const both = scheduleBothLoans(record, key, run.months, run.rolled.map((r) => r.balance));
+      assert.equal(both.month, pinned.both_loans.month, `${label} both loans`);
+      near(both.amount, pinned.both_loans.amount, `${label} both loans`);
       count++;
     }
   }
@@ -77,6 +84,7 @@ test('delaying Phase 1\'s July batch by a month says what moved', () => {
   const state = { view: 'phase1', batch: '2027-07', delay: 1, build: 4 };
   const lines = scheduleMoves(record, state, scheduleSeries(record, state));
   assert.equal(lines[0], 'Loan peak: <b>$4,087,541</b> in Jul 2027, against $3,698,527 in Jun 2027 (+$389,014).');
+  assert.equal(lines[1], 'Both loans at once: <b>$10,163,521</b> in Jul 2027, against $9,643,087 in Jun 2027 (+$520,434).');
   assert.ok(lines.includes('First closing moves from Jul 2027 to Aug 2027.'));
   assert.ok(lines.includes('Last home-construction draw moves from Oct 2027 to Nov 2027.'));
   assert.ok(lines.some((l) => l.startsWith('The lot registration plan is still needed by Jul 2027')));

@@ -284,6 +284,19 @@ function jvDelay(jv, build, batchMonth, count) {
   return { rows: rows, events: jvEvents(rows) };
 }
 
+/** The most owed on both loans at once, with the other phase on its adopted schedule, as both_loans() in the script. */
+function scheduleBothLoans(record, view, months, balances) {
+  const mine = {}, theirs = {};
+  months.forEach(function (m, i) { mine[m] = balances[i]; });
+  record.phases[view === 'phase1' ? 'phase2' : 'phase1'].months.forEach(function (r) { theirs[r.month] = r.balance; });
+  let best = null;
+  Object.keys(Object.assign({}, mine, theirs)).sort().forEach(function (m) {
+    const total = Math.max(mine[m] || 0, 0) + Math.max(theirs[m] || 0, 0);
+    if (!best || total > best.amount) best = { amount: total, month: m };
+  });
+  return best;
+}
+
 /**
  * A phase or the JV, without and with the chosen delay, as rows of {month, spent, closings, balance}.
  * For the JV, balance is the Developer's funding outstanding (minus its cash position).
@@ -305,7 +318,9 @@ function scheduleSeries(record, state) {
   const rows = moved.months.map(function (month, m) {
     return { month: month, spent: moved.rolled[m].drawn, closings: moved.closings[m], balance: moved.rolled[m].balance };
   });
-  return { kind: 'loan', base: base, moved: delay ? rows : base, baseEvents: adopted.events, events: moved.events, delay: delay };
+  const both = function (run) { return scheduleBothLoans(record, state.view, run.months, run.rolled.map(function (r) { return r.balance; })); };
+  return { kind: 'loan', base: base, moved: delay ? rows : base, baseEvents: adopted.events, events: moved.events, delay: delay,
+           bothBase: both(adopted), both: both(moved) };
 }
 
 /** Milestones for a view. The JV builds the 27 Phase 1 homes. */
@@ -335,6 +350,8 @@ function scheduleMoves(record, state, series) {
     + monthLabel(b.peak.month) + ', against ' + dollars(a.peak.amount) + ' in ' + monthLabel(a.peak.month)
     + changeText(b.peak.amount - a.peak.amount) + '.');
   if (series.kind === 'loan') {
+    lines.push('Both loans at once: <b>' + dollars(series.both.amount) + '</b> in ' + monthLabel(series.both.month) + ', against '
+      + dollars(series.bothBase.amount) + ' in ' + monthLabel(series.bothBase.month) + changeText(series.both.amount - series.bothBase.amount) + '.');
     lines.push('Interest: ' + dollars(b.interest) + ' against ' + dollars(a.interest) + changeText(b.interest - a.interest)
       + '. Extra interest comes off profit.');
   }

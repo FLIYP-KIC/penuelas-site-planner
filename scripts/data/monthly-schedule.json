@@ -394,7 +394,11 @@
       "month": "2027-07"
      },
      "interest": 167833.27,
-     "end_position": 1282799.23
+     "end_position": 1282799.23,
+     "both_loans": {
+      "amount": 10163521.06,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -410,7 +414,11 @@
       "month": "2027-07"
      },
      "interest": 170832.24,
-     "end_position": 1279800.26
+     "end_position": 1279800.26,
+     "both_loans": {
+      "amount": 10114097.06,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -426,7 +434,11 @@
       "month": "2027-07"
      },
      "interest": 173975.82,
-     "end_position": 1276656.68
+     "end_position": 1276656.68,
+     "both_loans": {
+      "amount": 10041627.12,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -442,7 +454,11 @@
       "month": "2027-07"
      },
      "interest": 177262.99,
-     "end_position": 1273369.51
+     "end_position": 1273369.51,
+     "both_loans": {
+      "amount": 9969666.9,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -458,7 +474,11 @@
       "month": "2027-07"
      },
      "interest": 177278.8,
-     "end_position": 1273353.7
+     "end_position": 1273353.7,
+     "both_loans": {
+      "amount": 9898212.82,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -474,7 +494,11 @@
       "month": "2027-07"
      },
      "interest": 174623.23,
-     "end_position": 1276009.27
+     "end_position": 1276009.27,
+     "both_loans": {
+      "amount": 9850654.86,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-08",
@@ -490,7 +514,11 @@
       "month": "2027-06"
      },
      "interest": 167788.04,
-     "end_position": 1282844.46
+     "end_position": 1282844.46,
+     "both_loans": {
+      "amount": 9621831.5,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -506,7 +534,11 @@
       "month": "2027-06"
      },
      "interest": 170742.1,
-     "end_position": 1279890.4
+     "end_position": 1279890.4,
+     "both_loans": {
+      "amount": 9572057.41,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -522,7 +554,11 @@
       "month": "2027-06"
      },
      "interest": 173841.09,
-     "end_position": 1276791.41
+     "end_position": 1276791.41,
+     "both_loans": {
+      "amount": 9522633.4,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -538,7 +574,11 @@
       "month": "2027-06"
      },
      "interest": 173811.36,
-     "end_position": 1276821.14
+     "end_position": 1276821.14,
+     "both_loans": {
+      "amount": 9450163.47,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -554,7 +594,11 @@
       "month": "2027-06"
      },
      "interest": 170803.22,
-     "end_position": 1279829.28
+     "end_position": 1279829.28,
+     "both_loans": {
+      "amount": 9378203.25,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -570,7 +614,11 @@
       "month": "2027-06"
      },
      "interest": 168147.64,
-     "end_position": 1282484.86
+     "end_position": 1282484.86,
+     "both_loans": {
+      "amount": 9306749.16,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-09",
@@ -586,7 +634,11 @@
       "month": "2027-06"
      },
      "interest": 168433.94,
-     "end_position": 1282198.56
+     "end_position": 1282198.56,
+     "both_loans": {
+      "amount": 9581306.99,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -602,7 +654,11 @@
       "month": "2027-06"
      },
      "interest": 172070.77,
-     "end_position": 1278561.73
+     "end_position": 1278561.73,
+     "both_loans": {
+      "amount": 9490719.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -618,7 +674,11 @@
       "month": "2027-06"
      },
      "interest": 172691.5,
-     "end_position": 1277941.0
+     "end_position": 1277941.0,
+     "both_loans": {
+      "amount": 9400769.3,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -634,7 +694,11 @@
       "month": "2027-06"
      },
      "interest": 168696.1,
-     "end_position": 1281936.4
+     "end_position": 1281936.4,
+     "both_loans": {
+      "amount": 9311451.69,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -650,7 +714,11 @@
       "month": "2027-06"
      },
      "interest": 164935.92,
-     "end_position": 1285696.58
+     "end_position": 1285696.58,
+     "both_loans": {
+      "amount": 9252004.25,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -666,7 +734,11 @@
       "month": "2027-06"
      },
      "interest": 161616.46,
-     "end_position": 1289016.04
+     "end_position": 1289016.04,
+     "both_loans": {
+      "amount": 9192974.93,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -682,7 +754,11 @@
       "month": "2027-06"
      },
      "interest": 168378.2,
-     "end_position": 1282254.3
+     "end_position": 1282254.3,
+     "both_loans": {
+      "amount": 9581306.99,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -698,7 +774,11 @@
       "month": "2027-06"
      },
      "interest": 168942.8,
-     "end_position": 1281689.7
+     "end_position": 1281689.7,
+     "both_loans": {
+      "amount": 9490719.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -714,7 +794,11 @@
       "month": "2027-06"
      },
      "interest": 164710.49,
-     "end_position": 1285922.01
+     "end_position": 1285922.01,
+     "both_loans": {
+      "amount": 9400769.3,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -730,7 +814,11 @@
       "month": "2027-06"
      },
      "interest": 160715.08,
-     "end_position": 1289917.42
+     "end_position": 1289917.42,
+     "both_loans": {
+      "amount": 9311451.69,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -746,7 +834,11 @@
       "month": "2027-06"
      },
      "interest": 156954.91,
-     "end_position": 1293677.59
+     "end_position": 1293677.59,
+     "both_loans": {
+      "amount": 9252004.25,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -762,7 +854,11 @@
       "month": "2027-06"
      },
      "interest": 153635.44,
-     "end_position": 1296997.06
+     "end_position": 1296997.06,
+     "both_loans": {
+      "amount": 9192974.93,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -778,7 +874,11 @@
       "month": "2027-06"
      },
      "interest": 165488.8,
-     "end_position": 1285143.7
+     "end_position": 1285143.7,
+     "both_loans": {
+      "amount": 9581306.99,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -794,7 +894,11 @@
       "month": "2027-06"
      },
      "interest": 161017.91,
-     "end_position": 1289614.59
+     "end_position": 1289614.59,
+     "both_loans": {
+      "amount": 9490719.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -810,7 +914,11 @@
       "month": "2027-06"
      },
      "interest": 156785.61,
-     "end_position": 1293846.89
+     "end_position": 1293846.89,
+     "both_loans": {
+      "amount": 9400769.3,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -826,7 +934,11 @@
       "month": "2027-06"
      },
      "interest": 152790.2,
-     "end_position": 1297842.3
+     "end_position": 1297842.3,
+     "both_loans": {
+      "amount": 9311451.69,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -842,7 +954,11 @@
       "month": "2027-06"
      },
      "interest": 149030.03,
-     "end_position": 1301602.47
+     "end_position": 1301602.47,
+     "both_loans": {
+      "amount": 9252004.25,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -858,7 +974,11 @@
       "month": "2027-06"
      },
      "interest": 145710.56,
-     "end_position": 1304921.94
+     "end_position": 1304921.94,
+     "both_loans": {
+      "amount": 9192974.93,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -874,7 +994,11 @@
       "month": "2027-06"
      },
      "interest": 161403.23,
-     "end_position": 1289229.27
+     "end_position": 1289229.27,
+     "both_loans": {
+      "amount": 9593662.99,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -890,7 +1014,11 @@
       "month": "2027-06"
      },
      "interest": 158017.39,
-     "end_position": 1292615.11
+     "end_position": 1292615.11,
+     "both_loans": {
+      "amount": 9521193.06,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -906,7 +1034,11 @@
       "month": "2027-06"
      },
      "interest": 154821.06,
-     "end_position": 1295811.44
+     "end_position": 1295811.44,
+     "both_loans": {
+      "amount": 9449232.84,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -922,7 +1054,11 @@
       "month": "2027-06"
      },
      "interest": 151812.92,
-     "end_position": 1298819.58
+     "end_position": 1298819.58,
+     "both_loans": {
+      "amount": 9377778.75,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -938,7 +1074,11 @@
       "month": "2027-06"
      },
      "interest": 149157.35,
-     "end_position": 1301475.15
+     "end_position": 1301475.15,
+     "both_loans": {
+      "amount": 9330220.8,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -954,7 +1094,11 @@
       "month": "2027-06"
      },
      "interest": 146851.86,
-     "end_position": 1303780.64
+     "end_position": 1303780.64,
+     "both_loans": {
+      "amount": 9282997.34,
+      "month": "2027-06"
+     }
     }
    ]
   },
@@ -1738,7 +1882,11 @@
       "month": "2027-07"
      },
      "interest": 504237.16,
-     "end_position": 20527412.84
+     "end_position": 20527412.84,
+     "both_loans": {
+      "amount": 10382497.27,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -1754,7 +1902,11 @@
       "month": "2027-08"
      },
      "interest": 510498.34,
-     "end_position": 20521151.66
+     "end_position": 20521151.66,
+     "both_loans": {
+      "amount": 10364231.08,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -1770,7 +1922,11 @@
       "month": "2027-09"
      },
      "interest": 516765.78,
-     "end_position": 20514884.22
+     "end_position": 20514884.22,
+     "both_loans": {
+      "amount": 10353195.39,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -1786,7 +1942,11 @@
       "month": "2027-09"
      },
      "interest": 523039.46,
-     "end_position": 20508610.54
+     "end_position": 20508610.54,
+     "both_loans": {
+      "amount": 10342237.31,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -1802,7 +1962,11 @@
       "month": "2027-09"
      },
      "interest": 529369.61,
-     "end_position": 20502280.39
+     "end_position": 20502280.39,
+     "both_loans": {
+      "amount": 10331356.31,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-07",
@@ -1818,7 +1982,11 @@
       "month": "2027-09"
      },
      "interest": 535806.16,
-     "end_position": 20495843.84
+     "end_position": 20495843.84,
+     "both_loans": {
+      "amount": 10320551.84,
+      "month": "2027-07"
+     }
     },
     {
      "batch": "2027-08",
@@ -1834,7 +2002,11 @@
       "month": "2027-08"
      },
      "interest": 504179.64,
-     "end_position": 20527470.36
+     "end_position": 20527470.36,
+     "both_loans": {
+      "amount": 9817420.05,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -1850,7 +2022,11 @@
       "month": "2027-09"
      },
      "interest": 510383.7,
-     "end_position": 20521266.3
+     "end_position": 20521266.3,
+     "both_loans": {
+      "amount": 9791872.17,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -1866,7 +2042,11 @@
       "month": "2027-09"
      },
      "interest": 516594.43,
-     "end_position": 20515055.57
+     "end_position": 20515055.57,
+     "both_loans": {
+      "amount": 9773605.98,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -1882,7 +2062,11 @@
       "month": "2027-09"
      },
      "interest": 522811.79,
-     "end_position": 20508838.21
+     "end_position": 20508838.21,
+     "both_loans": {
+      "amount": 9762570.29,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -1898,7 +2082,11 @@
       "month": "2027-09"
      },
      "interest": 529086.02,
-     "end_position": 20502563.98
+     "end_position": 20502563.98,
+     "both_loans": {
+      "amount": 9751612.21,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-08",
@@ -1914,7 +2102,11 @@
       "month": "2027-09"
      },
      "interest": 535467.05,
-     "end_position": 20496182.95
+     "end_position": 20496182.95,
+     "both_loans": {
+      "amount": 9740731.21,
+      "month": "2027-08"
+     }
     },
     {
      "batch": "2027-09",
@@ -1930,7 +2122,11 @@
       "month": "2027-09"
      },
      "interest": 504122.52,
-     "end_position": 20527527.48
+     "end_position": 20527527.48,
+     "both_loans": {
+      "amount": 9624820.82,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -1946,7 +2142,11 @@
       "month": "2027-09"
      },
      "interest": 510269.87,
-     "end_position": 20521380.13
+     "end_position": 20521380.13,
+     "both_loans": {
+      "amount": 9613785.12,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -1962,7 +2162,11 @@
       "month": "2027-09"
      },
      "interest": 516424.28,
-     "end_position": 20515225.72
+     "end_position": 20515225.72,
+     "both_loans": {
+      "amount": 9602827.05,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -1978,7 +2182,11 @@
       "month": "2027-09"
      },
      "interest": 522585.72,
-     "end_position": 20509064.28
+     "end_position": 20509064.28,
+     "both_loans": {
+      "amount": 9591946.04,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -1994,7 +2202,11 @@
       "month": "2027-09"
      },
      "interest": 528804.43,
-     "end_position": 20502845.57
+     "end_position": 20502845.57,
+     "both_loans": {
+      "amount": 9581141.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-09",
@@ -2010,7 +2222,11 @@
       "month": "2027-09"
      },
      "interest": 535130.32,
-     "end_position": 20496519.68
+     "end_position": 20496519.68,
+     "both_loans": {
+      "amount": 9570413.1,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -2026,7 +2242,11 @@
       "month": "2027-10"
      },
      "interest": 507107.56,
-     "end_position": 20524542.44
+     "end_position": 20524542.44,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -2042,7 +2262,11 @@
       "month": "2027-10"
      },
      "interest": 516244.11,
-     "end_position": 20515405.89
+     "end_position": 20515405.89,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -2058,7 +2282,11 @@
       "month": "2027-10"
      },
      "interest": 525391.86,
-     "end_position": 20506258.14
+     "end_position": 20506258.14,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -2074,7 +2302,11 @@
       "month": "2027-10"
      },
      "interest": 534550.72,
-     "end_position": 20497099.28
+     "end_position": 20497099.28,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -2090,7 +2322,11 @@
       "month": "2027-10"
      },
      "interest": 543796.08,
-     "end_position": 20487853.92
+     "end_position": 20487853.92,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-10",
@@ -2106,7 +2342,11 @@
       "month": "2027-10"
      },
      "interest": 553202.79,
-     "end_position": 20478447.21
+     "end_position": 20478447.21,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -2122,7 +2362,11 @@
       "month": "2027-11"
      },
      "interest": 507023.09,
-     "end_position": 20524626.91
+     "end_position": 20524626.91,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -2138,7 +2382,11 @@
       "month": "2027-11"
      },
      "interest": 516075.76,
-     "end_position": 20515574.24
+     "end_position": 20515574.24,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -2154,7 +2402,11 @@
       "month": "2027-11"
      },
      "interest": 525140.21,
-     "end_position": 20506509.79
+     "end_position": 20506509.79,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -2170,7 +2422,11 @@
       "month": "2027-11"
      },
      "interest": 534216.37,
-     "end_position": 20497433.63
+     "end_position": 20497433.63,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -2186,7 +2442,11 @@
       "month": "2027-11"
      },
      "interest": 543379.61,
-     "end_position": 20488270.39
+     "end_position": 20488270.39,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-11",
@@ -2202,7 +2462,11 @@
       "month": "2027-11"
      },
      "interest": 552704.78,
-     "end_position": 20478945.22
+     "end_position": 20478945.22,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -2218,7 +2482,11 @@
       "month": "2027-12"
      },
      "interest": 506939.21,
-     "end_position": 20524710.79
+     "end_position": 20524710.79,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -2234,7 +2502,11 @@
       "month": "2027-12"
      },
      "interest": 515908.59,
-     "end_position": 20515741.41
+     "end_position": 20515741.41,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -2250,7 +2522,11 @@
       "month": "2027-12"
      },
      "interest": 524890.34,
-     "end_position": 20506759.66
+     "end_position": 20506759.66,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -2266,7 +2542,11 @@
       "month": "2027-12"
      },
      "interest": 533884.37,
-     "end_position": 20497765.63
+     "end_position": 20497765.63,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -2282,7 +2562,11 @@
       "month": "2027-12"
      },
      "interest": 542966.07,
-     "end_position": 20488683.93
+     "end_position": 20488683.93,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2027-12",
@@ -2298,7 +2582,11 @@
       "month": "2027-12"
      },
      "interest": 546759.09,
-     "end_position": 20484890.91
+     "end_position": 20484890.91,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-01",
@@ -2314,7 +2602,11 @@
       "month": "2027-09"
      },
      "interest": 506855.92,
-     "end_position": 20524794.08
+     "end_position": 20524794.08,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-01",
@@ -2330,7 +2622,11 @@
       "month": "2027-09"
      },
      "interest": 515742.59,
-     "end_position": 20515907.41
+     "end_position": 20515907.41,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-01",
@@ -2346,7 +2642,11 @@
       "month": "2027-09"
      },
      "interest": 524642.22,
-     "end_position": 20507007.78
+     "end_position": 20507007.78,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-01",
@@ -2362,7 +2662,11 @@
       "month": "2027-09"
      },
      "interest": 533554.71,
-     "end_position": 20498095.29
+     "end_position": 20498095.29,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-01",
@@ -2378,7 +2682,11 @@
       "month": "2027-09"
      },
      "interest": 537263.85,
-     "end_position": 20494386.15
+     "end_position": 20494386.15,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-01",
@@ -2394,7 +2702,11 @@
       "month": "2027-09"
      },
      "interest": 534833.36,
-     "end_position": 20496816.64
+     "end_position": 20496816.64,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-02",
@@ -2410,7 +2722,11 @@
       "month": "2027-09"
      },
      "interest": 506773.22,
-     "end_position": 20524876.78
+     "end_position": 20524876.78,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-02",
@@ -2426,7 +2742,11 @@
       "month": "2027-09"
      },
      "interest": 515577.77,
-     "end_position": 20516072.23
+     "end_position": 20516072.23,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-02",
@@ -2442,7 +2762,11 @@
       "month": "2027-09"
      },
      "interest": 524395.85,
-     "end_position": 20507254.15
+     "end_position": 20507254.15,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-02",
@@ -2458,7 +2782,11 @@
       "month": "2027-09"
      },
      "interest": 528021.7,
-     "end_position": 20503628.3
+     "end_position": 20503628.3,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-02",
@@ -2474,7 +2802,11 @@
       "month": "2027-09"
      },
      "interest": 525422.0,
-     "end_position": 20506228.0
+     "end_position": 20506228.0,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-02",
@@ -2490,7 +2822,11 @@
       "month": "2027-09"
      },
      "interest": 522991.51,
-     "end_position": 20508658.49
+     "end_position": 20508658.49,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-03",
@@ -2506,7 +2842,11 @@
       "month": "2027-09"
      },
      "interest": 506691.09,
-     "end_position": 20524958.91
+     "end_position": 20524958.91,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-03",
@@ -2522,7 +2862,11 @@
       "month": "2027-09"
      },
      "interest": 515414.1,
-     "end_position": 20516235.9
+     "end_position": 20516235.9,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-03",
@@ -2538,7 +2882,11 @@
       "month": "2027-09"
      },
      "interest": 518957.25,
-     "end_position": 20512692.75
+     "end_position": 20512692.75,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-03",
@@ -2554,7 +2902,11 @@
       "month": "2027-09"
      },
      "interest": 516263.14,
-     "end_position": 20515386.86
+     "end_position": 20515386.86,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-03",
@@ -2570,7 +2922,11 @@
       "month": "2027-09"
      },
      "interest": 513663.45,
-     "end_position": 20517986.55
+     "end_position": 20517986.55,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-03",
@@ -2586,7 +2942,11 @@
       "month": "2027-09"
      },
      "interest": 511232.95,
-     "end_position": 20520417.05
+     "end_position": 20520417.05,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-04",
@@ -2602,7 +2962,11 @@
       "month": "2027-09"
      },
      "interest": 506609.55,
-     "end_position": 20525040.45
+     "end_position": 20525040.45,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-04",
@@ -2618,7 +2982,11 @@
       "month": "2027-09"
      },
      "interest": 510070.57,
-     "end_position": 20521579.43
+     "end_position": 20521579.43,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-04",
@@ -2634,7 +3002,11 @@
       "month": "2027-09"
      },
      "interest": 507281.39,
-     "end_position": 20524368.61
+     "end_position": 20524368.61,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-04",
@@ -2650,7 +3022,11 @@
       "month": "2027-09"
      },
      "interest": 504587.29,
-     "end_position": 20527062.71
+     "end_position": 20527062.71,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-04",
@@ -2666,7 +3042,11 @@
       "month": "2027-09"
      },
      "interest": 501987.59,
-     "end_position": 20529662.41
+     "end_position": 20529662.41,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-04",
@@ -2682,7 +3062,11 @@
       "month": "2027-09"
      },
      "interest": 499557.1,
-     "end_position": 20532092.9
+     "end_position": 20532092.9,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-05",
@@ -2698,7 +3082,11 @@
       "month": "2027-09"
      },
      "interest": 501361.77,
-     "end_position": 20530288.23
+     "end_position": 20530288.23,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-05",
@@ -2714,7 +3102,11 @@
       "month": "2027-09"
      },
      "interest": 498476.84,
-     "end_position": 20533173.16
+     "end_position": 20533173.16,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-05",
@@ -2730,7 +3122,11 @@
       "month": "2027-09"
      },
      "interest": 495687.66,
-     "end_position": 20535962.34
+     "end_position": 20535962.34,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-05",
@@ -2746,7 +3142,11 @@
       "month": "2027-09"
      },
      "interest": 492993.56,
-     "end_position": 20538656.44
+     "end_position": 20538656.44,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-05",
@@ -2762,7 +3162,11 @@
       "month": "2027-09"
      },
      "interest": 490393.86,
-     "end_position": 20541256.14
+     "end_position": 20541256.14,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-05",
@@ -2778,7 +3182,11 @@
       "month": "2027-09"
      },
      "interest": 487963.37,
-     "end_position": 20543686.63
+     "end_position": 20543686.63,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-06",
@@ -2794,7 +3202,11 @@
       "month": "2027-09"
      },
      "interest": 495097.36,
-     "end_position": 20536552.64
+     "end_position": 20536552.64,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-06",
@@ -2810,7 +3222,11 @@
       "month": "2027-09"
      },
      "interest": 492308.18,
-     "end_position": 20539341.82
+     "end_position": 20539341.82,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-06",
@@ -2826,7 +3242,11 @@
       "month": "2027-09"
      },
      "interest": 489614.08,
-     "end_position": 20542035.92
+     "end_position": 20542035.92,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-06",
@@ -2842,7 +3262,11 @@
       "month": "2027-09"
      },
      "interest": 487014.38,
-     "end_position": 20544635.62
+     "end_position": 20544635.62,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-06",
@@ -2858,7 +3282,11 @@
       "month": "2027-09"
      },
      "interest": 484583.89,
-     "end_position": 20547066.11
+     "end_position": 20547066.11,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-06",
@@ -2874,7 +3302,11 @@
       "month": "2027-09"
      },
      "interest": 482396.87,
-     "end_position": 20549253.13
+     "end_position": 20549253.13,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-07",
@@ -2890,7 +3322,11 @@
       "month": "2027-09"
      },
      "interest": 495097.36,
-     "end_position": 20536552.64
+     "end_position": 20536552.64,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-07",
@@ -2906,7 +3342,11 @@
       "month": "2027-09"
      },
      "interest": 492308.18,
-     "end_position": 20539341.82
+     "end_position": 20539341.82,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-07",
@@ -2922,7 +3362,11 @@
       "month": "2027-09"
      },
      "interest": 489614.08,
-     "end_position": 20542035.92
+     "end_position": 20542035.92,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-07",
@@ -2938,7 +3382,11 @@
       "month": "2027-09"
      },
      "interest": 487014.38,
-     "end_position": 20544635.62
+     "end_position": 20544635.62,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-07",
@@ -2954,7 +3402,11 @@
       "month": "2027-09"
      },
      "interest": 484583.89,
-     "end_position": 20547066.11
+     "end_position": 20547066.11,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-07",
@@ -2970,7 +3422,11 @@
       "month": "2027-09"
      },
      "interest": 482396.87,
-     "end_position": 20549253.13
+     "end_position": 20549253.13,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-08",
@@ -2986,7 +3442,11 @@
       "month": "2027-09"
      },
      "interest": 495097.36,
-     "end_position": 20536552.64
+     "end_position": 20536552.64,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-08",
@@ -3002,7 +3462,11 @@
       "month": "2027-09"
      },
      "interest": 492308.18,
-     "end_position": 20539341.82
+     "end_position": 20539341.82,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-08",
@@ -3018,7 +3482,11 @@
       "month": "2027-09"
      },
      "interest": 489614.08,
-     "end_position": 20542035.92
+     "end_position": 20542035.92,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-08",
@@ -3034,7 +3502,11 @@
       "month": "2027-09"
      },
      "interest": 487014.38,
-     "end_position": 20544635.62
+     "end_position": 20544635.62,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-08",
@@ -3050,7 +3522,11 @@
       "month": "2027-09"
      },
      "interest": 484583.89,
-     "end_position": 20547066.11
+     "end_position": 20547066.11,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-08",
@@ -3066,7 +3542,11 @@
       "month": "2027-09"
      },
      "interest": 482396.87,
-     "end_position": 20549253.13
+     "end_position": 20549253.13,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-09",
@@ -3082,7 +3562,11 @@
       "month": "2027-09"
      },
      "interest": 495097.36,
-     "end_position": 20536552.64
+     "end_position": 20536552.64,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-09",
@@ -3098,7 +3582,11 @@
       "month": "2027-09"
      },
      "interest": 492308.18,
-     "end_position": 20539341.82
+     "end_position": 20539341.82,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-09",
@@ -3114,7 +3602,11 @@
       "month": "2027-09"
      },
      "interest": 489614.08,
-     "end_position": 20542035.92
+     "end_position": 20542035.92,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-09",
@@ -3130,7 +3622,11 @@
       "month": "2027-09"
      },
      "interest": 487014.38,
-     "end_position": 20544635.62
+     "end_position": 20544635.62,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-09",
@@ -3146,7 +3642,11 @@
       "month": "2027-09"
      },
      "interest": 484583.89,
-     "end_position": 20547066.11
+     "end_position": 20547066.11,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-09",
@@ -3162,7 +3662,11 @@
       "month": "2027-09"
      },
      "interest": 482396.87,
-     "end_position": 20549253.13
+     "end_position": 20549253.13,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-10",
@@ -3178,7 +3682,11 @@
       "month": "2027-09"
      },
      "interest": 495097.36,
-     "end_position": 20536552.64
+     "end_position": 20536552.64,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-10",
@@ -3194,7 +3702,11 @@
       "month": "2027-09"
      },
      "interest": 492308.18,
-     "end_position": 20539341.82
+     "end_position": 20539341.82,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-10",
@@ -3210,7 +3722,11 @@
       "month": "2027-09"
      },
      "interest": 489614.08,
-     "end_position": 20542035.92
+     "end_position": 20542035.92,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-10",
@@ -3226,7 +3742,11 @@
       "month": "2027-09"
      },
      "interest": 487014.38,
-     "end_position": 20544635.62
+     "end_position": 20544635.62,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-10",
@@ -3242,7 +3762,11 @@
       "month": "2027-09"
      },
      "interest": 484583.89,
-     "end_position": 20547066.11
+     "end_position": 20547066.11,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-10",
@@ -3258,7 +3782,11 @@
       "month": "2027-09"
      },
      "interest": 482396.87,
-     "end_position": 20549253.13
+     "end_position": 20549253.13,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-11",
@@ -3274,7 +3802,11 @@
       "month": "2027-09"
      },
      "interest": 495097.36,
-     "end_position": 20536552.64
+     "end_position": 20536552.64,
+     "both_loans": {
+      "amount": 9615687.73,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-11",
@@ -3290,7 +3822,11 @@
       "month": "2027-09"
      },
      "interest": 492308.18,
-     "end_position": 20539341.82
+     "end_position": 20539341.82,
+     "both_loans": {
+      "amount": 9599134.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-11",
@@ -3306,7 +3842,11 @@
       "month": "2027-09"
      },
      "interest": 489614.08,
-     "end_position": 20542035.92
+     "end_position": 20542035.92,
+     "both_loans": {
+      "amount": 9582697.07,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-11",
@@ -3322,7 +3862,11 @@
       "month": "2027-09"
      },
      "interest": 487014.38,
-     "end_position": 20544635.62
+     "end_position": 20544635.62,
+     "both_loans": {
+      "amount": 9566375.57,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-11",
@@ -3338,7 +3882,11 @@
       "month": "2027-09"
      },
      "interest": 484583.89,
-     "end_position": 20547066.11
+     "end_position": 20547066.11,
+     "both_loans": {
+      "amount": 9550168.86,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-11",
@@ -3354,7 +3902,11 @@
       "month": "2027-09"
      },
      "interest": 482396.87,
-     "end_position": 20549253.13
+     "end_position": 20549253.13,
+     "both_loans": {
+      "amount": 9534076.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-12",
@@ -3370,7 +3922,11 @@
       "month": "2027-09"
      },
      "interest": 494616.54,
-     "end_position": 20537033.46
+     "end_position": 20537033.46,
+     "both_loans": {
+      "amount": 9611121.18,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-12",
@@ -3386,7 +3942,11 @@
       "month": "2027-09"
      },
      "interest": 491362.5,
-     "end_position": 20540287.5
+     "end_position": 20540287.5,
+     "both_loans": {
+      "amount": 9591808.71,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-12",
@@ -3402,7 +3962,11 @@
       "month": "2027-09"
      },
      "interest": 488219.37,
-     "end_position": 20543430.63
+     "end_position": 20543430.63,
+     "both_loans": {
+      "amount": 9572632.08,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-12",
@@ -3418,7 +3982,11 @@
       "month": "2027-09"
      },
      "interest": 485186.4,
-     "end_position": 20546463.6
+     "end_position": 20546463.6,
+     "both_loans": {
+      "amount": 9553590.33,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-12",
@@ -3434,7 +4002,11 @@
       "month": "2027-09"
      },
      "interest": 482350.82,
-     "end_position": 20549299.18
+     "end_position": 20549299.18,
+     "both_loans": {
+      "amount": 9534682.5,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2028-12",
@@ -3450,7 +4022,11 @@
       "month": "2027-09"
      },
      "interest": 479799.3,
-     "end_position": 20551850.7
+     "end_position": 20551850.7,
+     "both_loans": {
+      "amount": 9515907.67,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-01",
@@ -3466,7 +4042,11 @@
       "month": "2027-09"
      },
      "interest": 494135.72,
-     "end_position": 20537514.28
+     "end_position": 20537514.28,
+     "both_loans": {
+      "amount": 9606554.63,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-01",
@@ -3482,7 +4062,11 @@
       "month": "2027-09"
      },
      "interest": 490416.81,
-     "end_position": 20541233.19
+     "end_position": 20541233.19,
+     "both_loans": {
+      "amount": 9584483.24,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-01",
@@ -3498,7 +4082,11 @@
       "month": "2027-09"
      },
      "interest": 486824.67,
-     "end_position": 20544825.33
+     "end_position": 20544825.33,
+     "both_loans": {
+      "amount": 9562567.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-01",
@@ -3514,7 +4102,11 @@
       "month": "2027-09"
      },
      "interest": 483358.41,
-     "end_position": 20548291.59
+     "end_position": 20548291.59,
+     "both_loans": {
+      "amount": 9540805.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-01",
@@ -3530,7 +4122,11 @@
       "month": "2027-09"
      },
      "interest": 480117.75,
-     "end_position": 20551532.25
+     "end_position": 20551532.25,
+     "both_loans": {
+      "amount": 9519196.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-01",
@@ -3546,7 +4142,11 @@
       "month": "2027-09"
      },
      "interest": 477201.72,
-     "end_position": 20554448.28
+     "end_position": 20554448.28,
+     "both_loans": {
+      "amount": 9497739.19,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-02",
@@ -3562,7 +4162,11 @@
       "month": "2027-09"
      },
      "interest": 494135.72,
-     "end_position": 20537514.28
+     "end_position": 20537514.28,
+     "both_loans": {
+      "amount": 9606554.63,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-02",
@@ -3578,7 +4182,11 @@
       "month": "2027-09"
      },
      "interest": 490416.81,
-     "end_position": 20541233.19
+     "end_position": 20541233.19,
+     "both_loans": {
+      "amount": 9584483.24,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-02",
@@ -3594,7 +4202,11 @@
       "month": "2027-09"
      },
      "interest": 486824.67,
-     "end_position": 20544825.33
+     "end_position": 20544825.33,
+     "both_loans": {
+      "amount": 9562567.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-02",
@@ -3610,7 +4222,11 @@
       "month": "2027-09"
      },
      "interest": 483358.41,
-     "end_position": 20548291.59
+     "end_position": 20548291.59,
+     "both_loans": {
+      "amount": 9540805.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-02",
@@ -3626,7 +4242,11 @@
       "month": "2027-09"
      },
      "interest": 480117.75,
-     "end_position": 20551532.25
+     "end_position": 20551532.25,
+     "both_loans": {
+      "amount": 9519196.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-02",
@@ -3642,7 +4262,11 @@
       "month": "2027-09"
      },
      "interest": 477201.72,
-     "end_position": 20554448.28
+     "end_position": 20554448.28,
+     "both_loans": {
+      "amount": 9497739.19,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-03",
@@ -3658,7 +4282,11 @@
       "month": "2027-09"
      },
      "interest": 494135.72,
-     "end_position": 20537514.28
+     "end_position": 20537514.28,
+     "both_loans": {
+      "amount": 9606554.63,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-03",
@@ -3674,7 +4302,11 @@
       "month": "2027-09"
      },
      "interest": 490416.81,
-     "end_position": 20541233.19
+     "end_position": 20541233.19,
+     "both_loans": {
+      "amount": 9584483.24,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-03",
@@ -3690,7 +4322,11 @@
       "month": "2027-09"
      },
      "interest": 486824.67,
-     "end_position": 20544825.33
+     "end_position": 20544825.33,
+     "both_loans": {
+      "amount": 9562567.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-03",
@@ -3706,7 +4342,11 @@
       "month": "2027-09"
      },
      "interest": 483358.41,
-     "end_position": 20548291.59
+     "end_position": 20548291.59,
+     "both_loans": {
+      "amount": 9540805.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-03",
@@ -3722,7 +4362,11 @@
       "month": "2027-09"
      },
      "interest": 480117.75,
-     "end_position": 20551532.25
+     "end_position": 20551532.25,
+     "both_loans": {
+      "amount": 9519196.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-03",
@@ -3738,7 +4382,11 @@
       "month": "2027-09"
      },
      "interest": 477201.72,
-     "end_position": 20554448.28
+     "end_position": 20554448.28,
+     "both_loans": {
+      "amount": 9497739.19,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-04",
@@ -3754,7 +4402,11 @@
       "month": "2027-09"
      },
      "interest": 494135.72,
-     "end_position": 20537514.28
+     "end_position": 20537514.28,
+     "both_loans": {
+      "amount": 9606554.63,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-04",
@@ -3770,7 +4422,11 @@
       "month": "2027-09"
      },
      "interest": 490416.81,
-     "end_position": 20541233.19
+     "end_position": 20541233.19,
+     "both_loans": {
+      "amount": 9584483.24,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-04",
@@ -3786,7 +4442,11 @@
       "month": "2027-09"
      },
      "interest": 486824.67,
-     "end_position": 20544825.33
+     "end_position": 20544825.33,
+     "both_loans": {
+      "amount": 9562567.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-04",
@@ -3802,7 +4462,11 @@
       "month": "2027-09"
      },
      "interest": 483358.41,
-     "end_position": 20548291.59
+     "end_position": 20548291.59,
+     "both_loans": {
+      "amount": 9540805.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-04",
@@ -3818,7 +4482,11 @@
       "month": "2027-09"
      },
      "interest": 480117.75,
-     "end_position": 20551532.25
+     "end_position": 20551532.25,
+     "both_loans": {
+      "amount": 9519196.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-04",
@@ -3834,7 +4502,11 @@
       "month": "2027-09"
      },
      "interest": 477201.72,
-     "end_position": 20554448.28
+     "end_position": 20554448.28,
+     "both_loans": {
+      "amount": 9497739.19,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-05",
@@ -3850,7 +4522,11 @@
       "month": "2027-09"
      },
      "interest": 494135.72,
-     "end_position": 20537514.28
+     "end_position": 20537514.28,
+     "both_loans": {
+      "amount": 9606554.63,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-05",
@@ -3866,7 +4542,11 @@
       "month": "2027-09"
      },
      "interest": 490416.81,
-     "end_position": 20541233.19
+     "end_position": 20541233.19,
+     "both_loans": {
+      "amount": 9584483.24,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-05",
@@ -3882,7 +4562,11 @@
       "month": "2027-09"
      },
      "interest": 486824.67,
-     "end_position": 20544825.33
+     "end_position": 20544825.33,
+     "both_loans": {
+      "amount": 9562567.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-05",
@@ -3898,7 +4582,11 @@
       "month": "2027-09"
      },
      "interest": 483358.41,
-     "end_position": 20548291.59
+     "end_position": 20548291.59,
+     "both_loans": {
+      "amount": 9540805.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-05",
@@ -3914,7 +4602,11 @@
       "month": "2027-09"
      },
      "interest": 480117.75,
-     "end_position": 20551532.25
+     "end_position": 20551532.25,
+     "both_loans": {
+      "amount": 9519196.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-05",
@@ -3930,7 +4622,11 @@
       "month": "2027-09"
      },
      "interest": 477201.72,
-     "end_position": 20554448.28
+     "end_position": 20554448.28,
+     "both_loans": {
+      "amount": 9497739.19,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-06",
@@ -3946,7 +4642,11 @@
       "month": "2027-09"
      },
      "interest": 494135.72,
-     "end_position": 20537514.28
+     "end_position": 20537514.28,
+     "both_loans": {
+      "amount": 9606554.63,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-06",
@@ -3962,7 +4662,11 @@
       "month": "2027-09"
      },
      "interest": 490416.81,
-     "end_position": 20541233.19
+     "end_position": 20541233.19,
+     "both_loans": {
+      "amount": 9584483.24,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-06",
@@ -3978,7 +4682,11 @@
       "month": "2027-09"
      },
      "interest": 486824.67,
-     "end_position": 20544825.33
+     "end_position": 20544825.33,
+     "both_loans": {
+      "amount": 9562567.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-06",
@@ -3994,7 +4702,11 @@
       "month": "2027-09"
      },
      "interest": 483358.41,
-     "end_position": 20548291.59
+     "end_position": 20548291.59,
+     "both_loans": {
+      "amount": 9540805.09,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-06",
@@ -4010,7 +4722,11 @@
       "month": "2027-09"
      },
      "interest": 480117.75,
-     "end_position": 20551532.25
+     "end_position": 20551532.25,
+     "both_loans": {
+      "amount": 9519196.15,
+      "month": "2027-06"
+     }
     },
     {
      "batch": "2029-06",
@@ -4026,7 +4742,11 @@
       "month": "2027-09"
      },
      "interest": 477201.72,
-     "end_position": 20554448.28
+     "end_position": 20554448.28,
+     "both_loans": {
+      "amount": 9497739.19,
+      "month": "2027-06"
+     }
     }
    ]
   }
