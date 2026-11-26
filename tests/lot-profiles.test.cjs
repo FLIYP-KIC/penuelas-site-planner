@@ -7,11 +7,15 @@ for(const record of data.lots){
   const markers=context.profileMarkers(record);
   assert.equal(markers[1].distance,record.boundary_distance_m);assert.equal(markers[2].distance,record.length_m);
   assert.equal(context.profileSlopeText(record),'Street elevation needed');
-  const chart=context.lotProfileSvg(record),map=context.lotProfileMapSvg(record),html=context.lotProfilePrintHtml(data,record);
+  const chart=context.lotProfileSvg(record),map=context.lotProfileMapSvg(record,data.map_geometry),html=context.lotProfilePrintHtml(data,record);
   for(const str of [chart,map,html])assert(str.includes(record.section_id));
+  const profile=data.drawing.streets[record.street];
+  assert(html.includes(`Sheet ${profile.profile_sheet} supplies street-axis elevations`));
+  assert(html.includes(`<caption>${record.street} · bounding stations on sheet ${profile.profile_sheet}`));
+  if(record.street_match.interval_review)assert(html.includes('Station under review.'));
   assert(chart.includes('Distance along section (m)'));assert(chart.includes('datum unconfirmed'));
   assert(map.includes('EPSG:32161'));assert(map.includes('5 m'));
-  for(const text of ['Street elevation needed','A · carport slab','B · property line','C · curb tie-in','Date','Reviewer','A4 landscape','No road or driveway design','Drawn ground','2016','NAVD 88'])assert(html.includes(text),text);
+  for(const text of ['Street elevation needed','A · carport slab','B · property line','C · curb tie-in','Date','Reviewer','A4 landscape','Drawn ground','2016','NAVD 88'])assert(html.includes(text),text);
   assert(html.includes(Math.round(record.earthwork.cut_m3).toLocaleString('en-US')));
   assert(!html.includes('Scroll chart horizontally'));
   assert(!/NaN|undefined|Infinity/.test(html));

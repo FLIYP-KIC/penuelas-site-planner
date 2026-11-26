@@ -1,0 +1,668 @@
+{
+  "source_pdf": "inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf",
+  "source_sha256": "fff4a9927e030425abb3e33b4fd3d97b63897de4a96f07fa4b3c7833b3dcb67c",
+  "reviewed_on": "2026-11-26",
+  "grading_sheet": {
+    "page": 4,
+    "title": "SI101 · Plano de Nivelación",
+    "date": "February 2014",
+    "revision": "March 2, 2016: Phase 1 levels",
+    "vertical_reference": "Not identified; engineer confirmation needed"
+  },
+  "street_plan": {
+    "page": 5,
+    "title": "SI103 · Plano de Calles",
+    "date": "February 2014",
+    "revision": "No later revision identified in title block",
+    "scale": "1:1000"
+  },
+  "assumptions": [
+    "The section follows the saved geometric access check: front centre of carport to property line, then nearest point on the recovered street trace. The 3.0 m lane is a planning assumption.",
+    "Sheet 4 lot elevations use the existing earthwork plane fit and higher value of stacked front-corner pairs. Stop that surface at the property line; do not extend it across the road reserve.",
+    "The 3.5 m front allowance is the owner's planning assumption, not a verified legal setback.",
+    "The sheet 4 pad value is the lot surface at the home centre, not a surveyed or designed carport slab elevation. The viewer's raised display model is not an elevation source.",
+    "No vertical datum correction is applied. USGS reports NAVD 88; compatibility with the drawings and Puerto Rico PRVD02 needs confirmation."
+  ],
+  "street_profiles": {
+    "6": "SI301",
+    "7": "SI302",
+    "8": "SI303",
+    "9": "SI304"
+  },
+  "profile_revisions": {
+    "6": "February 2014",
+    "7": "February 2014",
+    "8": "February 2014, Phase 1 levels revised March 2, 2016",
+    "9": "February 2014, Phase 1 levels revised March 2, 2016"
+  },
+  "control_method": "Stations and axis/ground levels read from the named street profiles on sheets 6–9. Sheet 5 station dot centres in unrotated PDF points are registered through sheet 3 into EPSG:32161. Adjacent stations bound each segment. PC–PT curves follow the tangent of the incoming segment and the drawn endpoints. Station values are scaled to the printed interval within each segment.",
+  "curb_question": "Confirm the curb tie-in at the driveway, the carport slab and the property-line levels. Identify the drawing and lidar datum and record a common benchmark.",
+  "streets": {
+    "Calle 4": {
+      "profile_sheet": 7,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            703.2,
+            466.56
+          ],
+          "design_axis_m": 101.39,
+          "historical_ground_m": 105.25
+        },
+        {
+          "station_m": 9,
+          "page_pt": [
+            720.48,
+            485.28
+          ],
+          "design_axis_m": 101.18,
+          "historical_ground_m": 104.82
+        },
+        {
+          "station_m": 38.13,
+          "page_pt": [
+            801.84,
+            498.96
+          ],
+          "design_axis_m": 100.53,
+          "historical_ground_m": 103
+        }
+      ]
+    },
+    "Calle 3": {
+      "profile_sheet": 7,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            727.92,
+            940.56
+          ],
+          "design_axis_m": 95,
+          "historical_ground_m": 97.98
+        },
+        {
+          "station_m": 78.99,
+          "page_pt": [
+            507.36,
+            903.6
+          ],
+          "design_axis_m": 97.6,
+          "historical_ground_m": 98.25,
+          "curve_start": true
+        },
+        {
+          "station_m": 89.58,
+          "page_pt": [
+            486.72,
+            884.16
+          ],
+          "design_axis_m": 97.95,
+          "historical_ground_m": 98.97
+        },
+        {
+          "station_m": 131.31,
+          "page_pt": [
+            460.08,
+            768.96
+          ],
+          "design_axis_m": 99.33,
+          "historical_ground_m": 101.8,
+          "curve_start": true
+        },
+        {
+          "station_m": 153.9,
+          "page_pt": [
+            497.04,
+            729.6
+          ],
+          "design_axis_m": 100.07,
+          "historical_ground_m": 102.95
+        },
+        {
+          "station_m": 246.58,
+          "page_pt": [
+            756.0,
+            772.8
+          ],
+          "design_axis_m": 97.1,
+          "historical_ground_m": 100.44
+        },
+        {
+          "station_m": 303.58,
+          "page_pt": [
+            915.36,
+            799.68
+          ],
+          "design_axis_m": 95.49,
+          "historical_ground_m": 98.58
+        },
+        {
+          "station_m": 464.08,
+          "page_pt": [
+            1363.68,
+            874.56
+          ],
+          "design_axis_m": 90.96,
+          "historical_ground_m": 90.5
+        }
+      ]
+    },
+    "Calle 1": {
+      "profile_sheet": 7,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            476.16,
+            1237.2
+          ],
+          "design_axis_m": 94.8,
+          "historical_ground_m": 93.17
+        },
+        {
+          "station_m": 70.35,
+          "page_pt": [
+            672.72,
+            1270.32
+          ],
+          "design_axis_m": 94.4,
+          "historical_ground_m": 92.68
+        },
+        {
+          "station_m": 129.35,
+          "page_pt": [
+            700.32,
+            1105.44
+          ],
+          "design_axis_m": 94.7,
+          "historical_ground_m": 95
+        },
+        {
+          "station_m": 188.35,
+          "page_pt": [
+            727.92,
+            940.56
+          ],
+          "design_axis_m": 95,
+          "historical_ground_m": 97.98
+        },
+        {
+          "station_m": 248.35,
+          "page_pt": [
+            756.0,
+            772.8
+          ],
+          "design_axis_m": 97.1,
+          "historical_ground_m": 100.44
+        },
+        {
+          "station_m": 309.35,
+          "page_pt": [
+            784.56,
+            602.4
+          ],
+          "design_axis_m": 99.23,
+          "historical_ground_m": 102.78
+        },
+        {
+          "station_m": 346.35,
+          "page_pt": [
+            801.84,
+            498.96
+          ],
+          "design_axis_m": 100.53,
+          "historical_ground_m": 103
+        },
+        {
+          "station_m": 391.26,
+          "page_pt": [
+            822.96,
+            373.68
+          ],
+          "design_axis_m": 102.1,
+          "historical_ground_m": 104.12
+        }
+      ]
+    },
+    "Calle 2": {
+      "profile_sheet": 7,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            442.8,
+            1062.24
+          ],
+          "design_axis_m": 97,
+          "historical_ground_m": 95.95
+        },
+        {
+          "station_m": 92.15,
+          "page_pt": [
+            700.32,
+            1105.44
+          ],
+          "design_axis_m": 94.7,
+          "historical_ground_m": 94.95
+        }
+      ]
+    },
+    "Avenida Valdivieso": {
+      "profile_sheet": 6,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            1447.2,
+            1329.36
+          ],
+          "design_axis_m": 86.75,
+          "historical_ground_m": 87.09
+        },
+        {
+          "station_m": 10.64,
+          "page_pt": [
+            1452.0,
+            1299.6
+          ],
+          "design_axis_m": 86.96,
+          "historical_ground_m": 87.18,
+          "curve_start": true
+        },
+        {
+          "station_m": 50.04,
+          "page_pt": [
+            1446.72,
+            1188.72
+          ],
+          "design_axis_m": 87.75,
+          "historical_ground_m": 88.33
+        },
+        {
+          "station_m": 98.83,
+          "page_pt": [
+            1411.44,
+            1054.8
+          ],
+          "design_axis_m": 88.72,
+          "historical_ground_m": 89.88
+        },
+        {
+          "station_m": 164.77,
+          "page_pt": [
+            1363.68,
+            874.56
+          ],
+          "design_axis_m": 90.96,
+          "historical_ground_m": 90.5
+        },
+        {
+          "station_m": 225.25,
+          "page_pt": [
+            1320.0,
+            708.96
+          ],
+          "design_axis_m": 93.02,
+          "historical_ground_m": 92.44,
+          "curve_start": true
+        },
+        {
+          "station_m": 236.72,
+          "page_pt": [
+            1297.2,
+            688.32
+          ],
+          "design_axis_m": 93.36,
+          "historical_ground_m": 93.09
+        },
+        {
+          "station_m": 299.21,
+          "page_pt": [
+            1122.72,
+            659.04
+          ],
+          "design_axis_m": 95.36,
+          "historical_ground_m": 95.18
+        },
+        {
+          "station_m": 360.21,
+          "page_pt": [
+            952.32,
+            630.48
+          ],
+          "design_axis_m": 97.31,
+          "historical_ground_m": 99.04
+        },
+        {
+          "station_m": 420.21,
+          "page_pt": [
+            784.56,
+            602.4
+          ],
+          "design_axis_m": 99.23,
+          "historical_ground_m": 102.78
+        },
+        {
+          "station_m": 506.86,
+          "page_pt": [
+            542.64,
+            561.84
+          ],
+          "design_axis_m": 101.83,
+          "historical_ground_m": 106.13
+        }
+      ]
+    },
+    "Calle 5": {
+      "profile_sheet": 8,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            952.32,
+            630.48
+          ],
+          "design_axis_m": 97.31,
+          "historical_ground_m": 99.04
+        },
+        {
+          "station_m": 41,
+          "page_pt": [
+            971.52,
+            516.0
+          ],
+          "design_axis_m": 98.33,
+          "historical_ground_m": 99.31,
+          "curve_start": true
+        },
+        {
+          "station_m": 55.14,
+          "page_pt": [
+            1000.8,
+            494.88
+          ],
+          "design_axis_m": 98.68,
+          "historical_ground_m": 99
+        },
+        {
+          "station_m": 107.14,
+          "page_pt": [
+            1146.0,
+            519.36
+          ],
+          "design_axis_m": 96.59,
+          "historical_ground_m": 97.18,
+          "length_review": {
+            "difference_m": 0.85,
+            "finding": "Sheet 5 draws about 39.85 m between these station dots. Sheets 5 and 8 print 39.00 m. Confirm the terminal station and the tie-in location."
+          }
+        },
+        {
+          "station_m": 146.14,
+          "page_pt": [
+            1257.36,
+            537.84
+          ],
+          "design_axis_m": 96.94,
+          "historical_ground_m": 95.03
+        }
+      ]
+    },
+    "Calle 6": {
+      "profile_sheet": 8,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            1122.72,
+            659.04
+          ],
+          "design_axis_m": 95.36,
+          "historical_ground_m": 95.18
+        },
+        {
+          "station_m": 50,
+          "page_pt": [
+            1146.0,
+            519.36
+          ],
+          "design_axis_m": 96.59,
+          "historical_ground_m": 97.18
+        }
+      ]
+    },
+    "Calle 7": {
+      "profile_sheet": 8,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            915.36,
+            799.68
+          ],
+          "design_axis_m": 95.49,
+          "historical_ground_m": 98.58
+        },
+        {
+          "station_m": 60,
+          "page_pt": [
+            887.28,
+            967.2
+          ],
+          "design_axis_m": 94.77,
+          "historical_ground_m": 96.75
+        },
+        {
+          "station_m": 247.61,
+          "page_pt": [
+            1411.44,
+            1054.8
+          ],
+          "design_axis_m": 88.72,
+          "historical_ground_m": 89.88
+        }
+      ]
+    },
+    "Calle 8": {
+      "profile_sheet": 8,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            1411.44,
+            1054.8
+          ],
+          "design_axis_m": 88.72,
+          "historical_ground_m": 89.88
+        },
+        {
+          "station_m": 13.68,
+          "page_pt": [
+            1450.08,
+            1051.2
+          ],
+          "design_axis_m": 88.88,
+          "historical_ground_m": 89.38,
+          "curve_start": true
+        },
+        {
+          "station_m": 36.62,
+          "page_pt": [
+            1514.16,
+            1058.4
+          ],
+          "design_axis_m": 88.91,
+          "historical_ground_m": 88.75
+        },
+        {
+          "station_m": 54.19,
+          "page_pt": [
+            1561.2,
+            1074.24
+          ],
+          "design_axis_m": 89.11,
+          "historical_ground_m": 87.33,
+          "curve_start": true
+        },
+        {
+          "station_m": 69.9,
+          "page_pt": [
+            1597.2,
+            1056.24
+          ],
+          "design_axis_m": 88.91,
+          "historical_ground_m": 87.25
+        },
+        {
+          "station_m": 121.9,
+          "page_pt": [
+            1644.0,
+            916.56
+          ],
+          "design_axis_m": 88.26,
+          "historical_ground_m": 87
+        },
+        {
+          "station_m": 180.9,
+          "page_pt": [
+            1697.04,
+            758.16
+          ],
+          "design_axis_m": 88.61,
+          "historical_ground_m": 88.48
+        },
+        {
+          "station_m": 239.9,
+          "page_pt": [
+            1750.08,
+            599.76
+          ],
+          "design_axis_m": 88.96,
+          "historical_ground_m": 89.8
+        },
+        {
+          "station_m": 298.9,
+          "page_pt": [
+            1803.12,
+            441.36
+          ],
+          "design_axis_m": 89.35,
+          "historical_ground_m": 89.7
+        }
+      ]
+    },
+    "Calle 11": {
+      "profile_sheet": 9,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            1750.08,
+            599.76
+          ],
+          "design_axis_m": 88.96,
+          "historical_ground_m": 89.8
+        },
+        {
+          "station_m": 107.5,
+          "page_pt": [
+            1461.36,
+            503.04
+          ],
+          "design_axis_m": 92.4,
+          "historical_ground_m": 92.58,
+          "curve_start": true
+        },
+        {
+          "station_m": 121.64,
+          "page_pt": [
+            1445.28,
+            470.64
+          ],
+          "design_axis_m": 92.85,
+          "historical_ground_m": 92.83
+        },
+        {
+          "station_m": 162.64,
+          "page_pt": [
+            1482.24,
+            360.48
+          ],
+          "design_axis_m": 93.17,
+          "historical_ground_m": 93.89,
+          "curve_start": true
+        },
+        {
+          "station_m": 176.78,
+          "page_pt": [
+            1514.4,
+            344.4
+          ],
+          "design_axis_m": 92.72,
+          "historical_ground_m": 93.68
+        },
+        {
+          "station_m": 227.93,
+          "page_pt": [
+            1651.92,
+            390.48
+          ],
+          "design_axis_m": 91.09,
+          "historical_ground_m": 89
+        },
+        {
+          "station_m": 284.28,
+          "page_pt": [
+            1803.12,
+            441.36
+          ],
+          "design_axis_m": 89.35,
+          "historical_ground_m": 89.7
+        },
+        {
+          "station_m": 310.28,
+          "page_pt": [
+            1873.2,
+            464.64
+          ],
+          "design_axis_m": 89.56,
+          "historical_ground_m": 89.2
+        }
+      ]
+    },
+    "Calle 12": {
+      "profile_sheet": 9,
+      "controls": [
+        {
+          "station_m": 0,
+          "page_pt": [
+            1686.48,
+            238.08
+          ],
+          "design_axis_m": 91.51,
+          "historical_ground_m": 88.75
+        },
+        {
+          "station_m": 9,
+          "page_pt": [
+            1694.88,
+            262.08
+          ],
+          "design_axis_m": 91.44,
+          "historical_ground_m": 88.43
+        },
+        {
+          "station_m": 56.82,
+          "page_pt": [
+            1651.92,
+            390.48
+          ],
+          "design_axis_m": 91.09,
+          "historical_ground_m": 89
+        }
+      ]
+    }
+  }
+}

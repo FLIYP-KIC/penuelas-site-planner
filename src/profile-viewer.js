@@ -1,9 +1,9 @@
-/* Expansion 1: Calle 4 pilot. Kept separate from Anita's open utility and public-viewer branches. */
+/* House-to-street sections in the survey-aligned viewer. */
 const LOT_PROFILES=@@FILE:src/data/lot_profiles.json@@;
 const profileByLot=new Map(LOT_PROFILES.lots.map(row=>[row.lot,row]));
 const profileDialog=document.createElement('dialog');
 profileDialog.id='houseProfileDialog';profileDialog.setAttribute('aria-labelledby','houseProfileTitle');
-profileDialog.innerHTML='<div class="profileToolbar"><h2 id="houseProfileTitle">House to street</h2><button id="printLotProfile">Printable lot sheet</button><button id="printCurrentProfile" hidden>Print / Save PDF</button><button id="closeLotProfile" aria-label="Close house to street">Back to map</button></div><div id="houseProfileContent" class="lotProfile"></div><div class="profileToolbar"><button data-profile-sheet="4">Sheet 4 · Grading</button><button data-profile-sheet="5">Sheet 5 · Street plan</button><button data-profile-sheet="7">Sheet 7 · Street profile</button><span id="profilePrintStatus" role="status"></span></div>';
+profileDialog.innerHTML='<div class="profileToolbar"><h2 id="houseProfileTitle">House to street</h2><button id="printLotProfile">Printable lot sheet</button><button id="printCurrentProfile" hidden>Print / Save PDF</button><button id="closeLotProfile" aria-label="Close house to street">Back to map</button></div><div id="houseProfileContent" class="lotProfile"></div><div class="profileToolbar"><button data-profile-sheet="4">Sheet 4 · Grading</button><button data-profile-sheet="5">Sheet 5 · Street plan</button><button data-street-profile data-profile-sheet="7">Sheet 7 · Street profile</button><span id="profilePrintStatus" role="status"></span></div>';
 document.body.append(profileDialog);
 const profileStyle=document.createElement('style');profileStyle.textContent=LOT_PROFILE_CSS;document.head.append(profileStyle);
 const profileSectionGroup=new THREE.Group();scene.add(profileSectionGroup);
@@ -38,6 +38,10 @@ function syncProfileSection(){
 function openHouseProfile(record){
  activeProfile=record;syncProfileSection();
  document.getElementById('houseProfileContent').innerHTML=lotProfileContent(LOT_PROFILES,record);
+ const page=LOT_PROFILES.drawing.streets[record.street].profile_sheet;
+ const profileButton=profileDialog.querySelector('[data-street-profile]');
+ profileButton.dataset.profileSheet=String(page);
+ profileButton.textContent=`Sheet ${page} · Street profile`;
  document.getElementById('houseProfileTitle').textContent=`Lot ${record.lot} · House to street`;
  document.getElementById('profilePrintStatus').textContent='';
  document.getElementById('printCurrentProfile').hidden=true;
@@ -62,7 +66,7 @@ showLotCard=function(lot){
  if(!previewEnabled())return;
  const card=document.getElementById('lotcard'),record=profileByLot.get(lot.lot);
  const region=document.createElement('section');region.className='lotProfileLink';
- region.innerHTML=record?'<button id="openHouseProfile">House to street</button><p class="noteText">Calle 4 pilot · ground, planned lot surface &amp; printable site-meeting sheet. Street elevation needed.</p>':'<p class="noteText">House-to-street profile not reviewed. Pilot coverage: Calle 4 lots 53 and 54.</p>';
+ region.innerHTML=record?'<button id="openHouseProfile">House to street</button><p class="noteText">Compare ground and planned grades along the driveway and print the lot sheet.</p>':'<p class="noteText">House-to-street profile unavailable for this lot.</p>';
  card.insertBefore(region,card.querySelector('.lotMoney'));
  if(record)document.getElementById('openHouseProfile').onclick=()=>openHouseProfile(record);
  const close=document.getElementById('closeLot'),before=close.onclick;

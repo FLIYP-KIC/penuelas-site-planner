@@ -1,5 +1,7 @@
 # Calle 4 house-to-street pilot
 
+This records the two-lot pilot as it stood at handoff. For current coverage, drawing checks and printing, see the [178-lot house-to-street review](street-profiles.md).
+
 November 26, 2026 · Expansion step 1 from [Anita's six-step plan, PR 25](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/25). This extends original roadmap step 2. PR 25 remains a proposed plan; this implementation does not merge it or the separate electrical/public builds.
 
 ## What to review
@@ -35,7 +37,7 @@ Confirm the cul-de-sac grading and proposed curb tie-in at C, and record actual 
 
 The six proposed expansion steps remain:
 
-1. **Current:** review these two pilot sheets, resolve measured levels/datum, then extend sections to other streets with supported profiles. Current coverage is 2 of 178 homes; the remaining 176 are labelled as not reviewed.
+1. **Pilot handoff.** Review these two sheets, resolve measured levels and datum, and extend the review to the other streets. At pilot handoff, 2 of 178 homes had sections.
 2. **Next:** sheet 30 electrical easements and utility evidence by lot, starting with these pilots and the lot 187/188 service examples. Anita's electrical work is in [PR 24](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/24). Do not treat a proposed easement as recorded.
 3. Phase 2 contractor quantity/bid sheet using Anita's designated pricing, keeping storm drainage, hauling and the shared water approach visible.
 4. Private monthly permit/batch/funding scenarios against the reconciled workbooks; dated permit and TIPS evidence still needed.
