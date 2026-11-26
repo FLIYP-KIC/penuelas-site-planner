@@ -1,0 +1,10 @@
+{
+ "note": "Prices and quantity revisions that Anita designates for the private Phase 2 bid sheet (scripts/bid_sheet.py, docs/bid-sheet.md). Every price needs its source (a quote, or the file, tab and rows of a price sheet), the source date or \"unknown\", the phase it was quoted for, its unit and what it includes. Never enter a price without a source. House construction prices belong in the per-home model (scripts/home_economics.py), not here.",
+ "handoff": {
+  "requested": "2026-11-26",
+  "status": "Awaiting Anita's updated price sheet or quote, or the file, tab and rows of the existing source to use, and the work each covers.",
+  "received": null
+ },
+ "prices": [],
+ "quantity_revisions": []
+}

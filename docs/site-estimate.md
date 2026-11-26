@@ -107,4 +107,4 @@ Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per
    - 26 pads priced for 27 homes. Phase 2 uses one per home.
    - Near-zero prices.
    - Unconfirmed unit codes. M.J. pieces, for example, are listed in `ml` at $1,000 each.
-5. **Contractor pricing.** None of the rates has been confirmed for Phase 2's scope, timing or location.
+5. **Contractor pricing.** None of the rates has been confirmed for Phase 2's scope, timing or location. The [Phase 2 bid sheet](bid-sheet.md) reproduces this estimate line by line, adds the storm drainage, hauling and shared water quantities left out here, and applies prices Anita designates with their source and date.
