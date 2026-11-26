@@ -16,6 +16,8 @@
     "@@FILE:scripts/data/sewer-network.json@@": "scripts/data/sewer-network.json",
     "@@FILE:src/electrical.js@@": "src/electrical.js",
     "@@FILE:scripts/data/electrical-network.json@@": "scripts/data/electrical-network.json",
+    "@@FILE:src/lot-utilities.js@@": "src/lot-utilities.js",
+    "@@FILE:scripts/data/lot-utilities.json@@": "scripts/data/lot-utilities.json",
     "@@FILE:src/storm.js@@": "src/storm.js",
     "@@FILE:scripts/data/storm-network.json@@": "scripts/data/storm-network.json",
     "@@FILE:scripts/data/home-economics.json@@": "scripts/data/home-economics.json",
