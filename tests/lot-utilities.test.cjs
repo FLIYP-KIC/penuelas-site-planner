@@ -24,15 +24,20 @@ test('the lot cards distinguish the pilots and the two electrical endpoint cases
   const html = lot => context.utilityLotHtml(record, lot);
   assert.match(html(53), /Drawn connection<\/b> · service stroke joins the 4-inch main/);
   assert.match(html(54), /Supply through the fitting is unconfirmed/);
+  assert.match(html(54), /4-inch drilled cast-iron cap/);
   for (const lot of [53, 54]) {
     assert.match(html(lot), /Calle 4 · MH 17–7/);
     assert.match(html(lot), /frontage beyond the matched western area/);
+    assert.match(html(lot), /Drawn catchment 7A.*inlet 7A, then inlet 7.*western outfall at PR-132/);
+    assert.match(html(lot), /2\.25% toward Calle 1/);
+    for (const page of [7, 11]) assert.ok(html(lot).includes(`data-sheet="${page}"`));
   }
   assert.match(html(187), /traced to a pedestal/);
   assert.match(html(188), /supply endpoint unconfirmed/);
   for (const lot of [187, 188]) {
     assert.match(html(lot), /DG-08.*Mapped lot overlap/);
     assert.match(html(lot), /east section beyond sheet 18’s matched area/);
+    assert.doesNotMatch(html(lot), /Drawn catchment 7A/);
   }
 });
 
@@ -42,4 +47,5 @@ test('water layers use only mapped main parts and hydrants', () => {
   assert.deepEqual(Array.from(features.filter(f => !f.point), f => f.coordinates), record.water.mains.flatMap(r => r.parts));
   assert.deepEqual(Array.from(features.filter(f => f.point), f => f.coordinates[0]), record.water.hydrants.map(h => h.point));
   assert.match(context.utilityDataHtml(record), /112.7 m · Shared PR-132 approach/);
+  assert.match(context.utilityDataHtml(record), /4-inch valve and a 4 × 4 × 4-inch tee/);
 });

@@ -34,6 +34,9 @@ class LotUtilityTests(unittest.TestCase):
         self.assertEqual([f['id'] for f in features if f['width_m'] is None], ['E-01'])
         self.assertEqual(len([f for f in features if f['width_m'] == 3.048]), 10)
         self.assertEqual(features[0]['width_m'], 30.48)
+        entrance = next(f for f in features if f['id'] == 'E-01')
+        self.assertIn('P6', entrance['location'])
+        self.assertIsNone(entrance['length_m'])
         for f in features:
             points = [utility.ground(*p) for p in f['coordinates']]
             shape = Polygon(points) if f['width_m'] is not None else LineString(points)
@@ -61,8 +64,13 @@ class LotUtilityTests(unittest.TestCase):
             self.assertEqual(row['sewer']['service']['source_paths'], [sewer_path])
             self.assertEqual(row['sewer']['service']['main'], 'Calle 4 · MH 17–7')
             self.assertIsNone(row['storm']['nearby'])
+            basin = row['storm']['catchment']
+            self.assertEqual((basin['id'], basin['inlet'], basin['next_inlet']), ('7A', '7A', '7'))
+            self.assertEqual((basin['street_grade_pct'], basin['downhill_toward']), (2.25, 'Calle 1'))
             self.assertEqual(row['water']['coverage'], 'outside')
             self.assertEqual(row['water']['service']['status'], water_status)
+        self.assertEqual(self.lots['54']['water']['service']['fitting'], '4-inch drilled cast-iron cap')
+        self.assertEqual({n for n, row in self.lots.items() if 'catchment' in row['storm']}, {'53', '54'})
 
     def test_traced_and_partial_power_endpoints_are_preserved(self):
         partial = {int(k) for k, r in self.lots.items() if r['power']['secondary']['status'] == 'partial'}
