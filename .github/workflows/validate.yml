@@ -23,6 +23,9 @@ jobs:
       - run: python scripts/read_sheet4_grades.py --check
       - run: python scripts/compare_grading_sheet.py --check
       - run: python scripts/lot_profiles.py --check
+      - run: python scripts/read_electrical_sheets.py --check
+      - run: python scripts/read_lot_utilities.py --check
+      - run: python scripts/monthly_schedule.py --check
       - run: python scripts/build.py
       - run: python -m unittest discover -s tests -p 'test_*.py' -v
       - run: node tests/validate-viewer.cjs

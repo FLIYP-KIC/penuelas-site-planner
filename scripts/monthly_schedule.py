@@ -210,7 +210,8 @@ def phase_schedule(key, recorded):
     if len(batch) != 1:
         raise ValueError(f'{key}: expected one {BATCH_LINE} line')
     construction = batch[0]['draws']
-    other = [sum(line['draws'][m] for line in lines if line['label'] != BATCH_LINE) for m in range(len(months))]
+    # These unrounded inputs are serialized for the viewer. Keep the sum reproducible across Python versions.
+    other = [math.fsum(line['draws'][m] for line in lines if line['label'] != BATCH_LINE) for m in range(len(months))]
     rolled = roll(other, construction, used['closings'], used['rate'], used['release_price'], used['withheld_share'])
 
     # The adopted record, the workbook script's own rebuild and this schedule must agree to the cent.
