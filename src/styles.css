@@ -104,7 +104,7 @@ body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height
 #alignedPlanControls { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 #alignedPlanOpacity { flex: 1; min-width: 0; }
 /* Where the panel is narrow, the run tables scroll sideways in their box rather than overlapping their columns. */
-.stormRuns{min-width:194px}.sewerRuns{min-width:220px}
+.stormRuns{min-width:194px}.sewerRuns{min-width:220px}.electricalRuns{min-width:200px}
 /* Map layers: grouped, with each layer's legend shown only while the layer is on. */
 .layerGroup{margin-top:8px}
 .layerGroupTitle{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#a1c8bb;margin:2px 0}
@@ -150,3 +150,9 @@ body.planMode #readout{max-width:calc(100vw - 170px)}}
 
 /* Money tab on phones: end the panel above the bottom bar, whose height the viewer measures (step 5). */
 @media(max-width:550px){body.moneyMode #panel{max-height:calc(100vh - 110px - var(--bottombar-height,99px))}}
+
+.utilityLot{margin-top:8px;border-block:1px solid #8bd5bd33;padding:4px 0}
+.utilityLot summary{color:#a9eed6;font-weight:600}
+.utilityLot h4,.utilityData h4{margin:12px 0 3px;color:#d4ece2;font-size:inherit}
+.utilityLot p{margin:4px 0 6px;overflow-wrap:anywhere}
+.utilityData li{margin-bottom:6px}

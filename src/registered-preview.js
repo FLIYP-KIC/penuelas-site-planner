@@ -48,6 +48,10 @@ alignedPlanOpacity.addEventListener('input', () => {
 const ALIGNED_HOMES = @@FILE:src/data/aligned_homes.json@@;
 const ALIGNED_EARTHWORK = @@FILE:src/data/aligned_earthwork.json@@;
 const ALIGNED_SHEET4 = @@FILE:src/data/sheet4_comparison.json@@;
+const LOT_UTILITIES = @@FILE:scripts/data/lot-utilities.json@@;
+const easementSwitch = document.getElementById('reviewEasements');
+const lotUtilityOverlay = createLotUtilityOverlay(scene, LOT_UTILITIES, terrainPoint);
+exEl.addEventListener('input', lotUtilityOverlay.draw);
 const alignedHomeByLot = new Map(ALIGNED_HOMES.homes.map(home => [home.lot, home]));
 const alignedHomeGroup = new THREE.Group();
 scene.add(alignedHomeGroup);
@@ -118,6 +122,7 @@ function syncCandidateLots(){
  candidateGroup.visible=enabled&&stage>=1&&document.getElementById('layLots').checked;
  if(enabled)lotGroup.visible=false;
  syncAlignedHomes();
+ lotUtilityOverlay.sync(enabled&&easementSwitch.checked,layerHomes&&stage>=2,phaseMode,window.selectedLotForCard?.lot);
  candidateGroup.children.forEach(o=>{
   const c=candidateByLot.get(o.userData.lot),selected=window.selectedLotForCard?.lot===c.lot,dim=phaseMode!==0&&phaseMode!==c.phase;
   if(o.isSprite){const state=lotLabelState(camera.position.distanceTo(o.position),{numbersOn:document.getElementById('reviewNumbers').checked&&!dim,selected});o.visible=state.visible;o.scale.set(state.width,state.width/2,1);return;}
@@ -128,7 +133,7 @@ function syncCandidateLots(){
 seatCandidateLots();exEl.addEventListener('input',()=>{seatCandidateLots();syncCandidateLots();});
 controls.addEventListener('change',syncCandidateLots);
 const priorApplyVis=applyVis;applyVis=function(){priorApplyVis();syncCandidateLots();};window.__applyVis=applyVis;
-window.displayedInfrastructure=()=>previewEnabled()?REGISTERED_PLAN.features.filter(f=>f.kind!=='sewer').concat(sewerFeatures(SEWER_NETWORK),stormFeatures(STORM_NETWORK)):PLANINFRA.features;
+window.displayedInfrastructure=()=>previewEnabled()?REGISTERED_PLAN.features.filter(f=>f.kind!=='sewer').concat(sewerFeatures(SEWER_NETWORK),stormFeatures(STORM_NETWORK),electricalFeatures(ELECTRICAL_NETWORK),waterFeatures(LOT_UTILITIES.water)):PLANINFRA.features;
 window.findDisplayedLot=(lon,lat)=>previewEnabled()?lotByNumber.get(candidatePolygons.find(c=>inPoly(lon,lat,c.points))?.lot):LOTS[LOTSP.findIndex(p=>inPoly(lon,lat,p))];
 window.displayedLotScreeningNote=L=>previewEnabled()?lotEarthworkReadout(ALIGNED_EARTHWORK,L.lot):' · Pad EL. '+L.pad.toFixed(2)+' m · Cut ≈ '+L.cut.toLocaleString()+' m³ · Fill ≈ '+L.fill.toLocaleString()+' m³';
 window.displayedHitReadout=(message,L,elevation)=>previewEnabled()&&L?`Lot ${L.lot} · Recovered ${candidateByLot.get(L.lot).registered_area_m2.toFixed(2)} m² · Elev. ${elevation.toFixed(1)} m`:message;
@@ -150,9 +155,21 @@ showLotCard=function(L){
    ? `<details><summary>Printed length to confirm</summary>${openEdges.map(note=>`<p class="noteText">${note.note}</p>`).join('')}</details>`
    : '');
  const edgeNote=c.flags.includes('parcel_edge_review')?`<p class="flag">Parcel edge review: ${c.outside_parcel_m2.toFixed(2)} m² falls outside the transcribed survey boundary. No clipping applied.</p>`:'';
- card.innerHTML=`<button class="x" id="closeLot" aria-label="Close lot">×</button><div class="eyebrow">DRAWING-ALIGNED CANDIDATE · PHASE ${c.phase}</div><h3>Lot ${L.lot} / Block ${L.block}</h3><div class="lotStats"><div>${printedBasis?'Printed dimensions':'Plan table'}<strong>${c.reference_area_m2.toLocaleString()} m²</strong></div><div>Recovered shape<strong>${c.registered_area_m2.toLocaleString()} m²</strong></div></div><p class="${c.flags.length?'flag':'noteText'}">${c.area_difference_pct>0?'+':''}${c.area_difference_pct.toFixed(2)}% area difference. ${areaNote}</p>${edgeNote}${evidenceNote}${homeEconomicsHtml(HOME_ECONOMICS,L.lot,L.phase,mv('m_price'+L.phase))}<p class="noteText">Recovered from sheet 3 and aligned to sheet 2 survey coordinates. Field position is not independently verified.</p><p class="noteText">${homeNote}</p>${lotEarthworkCard(ALIGNED_EARTHWORK,L.lot)}<p class="noteText">${lotSheet4Note(ALIGNED_SHEET4,L.lot)}</p><button id="lotSource">Open lotification sheet</button>`;
+ card.innerHTML=`<button class="x" id="closeLot" aria-label="Close lot">×</button><div class="eyebrow">DRAWING-ALIGNED CANDIDATE · PHASE ${c.phase}</div><h3>Lot ${L.lot} / Block ${L.block}</h3>${utilityLotHtml(LOT_UTILITIES,L.lot)}<div class="lotStats"><div>${printedBasis?'Printed dimensions':'Plan table'}<strong>${c.reference_area_m2.toLocaleString()} m²</strong></div><div>Recovered shape<strong>${c.registered_area_m2.toLocaleString()} m²</strong></div></div><p class="${c.flags.length?'flag':'noteText'}">${c.area_difference_pct>0?'+':''}${c.area_difference_pct.toFixed(2)}% area difference. ${areaNote}</p>${edgeNote}${evidenceNote}${homeEconomicsHtml(HOME_ECONOMICS,L.lot,L.phase,mv('m_price'+L.phase))}<p class="noteText">Recovered from sheet 3 and aligned to sheet 2 survey coordinates. Field position is not independently verified.</p><p class="noteText">${homeNote}</p>${lotEarthworkCard(ALIGNED_EARTHWORK,L.lot)}<p class="noteText">${lotSheet4Note(ALIGNED_SHEET4,L.lot)}</p><button id="lotSource">Open lotification sheet</button>`;
  card.style.display='block';document.getElementById('closeLot').onclick=()=>{card.style.display='none';window.selectedLotForCard=null;syncCandidateLots();};document.getElementById('lotSource').onclick=()=>openSheet(3);syncCandidateLots();
+ card.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(Number(b.dataset.sheet)));
+ card.querySelector('[data-utility-map]').onclick=()=>focusLotUtilities(c.label);
 };
+function focusLotUtilities(center){
+ easementSwitch.checked=true;
+ layerHomes=true;document.getElementById('layHomes').checked=true;
+ setPlanMode(true);
+ const compact=matchMedia(COMPACT_LAYOUT_QUERY).matches;
+ const distance=compact?180:120;
+ const target=terrainPoint(...center,0);
+ if(compact) target.z+=planViewScale(distance,camera.fov,innerHeight).halfHeight*.48;
+ controls.target.copy(target);holdTopDown(distance);syncPlanView();applyVis();syncToggleButtons();
+}
 select.onchange=()=>{
  const L=lotByNumber.get(Number(select.value));if(!L)return;showLotCard(L);
  const center=previewEnabled()?candidateByLot.get(L.lot).label:[L.poly.reduce((s,p)=>s+p[0],0)/L.poly.length,L.poly.reduce((s,p)=>s+p[1],0)/L.poly.length];
@@ -180,6 +197,12 @@ function changePreview(){
    : 'Original layout shown. Home positions and grading use the earlier lot traces.';
  restoreAlignedPreview.hidden = enabled;
  const carsToggle=document.getElementById('layCars');carsToggle.disabled=enabled;carsToggle.title=enabled?'Cars belong to the inherited layout.':'';
+ for(const id of ['reviewPrimaryPower','reviewSecondaryPower']){
+   const toggle=document.getElementById(id);toggle.disabled=!enabled;
+   toggle.title=enabled?'':'Electrical linework is registered to the survey-aligned view.';
+ }
+ easementSwitch.disabled=!enabled;
+ document.getElementById('reviewWater').disabled=!enabled;
  const stormToggle=document.getElementById('reviewStorm');stormToggle.disabled=!enabled;stormToggle.title=enabled?'':'Storm drainage is read for the survey-aligned view only.';
  if (enabled) {
    layerCars = false;
@@ -192,8 +215,8 @@ function changePreview(){
  document.getElementById('auditLegend').textContent=enabled?'Amber: area or parcel-edge review. Area discrepancy colors agreeing candidates green. Document alignment is not field verification.':legacyAuditLegend;
  const sources=document.getElementById('sourcesBox');
  runTableObserver.disconnect();
- sources.innerHTML=enabled?previewDataPanel()+sewerDataHtml(SEWER_NETWORK)+stormDataHtml(STORM_NETWORK):legacySourcesHTML;
- sources.querySelectorAll('.sewerRuns, .stormRuns').forEach(table=>runTableObserver.observe(table.parentElement));
+ sources.innerHTML=enabled?previewDataPanel()+utilityDataHtml(LOT_UTILITIES)+sewerDataHtml(SEWER_NETWORK)+stormDataHtml(STORM_NETWORK)+electricalDataHtml(ELECTRICAL_NETWORK):legacySourcesHTML;
+ sources.querySelectorAll('.sewerRuns, .stormRuns, .electricalRuns').forEach(table=>runTableObserver.observe(table.parentElement));
  sources.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(Number(b.dataset.sheet)));
  select.querySelectorAll('option').forEach(o=>{const L=lotByNumber.get(Number(o.value));if(L)o.textContent=`Lot ${L.lot} · ${L.block}${(enabled?candidateByLot.get(L.lot).flags.length:isAreaFlagged(L.lot))?' · review':''}`;});
  updateTerrainSurface();
@@ -239,9 +262,31 @@ restoreAlignedPreview.onclick = () => {
  changePreview();
  document.getElementById('ovl').focus();
 };
+document.getElementById('openElectricalData').onclick = () => {
+ if(document.body.classList.contains('panelClosed')) document.getElementById('togglePanel').click();
+ const layers=document.getElementById('layers');
+ if(matchMedia(COMPACT_LAYOUT_QUERY).matches&&!layers.classList.contains('layersClosed')) document.getElementById('toggleLayers').click();
+ document.getElementById('tabData').click();
+ const details=document.getElementById('electricalData');
+ details.open=true;
+ const heading=details.querySelector('summary');
+ heading.focus({preventScroll:true});
+ heading.scrollIntoView({block:'start'});
+};
 previewSwitch.addEventListener('change',changePreview);
 document.addEventListener('change',syncCandidateLots);
 ['tabSite','tabMoney','tabData'].forEach(id=>document.getElementById(id).addEventListener('click',()=>document.body.classList.toggle('dataOrMoney',id!=='tabSite')));
+// The review link opens both electrical systems in a north-up plan view.
+if(location.hash==='#electrical'){
+ document.getElementById('reviewPrimaryPower').checked=true;
+ document.getElementById('reviewSecondaryPower').checked=true;
+ setPlanMode(true);
+}
+if(location.hash==='#lot-utilities'){
+ easementSwitch.checked=true;
+ document.getElementById('reviewWater').checked=true;
+ setPlanMode(true);
+}
 changePreview();
 layerHomes = true;
 document.getElementById('layHomes').checked = true;

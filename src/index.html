@@ -37,6 +37,15 @@
 <div class="noteText layerLegend">Survey-aligned view: read from sheet 17 (planned, 2014). Original layout: an approximate trace. Drawn at the surface, not at pipe depth. Amber runs need review.</div>
 <label><input type="checkbox" id="reviewStorm"> <span style="color:#38bdf8">━</span> Storm drainage</label>
 <div class="noteText layerLegend">Read from sheet 12 (planned, revised 2016), survey-aligned view only. Wider ribbons are larger pipes. Amber runs need review. The teal disc is the outfall into the retention basin.</div>
+<label><input type="checkbox" id="reviewPrimaryPower"> <span style="color:#ffa64d">━</span> Primary electrical</label>
+<div class="noteText layerLegend">Sheet 26 · proposed overhead lines between project poles. Displayed at the surface.</div>
+<label><input type="checkbox" id="reviewSecondaryPower"> <span style="color:#bb80ff">━</span> Secondary electrical</label>
+<div class="noteText layerLegend">Sheet 27 · solid purple is lot service. Pale dashes are confirmed feeder stretches.</div>
+<button id="openElectricalData" type="button" hidden>Electrical details</button>
+<label><input type="checkbox" id="reviewEasements"> <span style="color:#ffd85c">■</span> Electrical easements</label>
+<div class="noteText layerLegend">Sheet 30 · gold outlines follow drawn easements. A dashed line marks the entrance hatch with width unconfirmed. With Homes on, white shows the concept driveway lanes and red marks any model overlap.</div>
+<label><input type="checkbox" id="reviewWater"> <span style="color:#55ead0">━</span> Potable water</label>
+<div class="noteText layerLegend">Sheet 18 · 4-inch main and hydrants within the matched western area. The 112.7 m shared PR-132 approach is a separate drawing quantity.</div>
 <label><input type="checkbox" id="reviewAreas"> <span style="color:#78dac6">━</span> Park / retention</label>
 <div class="noteText layerLegend">Park, play area and retention basin outlines from sheet 3.</div></div>
 <details class="layerGroup"><summary class="layerGroupTitle">Buildings &amp; context</summary>
@@ -107,8 +116,10 @@
 <script>@@FILE:src/lot-profiles.js@@</script>
 <script>@@FILE:src/sewer.js@@</script>
 <script>@@FILE:src/storm.js@@</script>
+<script>@@FILE:src/electrical.js@@</script>
 <script>@@FILE:src/loans.js@@</script>
 <script>@@FILE:src/aligned-report.js@@</script>
+<script>@@FILE:src/lot-utilities.js@@</script>
 <script>@@FILE:src/viewer.js@@</script>
 <script>@@FILE:src/review.js@@</script>
 <script>@@FILE:src/registered-preview.js@@</script></body></html>
