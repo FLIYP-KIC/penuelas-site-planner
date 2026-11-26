@@ -4064,7 +4064,7 @@
    "item": "Phase 1 Permiso Único Incidental (PUI)",
    "phase": "phase1",
    "planned_month": "2027-06",
-   "needed_for": "Phase 1 work after the 2027-06-22 expiry",
+   "needed_for": "Phase 1 work after the Jun 22, 2027 expiry",
    "prerequisite": "A renewed PUI, or written confirmation that Phase 1 work begun before June 22, 2027 may continue.",
    "follow_up_by": "",
    "follow_ups": [
@@ -4259,7 +4259,7 @@
  "checks": [
   {
    "id": "phase1-pui-expiry",
-   "question": "The April 2025 permit summary says Phase 1's PUI expires 2027-06-22. Does the adopted Phase 1 schedule finish before then?",
+   "question": "The April 2025 permit summary says Phase 1's PUI expires Jun 22, 2027. Does the adopted Phase 1 schedule finish before then?",
    "register_item": "phase-1-pui",
    "source": "permit-summary",
    "expires": "2027-06-22",

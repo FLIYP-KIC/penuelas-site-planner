@@ -113,6 +113,12 @@ def month_text(month):
     return datetime.date(*map(int, month.split('-')), 1).strftime('%b %Y')
 
 
+def date_text(iso):
+    """'2027-06-22' as 'Jun 22, 2027', as dateLabel in src/loans.js."""
+    day = datetime.date.fromisoformat(iso)
+    return f'{day:%b} {day.day}, {day.year}'
+
+
 def last_index(values, floor=CENT):
     found = [i for i, v in enumerate(values) if v > floor]
     return found[-1] if found else None
@@ -319,7 +325,7 @@ def milestones(register, phases):
             if value != expected:
                 raise ValueError(f'{item["id"]}: register says {key} = {value}, the adopted schedule gives {expected}')
         if 'expires' in schedule:
-            planned, needed_for = schedule['expires'][:7], f'Phase 1 work after the {schedule["expires"]} expiry'
+            planned, needed_for = schedule['expires'][:7], f'Phase 1 work after the {date_text(schedule["expires"])} expiry'
         elif schedule:
             starts = {k: str(v).split(' to ')[0] for k, v in schedule.items()}
             planned = min(starts.values())
@@ -360,7 +366,7 @@ def pui_check(register, phase1, jv):
     conflict = ends > expires[:7] and not item['verified']
     return {
         'id': 'phase1-pui-expiry',
-        'question': f"The April 2025 permit summary says Phase 1's PUI expires {expires}. "
+        'question': f"The April 2025 permit summary says Phase 1's PUI expires {date_text(expires)}. "
                     'Does the adopted Phase 1 schedule finish before then?',
         'register_item': item['id'],
         'source': item['historical'][0]['source'],
