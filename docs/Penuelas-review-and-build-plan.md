@@ -9,6 +9,8 @@
 # Peñuelas project review and continuation plan
 Prepared November 14, 2026
 
+The November 21, 2026 continuation starts with a Calle 4 lot review and links six further builds to the development roadmap. [Six-step expansion plan](expansion-plan.md)
+
 ## What we are building
 A browser-based 3D site planning and underwriting tool for Urb. Sagrado Corazón II, Peñuelas, Puerto Rico. It combines real terrain, the subdivision plan, clickable lots, positioned Kahlua houses, construction phases, estimated earthwork, financial assumptions and partner-facing exports. The initial development scope is 27 remaining Phase 1 homes and 151 Phase 2 homes: 178 proposed homes. The software helps compare development choices; the physical project is the subdivision and its infrastructure.
 
