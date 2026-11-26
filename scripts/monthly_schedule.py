@@ -299,6 +299,41 @@ def delay_scenarios(phase, other):
     return found
 
 
+# Dates that move with the start of work but are not recalculated by events().
+SHIFTED_EVENTS = ('work_starts', 'last_site_draw', 'cfse_first_draw')
+
+
+def start_delayed(phase, count):
+    """Keep the land closing in its month and move every later month's draws and closings `count` months later.
+
+    The loan carries the land closing's draws through the wait, so only interest is added for it.
+    """
+    calc = phase['calc']
+    pad = lambda values, empty: values[:1] + [empty] * count + values[1:]
+    months = calc['months'] + [add_months(calc['months'][-1], k + 1) for k in range(count)]
+    other, construction, closings = pad(calc['other'], 0.0), pad(calc['construction'], 0.0), pad(calc['closings'], 0)
+    rolled = roll(other, construction, closings, calc['rate'], calc['release_price'], calc['withheld_share'])
+    return months, construction, closings, rolled
+
+
+def start_delay_scenarios(key, phases, found_milestones):
+    phase = phases[key]
+    other = phases['phase2' if key == 'phase1' else 'phase1']
+    adopted = {m['id']: m['planned_month'] for m in found_milestones}
+    found = []
+    for count in DELAYS:
+        months, construction, closings, rolled = start_delayed(phase, count)
+        moved = events(months, construction, closings, rolled)
+        moved.update({name: add_months(phase['events'][name], count) for name in SHIFTED_EVENTS if name in phase['events']})
+        planned = planned_months(found_milestones, {k: p['events'] for k, p in phases.items()} | {key: moved})
+        found.append({'delay': count, 'months': len(months), 'work_starts': moved['work_starts'],
+                      **{name: moved[name] for name in ('last_construction_draw', 'first_closing', 'last_closing',
+                                                        'loan_repaid', 'peak', 'interest', 'end_position')},
+                      'both_loans': both_loans(months, [r['balance'] for r in rolled], other),
+                      'milestones_moved': {i: month for i, month in planned.items() if month != adopted[i]}})
+    return found
+
+
 # --- Permit milestones and timing checks --------------------------------------------------------------------
 
 def phase_of(schedule):
@@ -323,6 +358,33 @@ def status_of(item):
     if item['owner']:
         return 'owner-reported', max(answer['date'] for answer in item['owner'])
     return 'historical', None
+
+
+def follow_up_of(item):
+    """Who follows up on a register item: a name, or blank until someone is named."""
+    name = item.get('follow_up_by', '')
+    if not isinstance(name, str):
+        raise ValueError(f'{item["id"]}: follow_up_by must be a name or blank')
+    return name.strip()
+
+
+def tied_events(schedule):
+    """The workbook events a milestone's planned month follows. An expiry date is fixed, so it follows none."""
+    if 'expires' in schedule:
+        return []
+    found = []
+    for key in schedule:
+        phase, event, _ = SCHEDULE_EVENTS[key]
+        for one in (['phase1', 'phase2'] if phase == 'both' else [phase]):
+            if {'phase': one, 'event': event} not in found:
+                found.append({'phase': one, 'event': event})
+    return found
+
+
+def planned_months(found_milestones, events_by_phase):
+    """Each milestone's planned month for a set of phase events: the earliest event it follows."""
+    return {m['id']: min(str(events_by_phase[t['phase']][t['event']]).split(' to ')[0] for t in m['tied_to'])
+            for m in found_milestones if m['tied_to']}
 
 
 def milestones(register, phases):
@@ -356,7 +418,7 @@ def milestones(register, phases):
             'planned_month': planned,
             'needed_for': needed_for,
             'prerequisite': PREREQUISITES[item['id']],
-            'follow_up_by': '',
+            'follow_up_by': follow_up_of(item),
             'follow_ups': list(item['open']),
             'follow_up_needed': bool(item['open']) and not item['verified'],
             'source': {key: sources[0][key] for key in ('id', 'file', 'date', 'description')},
@@ -364,7 +426,12 @@ def milestones(register, phases):
             'status': status,
             'status_date': status_date,
             'actual': item['verified']['date'] if item['verified'] else None,
+            'tied_to': tied_events(schedule),
         })
+    planned = planned_months(found, {key: phase['events'] for key, phase in phases.items()})
+    for m in found:
+        if m['id'] in planned and planned[m['id']] != m['planned_month']:
+            raise ValueError(f"{m['id']}: planned {m['planned_month']}, but its workbook events give {planned[m['id']]}")
     return found
 
 
@@ -397,7 +464,7 @@ def pui_check(register, phase1, jv):
         'jv_last_construction': {key: case['events']['last_construction_draw'] for key, case in jv['cases'].items()},
         'status': status,
         'follow_ups': list(item['open']),
-        'follow_up_by': '',
+        'follow_up_by': follow_up_of(item),
     }
 
 
@@ -411,7 +478,7 @@ def phase2_start_check(register, phase2):
         status, status_date = status_of(item)
         open_items.append({'item': label, 'register_item': item_id, 'open': text,
                            'still_open': text is not None and not item['verified'],
-                           'status': status, 'status_date': status_date})
+                           'status': status, 'status_date': status_date, 'follow_up_by': follow_up_of(item)})
     still = [entry for entry in open_items if entry['still_open']]
     first = next(row for row in phase2['months'] if row['month'] == start)
     return {
@@ -425,7 +492,6 @@ def phase2_start_check(register, phase2):
                     f"{dollars(first['draws']['homes'])} of home construction that month.") if still else
                    'No listed prerequisite is open in the register.',
         'items': open_items,
-        'follow_up_by': '',
     }
 
 
@@ -497,6 +563,12 @@ def jv_case(jv, build, label, source):
                         'net': money(r['net']), 'position': money(r['position'])} for r in rows]}
 
 
+def jv_start_delayed(jv, build, count):
+    """The JV with the land purchase held and development and every batch start moved `count` months later."""
+    shifted = dict(jv, development_share=jv['development_share'][:1] + [0] * count + jv['development_share'][1:])
+    return jv_roll(shifted, build, jv['starts'][:1] + [0] * count + jv['starts'][1:])
+
+
 def jv_delays(jv, build):
     found = []
     for b, start in enumerate(i for i, n in enumerate(jv['starts']) if n):
@@ -545,6 +617,8 @@ def jv_scenario(root=ROOT):
         'cases': cases,
         'peak_difference': difference,
         'delays': {key: jv_delays(jv, case['build_months']) for key, case in cases.items()},
+        'start_delays': {key: [{'delay': count, **jv_events(jv_start_delayed(jv, case['build_months'], count))}
+                               for count in DELAYS] for key, case in cases.items()},
         'calc': {k: jv[k] for k in ('months', 'starts', 'development_share', 'land', 'development', 'builder_price',
                                     'closing_cost', 'builder_share', 'sale_price')},
     }
@@ -561,12 +635,14 @@ def build(root=ROOT):
         if phase['events']['peak'] != {'amount': adopted['peak']['amount'], 'month': adopted['peak']['month']}:
             raise ValueError(f'{key}: schedule peak differs from the adopted peak')
     combined = financing_record['combined']['loans_outstanding_peak_adopted']
+    found_milestones = milestones(register, phases)
     for key, phase in phases.items():
         other = phases['phase2' if key == 'phase1' else 'phase1']
         found = both_loans(phase['calc']['months'], [r['balance'] for r in phase['months']], other)
         if found != {'amount': combined['amount'], 'month': combined['month']}:
             raise ValueError(f'{key}: both loans at once gives {found}, the adopted record {combined}')
         phase['delays'] = delay_scenarios(phase, other)
+        phase['start_delays'] = start_delay_scenarios(key, phases, found_milestones)
     jv = jv_scenario(root)
     return {
         'note': 'Generated by scripts/monthly_schedule.py. Do not edit by hand. PRIVATE: loan, funding and JV '
@@ -589,12 +665,18 @@ def build(root=ROOT):
                      'number of months, and recalculates interest and balances. Land, site work, soft costs and the '
                      'bank fee stay in their workbook months. A delay that runs past the workbook\'s last month adds '
                      'no supervision, insurance or other monthly costs.',
+            'start': 'Delaying the start of work keeps the land closing in its workbook month and moves every later '
+                     'draw and closing the same number of months later. The loan carries the land through the wait, '
+                     'and only interest is added for it. In the JV, the land purchase stays and development and every '
+                     'batch move.',
+            'follow_up': 'Who follows up on an item is its follow_up_by entry in scripts/data/permit-register.json, '
+                         'blank until someone is named.',
             'dates': 'Planned months come from the adopted models. Actual dates are recorded only from a verified '
                      'register entry; none exists yet.',
         },
         'groups': GROUPS,
         'phases': phases,
-        'milestones': milestones(register, phases),
+        'milestones': found_milestones,
         'checks': [pui_check(register, phases['phase1'], jv), phase2_start_check(register, phases['phase2'])],
         'jv': jv,
     }

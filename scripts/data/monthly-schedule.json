@@ -8,7 +8,7 @@
   },
   "register": {
    "file": "scripts/data/permit-register.json",
-   "sha256": "86979c8e024b362306e5c5794c6dd4045b5883ba8e04edbe1e87e3f4785581be",
+   "sha256": "ff95850abbd050fe70b74fd924b73987d08cbdc8f9a0b5a4b7370d0664e7cab2",
    "reviewed": "2026-11-19"
   },
   "jv_workbook": {
@@ -24,6 +24,8 @@
   "balances": "Each phase uses its adopted loan model. Interest is 1/12 of the annual rate on the previous month-end balance while it is positive. Closings repay the loan at the release price, less the share the workbook withholds.",
   "batch": "A batch is one month's closings in the workbook. The workbooks draw home construction for the whole phase by a monthly completion percentage, so a batch is taken to draw its share of homes (homes in the batch ÷ homes in the phase) of every month's construction draw.",
   "delay": "Delaying a batch moves its closings and its share of the construction draws later by the same number of months, and recalculates interest and balances. Land, site work, soft costs and the bank fee stay in their workbook months. A delay that runs past the workbook's last month adds no supervision, insurance or other monthly costs.",
+  "start": "Delaying the start of work keeps the land closing in its workbook month and moves every later draw and closing the same number of months later. The loan carries the land through the wait, and only interest is added for it. In the JV, the land purchase stays and development and every batch move.",
+  "follow_up": "Who follows up on an item is its follow_up_by entry in scripts/data/permit-register.json, blank until someone is named.",
   "dates": "Planned months come from the adopted models. Actual dates are recorded only from a verified register entry; none exists yet."
  },
  "groups": [
@@ -1099,6 +1101,128 @@
       "amount": 9282997.34,
       "month": "2027-06"
      }
+    }
+   ],
+   "start_delays": [
+    {
+     "delay": 1,
+     "months": 14,
+     "work_starts": "2027-02",
+     "last_construction_draw": "2027-11",
+     "first_closing": "2027-08",
+     "last_closing": "2028-01",
+     "loan_repaid": "2027-12",
+     "peak": {
+      "amount": 3704012.46,
+      "month": "2027-07"
+     },
+     "interest": 170662.31,
+     "end_position": 1279970.19,
+     "both_loans": {
+      "amount": 9779992.84,
+      "month": "2027-07"
+     },
+     "milestones_moved": {}
+    },
+    {
+     "delay": 2,
+     "months": 15,
+     "work_starts": "2027-03",
+     "last_construction_draw": "2027-12",
+     "first_closing": "2027-09",
+     "last_closing": "2028-02",
+     "loan_repaid": "2028-01",
+     "peak": {
+      "amount": 3709536.64,
+      "month": "2027-08"
+     },
+     "interest": 176384.94,
+     "end_position": 1274247.56,
+     "both_loans": {
+      "amount": 9917868.43,
+      "month": "2027-08"
+     },
+     "milestones_moved": {}
+    },
+    {
+     "delay": 3,
+     "months": 16,
+     "work_starts": "2027-04",
+     "last_construction_draw": "2028-01",
+     "first_closing": "2027-10",
+     "last_closing": "2028-03",
+     "loan_repaid": "2028-02",
+     "peak": {
+      "amount": 3715099.96,
+      "month": "2027-09"
+     },
+     "interest": 182148.1,
+     "end_position": 1268484.4,
+     "both_loans": {
+      "amount": 10056720.65,
+      "month": "2027-09"
+     },
+     "milestones_moved": {}
+    },
+    {
+     "delay": 4,
+     "months": 17,
+     "work_starts": "2027-05",
+     "last_construction_draw": "2028-02",
+     "first_closing": "2027-11",
+     "last_closing": "2028-04",
+     "loan_repaid": "2028-03",
+     "peak": {
+      "amount": 3720702.68,
+      "month": "2027-10"
+     },
+     "interest": 187952.08,
+     "end_position": 1262680.42,
+     "both_loans": {
+      "amount": 9814858.17,
+      "month": "2027-10"
+     },
+     "milestones_moved": {}
+    },
+    {
+     "delay": 5,
+     "months": 18,
+     "work_starts": "2027-06",
+     "last_construction_draw": "2028-03",
+     "first_closing": "2027-12",
+     "last_closing": "2028-05",
+     "loan_repaid": "2028-04",
+     "peak": {
+      "amount": 3726345.09,
+      "month": "2027-11"
+     },
+     "interest": 193797.17,
+     "end_position": 1256835.33,
+     "both_loans": {
+      "amount": 9411230.73,
+      "month": "2027-11"
+     },
+     "milestones_moved": {}
+    },
+    {
+     "delay": 6,
+     "months": 19,
+     "work_starts": "2027-07",
+     "last_construction_draw": "2028-04",
+     "first_closing": "2028-01",
+     "last_closing": "2028-06",
+     "loan_repaid": "2028-05",
+     "peak": {
+      "amount": 3732027.46,
+      "month": "2027-12"
+     },
+     "interest": 199683.67,
+     "end_position": 1250948.83,
+     "both_loans": {
+      "amount": 8994880.64,
+      "month": "2027-11"
+     },
+     "milestones_moved": {}
     }
    ]
   },
@@ -4748,6 +4872,152 @@
       "month": "2027-06"
      }
     }
+   ],
+   "start_delays": [
+    {
+     "delay": 1,
+     "months": 32,
+     "work_starts": "2027-02",
+     "last_construction_draw": "2029-07",
+     "first_closing": "2027-08",
+     "last_closing": "2029-07",
+     "loan_repaid": "2028-06",
+     "peak": {
+      "amount": 6354306.83,
+      "month": "2027-10"
+     },
+     "interest": 511405.39,
+     "end_position": 20520244.61,
+     "both_loans": {
+      "amount": 9205544.97,
+      "month": "2027-07"
+     },
+     "milestones_moved": {
+      "phase-2-commencement": "2027-02",
+      "phase-2-trees": "2027-02",
+      "traffic-study": "2027-02"
+     }
+    },
+    {
+     "delay": 2,
+     "months": 33,
+     "work_starts": "2027-03",
+     "last_construction_draw": "2029-08",
+     "first_closing": "2027-09",
+     "last_closing": "2029-08",
+     "loan_repaid": "2028-07",
+     "peak": {
+      "amount": 6367082.83,
+      "month": "2027-11"
+     },
+     "interest": 524923.57,
+     "end_position": 20506726.43,
+     "both_loans": {
+      "amount": 8520805.62,
+      "month": "2027-08"
+     },
+     "milestones_moved": {
+      "phase-2-commencement": "2027-03",
+      "phase-2-trees": "2027-03",
+      "traffic-study": "2027-03"
+     }
+    },
+    {
+     "delay": 3,
+     "months": 34,
+     "work_starts": "2027-04",
+     "last_construction_draw": "2029-09",
+     "first_closing": "2027-10",
+     "last_closing": "2029-09",
+     "loan_repaid": "2028-08",
+     "peak": {
+      "amount": 6379949.32,
+      "month": "2027-12"
+     },
+     "interest": 538537.5,
+     "end_position": 20493112.5,
+     "both_loans": {
+      "amount": 7609028.52,
+      "month": "2027-09"
+     },
+     "milestones_moved": {
+      "phase-2-commencement": "2027-04",
+      "phase-2-trees": "2027-04",
+      "traffic-study": "2027-04"
+     }
+    },
+    {
+     "delay": 4,
+     "months": 35,
+     "work_starts": "2027-05",
+     "last_construction_draw": "2029-10",
+     "first_closing": "2027-11",
+     "last_closing": "2029-10",
+     "loan_repaid": "2028-09",
+     "peak": {
+      "amount": 6392906.96,
+      "month": "2028-01"
+     },
+     "interest": 552247.86,
+     "end_position": 20479402.14,
+     "both_loans": {
+      "amount": 6806749.7,
+      "month": "2027-08"
+     },
+     "milestones_moved": {
+      "phase-2-commencement": "2027-05",
+      "phase-2-trees": "2027-05",
+      "traffic-study": "2027-05"
+     }
+    },
+    {
+     "delay": 5,
+     "months": 36,
+     "work_starts": "2027-06",
+     "last_construction_draw": "2029-11",
+     "first_closing": "2027-12",
+     "last_closing": "2029-11",
+     "loan_repaid": "2028-10",
+     "peak": {
+      "amount": 6405956.38,
+      "month": "2028-02"
+     },
+     "interest": 566055.34,
+     "end_position": 20465594.66,
+     "both_loans": {
+      "amount": 6405956.38,
+      "month": "2028-02"
+     },
+     "milestones_moved": {
+      "phase-2-commencement": "2027-06",
+      "phase-2-trees": "2027-06",
+      "traffic-study": "2027-06"
+     }
+    },
+    {
+     "delay": 6,
+     "months": 37,
+     "work_starts": "2027-07",
+     "last_construction_draw": "2029-12",
+     "first_closing": "2028-01",
+     "last_closing": "2029-12",
+     "loan_repaid": "2028-11",
+     "peak": {
+      "amount": 6419098.23,
+      "month": "2028-03"
+     },
+     "interest": 579960.62,
+     "end_position": 20451689.38,
+     "both_loans": {
+      "amount": 6419098.23,
+      "month": "2028-03"
+     },
+     "milestones_moved": {
+      "phase-2-commencement": "2027-07",
+      "phase-2-trees": "2027-07",
+      "traffic-study": "2027-07"
+     }
+    }
    ]
   }
  },
@@ -4777,7 +5047,17 @@
    ],
    "status": "owner-reported",
    "status_date": "2026-11-19",
-   "actual": null
+   "actual": null,
+   "tied_to": [
+    {
+     "phase": "phase1",
+     "event": "work_starts"
+    },
+    {
+     "phase": "phase2",
+     "event": "work_starts"
+    }
+   ]
   },
   {
    "id": "phase-1-pui",
@@ -4801,7 +5081,8 @@
    "other_sources": [],
    "status": "owner-reported",
    "status_date": "2026-11-19",
-   "actual": null
+   "actual": null,
+   "tied_to": []
   },
   {
    "id": "phase-2-commencement",
@@ -4828,7 +5109,17 @@
    ],
    "status": "owner-reported",
    "status_date": "2026-11-19",
-   "actual": null
+   "actual": null,
+   "tied_to": [
+    {
+     "phase": "phase2",
+     "event": "work_starts"
+    },
+    {
+     "phase": "phase2",
+     "event": "cfse_first_draw"
+    }
+   ]
   },
   {
    "id": "phase-2-trees",
@@ -4851,7 +5142,13 @@
    "other_sources": [],
    "status": "historical",
    "status_date": null,
-   "actual": null
+   "actual": null,
+   "tied_to": [
+    {
+     "phase": "phase2",
+     "event": "work_starts"
+    }
+   ]
   },
   {
    "id": "traffic-study",
@@ -4874,7 +5171,13 @@
    "other_sources": [],
    "status": "historical",
    "status_date": null,
-   "actual": null
+   "actual": null,
+   "tied_to": [
+    {
+     "phase": "phase2",
+     "event": "work_starts"
+    }
+   ]
   },
   {
    "id": "endorsements",
@@ -4898,7 +5201,8 @@
    "other_sources": [],
    "status": "historical",
    "status_date": null,
-   "actual": null
+   "actual": null,
+   "tied_to": []
   },
   {
    "id": "kahlua-model",
@@ -4927,7 +5231,8 @@
    ],
    "status": "owner-reported",
    "status_date": "2026-11-19",
-   "actual": null
+   "actual": null,
+   "tied_to": []
   },
   {
    "id": "lot-registration",
@@ -4950,7 +5255,17 @@
    "other_sources": [],
    "status": "historical",
    "status_date": null,
-   "actual": null
+   "actual": null,
+   "tied_to": [
+    {
+     "phase": "phase1",
+     "event": "first_closing"
+    },
+    {
+     "phase": "phase2",
+     "event": "first_closing"
+    }
+   ]
   },
   {
    "id": "lot-count",
@@ -4973,7 +5288,8 @@
    "other_sources": [],
    "status": "owner-reported",
    "status_date": "2026-11-19",
-   "actual": null
+   "actual": null,
+   "tied_to": []
   }
  ],
  "checks": [
@@ -5026,7 +5342,8 @@
      "open": "No receipt for the 151-unit permit payment.",
      "still_open": true,
      "status": "owner-reported",
-     "status_date": "2026-11-19"
+     "status_date": "2026-11-19",
+     "follow_up_by": ""
     },
     {
      "item": "CFSE workers' compensation policy",
@@ -5034,7 +5351,8 @@
      "open": "No receipt for the CFSE policy.",
      "still_open": true,
      "status": "owner-reported",
-     "status_date": "2026-11-19"
+     "status_date": "2026-11-19",
+     "follow_up_by": ""
     },
     {
      "item": "Phase 2 PUI",
@@ -5042,7 +5360,8 @@
      "open": "No Phase 2 PUI application or issued PUI.",
      "still_open": true,
      "status": "owner-reported",
-     "status_date": "2026-11-19"
+     "status_date": "2026-11-19",
+     "follow_up_by": ""
     },
     {
      "item": "Tree inventory and mitigation",
@@ -5050,7 +5369,8 @@
      "open": "A Phase 2 inventory and mitigation approval, timed so the count is current when clearing starts.",
      "still_open": true,
      "status": "historical",
-     "status_date": null
+     "status_date": null,
+     "follow_up_by": ""
     },
     {
      "item": "Traffic study or written waiver",
@@ -5058,10 +5378,10 @@
      "open": "A written waiver or a completed study. An expected waiver is not an approval.",
      "still_open": true,
      "status": "historical",
-     "status_date": null
+     "status_date": null,
+     "follow_up_by": ""
     }
-   ],
-   "follow_up_by": ""
+   ]
   }
  ],
  "jv": {
@@ -6017,6 +6337,144 @@
      },
      "last_construction_draw": "2028-04",
      "first_closing": "2027-07",
+     "last_closing": "2028-05",
+     "profit": 1284000.0
+    }
+   ]
+  },
+  "start_delays": {
+   "workbook": [
+    {
+     "delay": 1,
+     "peak": {
+      "amount": 2520000.0,
+      "month": "2027-06"
+     },
+     "last_construction_draw": "2027-10",
+     "first_closing": "2027-07",
+     "last_closing": "2027-11",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 2,
+     "peak": {
+      "amount": 2520000.0,
+      "month": "2027-07"
+     },
+     "last_construction_draw": "2027-11",
+     "first_closing": "2027-08",
+     "last_closing": "2027-12",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 3,
+     "peak": {
+      "amount": 2520000.0,
+      "month": "2027-08"
+     },
+     "last_construction_draw": "2027-12",
+     "first_closing": "2027-09",
+     "last_closing": "2028-01",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 4,
+     "peak": {
+      "amount": 2520000.0,
+      "month": "2027-09"
+     },
+     "last_construction_draw": "2028-01",
+     "first_closing": "2027-10",
+     "last_closing": "2028-02",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 5,
+     "peak": {
+      "amount": 2520000.0,
+      "month": "2027-10"
+     },
+     "last_construction_draw": "2028-02",
+     "first_closing": "2027-11",
+     "last_closing": "2028-03",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 6,
+     "peak": {
+      "amount": 2520000.0,
+      "month": "2027-11"
+     },
+     "last_construction_draw": "2028-03",
+     "first_closing": "2027-12",
+     "last_closing": "2028-04",
+     "profit": 1284000.0
+    }
+   ],
+   "proposal": [
+    {
+     "delay": 1,
+     "peak": {
+      "amount": 2685000.0,
+      "month": "2027-07"
+     },
+     "last_construction_draw": "2027-11",
+     "first_closing": "2027-08",
+     "last_closing": "2027-12",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 2,
+     "peak": {
+      "amount": 2685000.0,
+      "month": "2027-08"
+     },
+     "last_construction_draw": "2027-12",
+     "first_closing": "2027-09",
+     "last_closing": "2028-01",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 3,
+     "peak": {
+      "amount": 2685000.0,
+      "month": "2027-09"
+     },
+     "last_construction_draw": "2028-01",
+     "first_closing": "2027-10",
+     "last_closing": "2028-02",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 4,
+     "peak": {
+      "amount": 2685000.0,
+      "month": "2027-10"
+     },
+     "last_construction_draw": "2028-02",
+     "first_closing": "2027-11",
+     "last_closing": "2028-03",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 5,
+     "peak": {
+      "amount": 2685000.0,
+      "month": "2027-11"
+     },
+     "last_construction_draw": "2028-03",
+     "first_closing": "2027-12",
+     "last_closing": "2028-04",
+     "profit": 1284000.0
+    },
+    {
+     "delay": 6,
+     "peak": {
+      "amount": 2685000.0,
+      "month": "2027-12"
+     },
+     "last_construction_draw": "2028-04",
+     "first_closing": "2028-01",
      "last_closing": "2028-05",
      "profit": 1284000.0
     }

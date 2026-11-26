@@ -71,6 +71,7 @@ class MonthlyScheduleTests(unittest.TestCase):
             # An actual date only ever comes from a dated verification, and none exists yet.
             self.assertEqual(m['actual'], item['verified']['date'] if item['verified'] else None)
             self.assertIsNone(m['actual'])
+            self.assertEqual(m['follow_up_by'], item['follow_up_by'])
             self.assertEqual(m['follow_up_by'], '')
             self.assertEqual(m['follow_ups'], item['open'])
             self.assertEqual(m['source']['id'], item['historical'][0]['source'])
@@ -124,6 +125,60 @@ class MonthlyScheduleTests(unittest.TestCase):
         next(item for item in register['items'] if item['id'] == 'lot-registration')['schedule']['first_closings'] = '2027-08'
         with self.assertRaisesRegex(ValueError, 'first_closings'):
             schedule.milestones(register, self.phases)
+
+    def test_a_name_in_the_register_reaches_the_milestones_and_checks(self):
+        register = json.loads(json.dumps(REGISTER))
+        items = {item['id']: item for item in register['items']}
+        items['phase-2-commencement']['follow_up_by'] = '  Project manager '
+        items['phase-1-pui']['follow_up_by'] = 'Permit consultant'
+        found = {m['id']: m['follow_up_by'] for m in schedule.milestones(register, self.phases)}
+        self.assertEqual(found['phase-2-commencement'], 'Project manager')
+        self.assertEqual(found['traffic-study'], '')
+        check = schedule.phase2_start_check(register, self.phases['phase2'])
+        self.assertEqual([i['follow_up_by'] for i in check['items']], ['Project manager'] * 3 + ['', ''])
+        jv = self.record['jv']
+        self.assertEqual(schedule.pui_check(register, self.phases['phase1'], jv)['follow_up_by'], 'Permit consultant')
+        items['traffic-study']['follow_up_by'] = None
+        with self.assertRaisesRegex(ValueError, 'follow_up_by'):
+            schedule.milestones(register, self.phases)
+
+    def test_milestones_follow_their_workbook_dates(self):
+        self.assertEqual(self.milestones['lot-registration']['tied_to'],
+                         [{'phase': 'phase1', 'event': 'first_closing'}, {'phase': 'phase2', 'event': 'first_closing'}])
+        self.assertEqual(self.milestones['phase-1-pui']['tied_to'], [])
+        planned = schedule.planned_months(self.record['milestones'], {k: p['events'] for k, p in self.phases.items()})
+        self.assertEqual(planned, {k: m['planned_month'] for k, m in self.milestones.items() if m['tied_to']})
+
+    def test_a_zero_month_start_delay_is_the_adopted_baseline(self):
+        for key, phase in self.phases.items():
+            _, _, _, rolled = schedule.start_delayed(phase, 0)
+            self.assertEqual([schedule.money(r['balance']) for r in rolled], [r['balance'] for r in phase['months']], key)
+
+    def test_delaying_phase_2s_start(self):
+        three = self.phases['phase2']['start_delays'][2]
+        self.assertEqual((three['delay'], three['work_starts']), (3, '2027-04'))
+        self.assertEqual(three['peak'], {'amount': 6379949.32, 'month': '2027-12'})
+        # Phase 2's borrowing no longer stacks on Phase 1's, so the two loans together peak lower.
+        self.assertEqual(three['both_loans'], {'amount': 7609028.52, 'month': '2027-09'})
+        self.assertEqual(round(three['interest'] - self.phases['phase2']['events']['interest'], 2), 40555.21)
+        self.assertEqual((three['first_closing'], three['loan_repaid']), ('2027-10', '2028-08'))
+        self.assertEqual(three['milestones_moved'], {'phase-2-commencement': '2027-04', 'phase-2-trees': '2027-04',
+                                                     'traffic-study': '2027-04'})
+        self.assertEqual(len(self.phases['phase2']['start_delays']), 6)
+
+    def test_delaying_phase_1s_start(self):
+        three = self.phases['phase1']['start_delays'][2]
+        self.assertEqual(three['both_loans'], {'amount': 10056720.65, 'month': '2027-09'})
+        self.assertEqual(three['last_construction_draw'], '2028-01')
+        # Phase 2 still closes in July 2027 and still starts in January 2027, so no milestone moves.
+        self.assertEqual(three['milestones_moved'], {})
+        self.assertEqual([d['peak']['amount'] > 3698527.13 for d in self.phases['phase1']['start_delays']], [True] * 6)
+
+    def test_a_joint_venture_start_delay_moves_its_peak_later_without_raising_it(self):
+        for key, case in self.record['jv']['cases'].items():
+            for found in self.record['jv']['start_delays'][key]:
+                self.assertEqual(found['peak']['amount'], case['events']['peak']['amount'])
+                self.assertEqual(found['peak']['month'], schedule.add_months(case['events']['peak']['month'], found['delay']))
 
     def test_a_zero_month_delay_is_the_adopted_baseline(self):
         for key, phase in self.phases.items():

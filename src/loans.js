@@ -284,6 +284,46 @@ function jvDelay(jv, build, batchMonth, count) {
   return { rows: rows, events: jvEvents(rows) };
 }
 
+/** Dates that move with the start of work but are not recalculated, as SHIFTED_EVENTS in the script. */
+const SCHEDULE_SHIFTED = ['work_starts', 'last_site_draw', 'cfse_first_draw'];
+
+function schedulePad(values, count) {
+  return values.slice(0, 1).concat(new Array(count).fill(0), values.slice(1));
+}
+
+/**
+ * One phase with its land closing kept in its month and every later draw and closing moved `count` months
+ * later, as start_delayed() in the script. The loan carries the land through the wait.
+ */
+function scheduleStartDelay(phase, count) {
+  const calc = phase.calc;
+  const months = calc.months.slice();
+  for (let k = 0; k < count; k++) months.push(addMonths(calc.months[calc.months.length - 1], k + 1));
+  const construction = schedulePad(calc.construction, count), closings = schedulePad(calc.closings, count);
+  const rolled = scheduleRoll(schedulePad(calc.other, count), construction, closings, calc.rate, calc.release_price, calc.withheld_share);
+  const events = scheduleEvents(months, construction, closings, rolled);
+  SCHEDULE_SHIFTED.forEach(function (name) { if (phase.events[name]) events[name] = addMonths(phase.events[name], count); });
+  return { months: months, construction: construction, closings: closings, rolled: rolled, events: events };
+}
+
+/** The JV with the land purchase held and development and every batch start moved `count` months later. */
+function jvStartDelay(jv, build, count) {
+  const calc = jv.calc;
+  const rows = jvRoll(Object.assign({}, calc, { development_share: schedulePad(calc.development_share, count) }), build,
+                      schedulePad(calc.starts, count));
+  return { rows: rows, events: jvEvents(rows) };
+}
+
+/** Each tied milestone's planned month for a set of phase events, as planned_months() in the script. */
+function schedulePlanned(record, eventsByPhase) {
+  const planned = {};
+  record.milestones.forEach(function (m) {
+    if (!m.tied_to.length) return;
+    planned[m.id] = m.tied_to.map(function (t) { return String(eventsByPhase[t.phase][t.event]).split(' to ')[0]; }).sort()[0];
+  });
+  return planned;
+}
+
 /** The most owed on both loans at once, with the other phase on its adopted schedule, as both_loans() in the script. */
 function scheduleBothLoans(record, view, months, balances) {
   const mine = {}, theirs = {};
@@ -300,26 +340,35 @@ function scheduleBothLoans(record, view, months, balances) {
 /**
  * A phase or the JV, without and with the chosen delay, as rows of {month, spent, closings, balance}.
  * For the JV, balance is the Developer's funding outstanding (minus its cash position).
- * @param {{view:string, batch:string, delay:number, build:number}} state
+ * `planned` gives each tied milestone's needed-by month under the delay.
+ * @param {{view:string, batch:string, delay:number, build:number}} state batch is '', 'start' or a batch's month
  */
 function scheduleSeries(record, state) {
-  const delay = state.batch ? state.delay : 0;
+  const delay = state.batch ? state.delay : 0, start = state.batch === 'start';
+  const adoptedEvents = { phase1: record.phases.phase1.events, phase2: record.phases.phase2.events };
   if (state.view === 'jv') {
     const base = jvRoll(record.jv.calc, state.build), baseEvents = jvEvents(base);
-    const moved = delay ? jvDelay(record.jv, state.build, state.batch, delay) : { rows: base, events: baseEvents };
+    const moved = !delay ? { rows: base, events: baseEvents }
+      : start ? jvStartDelay(record.jv, state.build, delay) : jvDelay(record.jv, state.build, state.batch, delay);
     const row = function (r) { return { month: r.month, spent: r.spent, closings: r.closings, balance: -r.position }; };
-    return { kind: 'jv', base: base.map(row), moved: moved.rows.map(row), baseEvents: baseEvents, events: moved.events, delay: delay };
+    // The JV is a separate case, so the permit milestones keep the bank schedule's months.
+    return { kind: 'jv', base: base.map(row), moved: moved.rows.map(row), baseEvents: baseEvents, events: moved.events,
+             delay: delay, start: start, planned: schedulePlanned(record, adoptedEvents) };
   }
   const phase = record.phases[state.view];
   const adopted = scheduleDelay(phase, phase.batches[0].month, 0);
-  const moved = delay ? scheduleDelay(phase, state.batch, delay) : adopted;
+  const moved = !delay ? adopted : start ? scheduleStartDelay(phase, delay) : scheduleDelay(phase, state.batch, delay);
+  const events = Object.assign({}, phase.events, moved.events);
+  const scenario = Object.assign({}, adoptedEvents);
+  scenario[state.view] = events;
   // The baseline rows come straight from the record, so the adopted figures shown are the recorded ones.
   const base = phase.months.map(function (r) { return { month: r.month, spent: r.drawn, closings: r.closings, balance: r.balance }; });
   const rows = moved.months.map(function (month, m) {
     return { month: month, spent: moved.rolled[m].drawn, closings: moved.closings[m], balance: moved.rolled[m].balance };
   });
   const both = function (run) { return scheduleBothLoans(record, state.view, run.months, run.rolled.map(function (r) { return r.balance; })); };
-  return { kind: 'loan', base: base, moved: delay ? rows : base, baseEvents: adopted.events, events: moved.events, delay: delay,
+  return { kind: 'loan', base: base, moved: delay ? rows : base, baseEvents: Object.assign({}, phase.events, adopted.events),
+           events: events, delay: delay, start: start, planned: schedulePlanned(record, scenario),
            bothBase: both(adopted), both: both(moved) };
 }
 
@@ -329,11 +378,12 @@ function scheduleMilestones(record, view) {
   return record.milestones.filter(function (m) { return m.phase === phase || m.phase === 'both'; });
 }
 
-/** Planned months that still need a follow-up, for the chart's Permits row: {month: [item, …]}. */
-function scheduleFlags(record, view) {
+/** Planned months that still need a follow-up, for the chart's Permits row: {month: [item, …]}. `planned` moves them. */
+function scheduleFlags(record, view, planned) {
   const flags = {};
   scheduleMilestones(record, view).forEach(function (m) {
-    if (m.planned_month && m.follow_up_needed) (flags[m.planned_month] = flags[m.planned_month] || []).push(m.item);
+    const month = planned && planned[m.id] ? planned[m.id] : m.planned_month;
+    if (month && m.follow_up_needed) (flags[month] = flags[month] || []).push(m.item);
   });
   return flags;
 }
@@ -346,6 +396,14 @@ function changeText(amount) {
 function scheduleMoves(record, state, series) {
   if (!series.delay) return [];
   const a = series.baseEvents, b = series.events, lines = [];
+  if (series.start && series.kind === 'jv') {
+    const months = record.jv.calc.months;
+    lines.push('Development and every batch start ' + series.delay + (series.delay === 1 ? ' month' : ' months') + ' later, from '
+      + monthLabel(addMonths(months[1], series.delay)) + '. The land purchase stays in ' + monthLabel(months[0]) + '.');
+  } else if (series.start) {
+    lines.push('Work starts in ' + monthLabel(b.work_starts) + ' instead of ' + monthLabel(a.work_starts) + '. The land closing stays in '
+      + monthLabel(record.phases[state.view].calc.months[0]) + ', so the loan carries the land through the wait.');
+  }
   lines.push((series.kind === 'jv' ? 'Developer funding peak' : 'Loan peak') + ': <b>' + dollars(b.peak.amount) + '</b> in '
     + monthLabel(b.peak.month) + ', against ' + dollars(a.peak.amount) + ' in ' + monthLabel(a.peak.month)
     + changeText(b.peak.amount - a.peak.amount) + '.');
@@ -362,22 +420,26 @@ function scheduleMoves(record, state, series) {
   moved('Last closing', a.last_closing, b.last_closing);
   moved('Last home-construction draw', a.last_construction_draw, b.last_construction_draw);
   if (series.kind === 'loan') moved('Loan repaid', a.loan_repaid, b.loan_repaid);
-  // The lot registration plan is needed before the first homes close in either phase. The JV is a separate case.
-  const registration = record.milestones.find(function (m) { return m.id === 'lot-registration'; });
-  if (series.kind === 'loan' && registration && registration.planned_month && a.first_closing !== b.first_closing) {
-    const first = ['phase1', 'phase2'].map(function (key) {
-      return key === state.view ? b.first_closing : record.phases[key].events.first_closing;
-    }).sort()[0];
-    lines.push(first === registration.planned_month
-      ? 'The lot registration plan is still needed by ' + monthLabel(first) + ', when the other phase\'s first homes close.'
-      : 'The lot registration plan is now needed by ' + monthLabel(first) + ', not ' + monthLabel(registration.planned_month) + '.');
+  // A milestone's needed-by month follows its workbook dates. One that both phases need stays put while the other phase still needs it.
+  if (series.kind === 'loan') {
+    scheduleMilestones(record, state.view).forEach(function (m) {
+      if (!m.tied_to.length) return;
+      const from = m.planned_month, to = series.planned[m.id];
+      const follows = m.tied_to.some(function (t) { return t.phase === state.view && String(a[t.event]) !== String(b[t.event]); });
+      if (to !== from) {
+        lines.push(scheduleEscape(m.item) + ': now needed by ' + monthLabel(to) + ', not ' + monthLabel(from) + '.'
+          + (m.follow_up_needed ? ' <span class="scheduleFlag">⚑ Still open.</span>' : ''));
+      } else if (follows) {
+        lines.push(scheduleEscape(m.item) + ': still needed by ' + monthLabel(from) + ', for the other phase.');
+      }
+    });
   }
   const pui = record.checks.find(function (c) { return c.id === 'phase1-pui-expiry'; });
   if (pui && state.view !== 'phase2' && a.last_construction_draw !== b.last_construction_draw) {
     lines.push('<span class="scheduleFlag">⚑ Phase 1 PUI:</span> construction now runs to ' + monthLabel(b.last_construction_draw)
       + ', further past the ' + dateLabel(pui.expires) + ' expiry.');
   }
-  if (state.view === 'phase2') {
+  if (state.view === 'phase2' && !series.start) {
     lines.push('Phase 2\'s ' + monthLabel(record.phases.phase2.events.work_starts) + ' start and its open prerequisites do not move.');
   }
   return lines;
@@ -488,10 +550,12 @@ function scheduleChecksHtml(record, view, series) {
         + monthLabel(series.events.last_construction_draw) + ', past the ' + dateLabel(c.expires) + ' expiry.';
     }
     const open = (c.items || []).filter(function (i) { return i.still_open; });
+    const who = function (name) { return name ? scheduleEscape(name) : 'not yet named'; };
     return '<div class="scheduleCheck"><b><span class="scheduleFlag">⚑</span> ' + scheduleEscape(c.question) + '</b><br>' + finding
       + (open.length ? '<ul class="scheduleList">' + open.map(function (i) {
-        return '<li>' + scheduleEscape(i.item) + ': ' + scheduleEscape(i.open) + '</li>'; }).join('') + '</ul>' : '')
-      + '<div class="noteText">Follow-up by: not yet named</div></div>';
+        return '<li>' + scheduleEscape(i.item) + ': ' + scheduleEscape(i.open) + ' <span class="noteText">Follow-up: ' + who(i.follow_up_by)
+          + '</span></li>'; }).join('') + '</ul>' : '')
+      + (c.items ? '' : '<div class="noteText">Follow-up by: ' + who(c.follow_up_by) + '</div>') + '</div>';
   }).join('');
 }
 
@@ -516,7 +580,7 @@ function scheduleTableHtml(series, flags) {
 
 /** The figures, chart, checks, milestones and table for the current choice. */
 function scheduleResultHtml(record, state) {
-  const series = scheduleSeries(record, state), flags = scheduleFlags(record, state.view), e = series.baseEvents;
+  const series = scheduleSeries(record, state), flags = scheduleFlags(record, state.view, series.planned), e = series.baseEvents;
   let head;
   if (series.kind === 'jv') {
     const c = record.jv.cases.workbook.build_months === state.build ? record.jv.cases.workbook : record.jv.cases.proposal;
@@ -562,14 +626,16 @@ function scheduleHtml(record, state) {
       return option(c.build_months, scheduleEscape(c.label), state.build === c.build_months);
     }).join('') + '</select></label>';
   }
-  html += '<div class="scheduleDelay"><label class="scheduleField">Delay a batch <select data-schedule="batch">'
-    + option('', jv ? 'None: as drafted' : 'None: adopted schedule', !state.batch)
-    + batches.map(function (b) {
+  const firstWork = jv ? record.jv.calc.months[1] : record.phases[state.view].events.work_starts;
+  html += '<div class="scheduleDelay"><label class="scheduleField">Delay <select data-schedule="batch">'
+    + option('', jv ? 'Nothing: as drafted' : 'Nothing: adopted schedule', !state.batch)
+    + option('start', 'The start of work, ' + monthLabel(firstWork), state.batch === 'start')
+    + '<optgroup label="One batch">' + batches.map(function (b) {
       return option(b.month, b.homes + ' homes ' + (jv ? 'starting ' : 'closing ') + monthLabel(b.month), state.batch === b.month);
-    }).join('') + '</select></label><label class="scheduleField">by <select data-schedule="delay"' + (state.batch ? '' : ' disabled') + '>'
+    }).join('') + '</optgroup></select></label><label class="scheduleField">by <select data-schedule="delay"' + (state.batch ? '' : ' disabled') + '>'
     + SCHEDULE_DELAYS.map(function (n) { return option(n, n + (n === 1 ? ' month' : ' months'), state.delay === n); }).join('')
     + '</select></label></div>';
   return html + '<div data-schedule-result>' + scheduleResultHtml(record, state) + '</div>'
-    + '<p class="noteText">' + scheduleEscape(record.method.batch) + ' ' + scheduleEscape(record.method.delay)
+    + '<p class="noteText">' + scheduleEscape(record.method.start) + ' ' + scheduleEscape(record.method.batch) + ' ' + scheduleEscape(record.method.delay)
     + ' The loan peaks above this block do not change.</p>';
 }

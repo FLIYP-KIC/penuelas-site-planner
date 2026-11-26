@@ -26,7 +26,9 @@ Most owed on both loans at once: **$9,643,087 in June 2027**, as in the financin
 
 ## Milestones and follow-ups
 
-Each register item becomes one milestone with its phase, planned month, what it is needed for, what must be in hand, the follow-ups, who follows up and the source document. Status is **historical** (a supplied document only), **owner-reported** (with the date of the owner's answer) or **verified** (with the date it was confirmed). Nothing has been independently verified, so no milestone has an actual date. Who follows up is blank until someone is named.
+Each register item becomes one milestone with its phase, planned month, what it is needed for, what must be in hand, the follow-ups, who follows up and the source document. Status is **historical** (a supplied document only), **owner-reported** (with the date of the owner's answer) or **verified** (with the date it was confirmed). Nothing has been independently verified, so no milestone has an actual date.
+
+**Naming who follows up.** Each item in `scripts/data/permit-register.json` has a `follow_up_by` entry, blank until someone is named. To assign an item, type the name there, for example `"follow_up_by": "Project manager"`, then run `python scripts/monthly_schedule.py` and rebuild. The name appears on that milestone, on the timing check and beside each open Phase 2 prerequisite it covers. A blank entry shows "not yet named".
 
 | Item | Phase | Planned month | Needed for | Status |
 |---|---|---|---|---|
@@ -56,7 +58,24 @@ Every item still has open follow-ups. The script refuses to run if a register da
 
 That month the adopted model draws $83,579 of site work and $405,000 of home construction. The Money tab shows these follow-ups beside the planned start, so a planned start never hides an open item.
 
-## What a delay changes
+## Delaying the start of work
+
+Phase 2 is planned to start in January 2027, and all five of its prerequisites are still open, so a later start is a realistic case. Choose **The start of work** and 1 to 6 months on the Money tab. The land closing stays in December 2026, because both workbooks buy the land then. Every later draw and closing moves the same number of months later. The loan carries the land through the wait, and only interest is added for it.
+
+| Start delayed by | Phase's loan peak | Both loans at once | Extra interest | What else moves |
+|---|---|---|---:|---|
+| None (adopted) | Phase 1 $3,698,527, Jun 2027 · Phase 2 $6,341,621, Sep 2027 | $9,643,087, Jun 2027 | | |
+| Phase 2, 1 month (Feb 2027) | $6,354,307, Oct 2027 (+$12,686) | $9,205,545, Jul 2027 (−$437,542) | $13,423 | Phase 2 prerequisites, tree inventory and traffic study needed by Feb 2027 |
+| Phase 2, 3 months (Apr 2027) | $6,379,949, Dec 2027 (+$38,329) | $7,609,029, Sep 2027 (−$2,034,058) | $40,555 | Phase 2 closings from Oct 2027; loan repaid Aug 2028 |
+| Phase 2, 6 months (Jul 2027) | $6,419,098, Mar 2028 (+$77,478) | $6,419,098, Mar 2028 | $81,978 | Phase 2 closings from Jan 2028 |
+| Phase 1, 1 month (Feb 2027) | $3,704,012, Jul 2027 (+$5,485) | $9,779,993, Jul 2027 (+$136,906) | $5,682 | Phase 1 construction to Nov 2027 |
+| Phase 1, 3 months (Apr 2027) | $3,715,100, Sep 2027 (+$16,573) | $10,056,721, Sep 2027 (+$413,634) | $17,168 | Phase 1 construction to Jan 2028, closings to Mar 2028 |
+
+**In plain terms.** Each month Phase 2 waits costs about $13,500 in interest on the land, and pushes its closings and repayment back a month. It also lowers what the two loans owe at the same time, because Phase 2's heaviest borrowing no longer lands on top of Phase 1's. A later Phase 1 start does the opposite: Phase 1's peak then overlaps Phase 2's build-up, and its construction runs further past the PUI expiry.
+
+The prerequisites move with the start, so a later start buys time on them. The development permit and the lot registration plan don't move, because the other phase still needs them in January and July 2027. In the JV draft, the land purchase stays in December 2026 and development and every batch move. Its peak funding doesn't change, only its timing.
+
+## What a batch delay changes
 
 Choose a batch and a delay of 1 to 6 months on the Money tab. A batch is one month's closings in the workbook. The workbooks draw home construction for the whole phase by a monthly completion percentage, not per home, so a batch is taken to draw its share of homes in every month (4 of 27 homes is 14.8% of each Phase 1 construction draw). A delay moves the batch's closings and that share of the construction draws later. The month-by-month interest and balances are then recalculated. Land, site work, soft costs and the bank fee stay in their workbook months.
 
@@ -95,7 +114,8 @@ A JV delay moves one batch's start, construction and closing together. At the 4-
 The Schedule block sits below the loan peaks. Phase 1, Phase 2 and JV draft each show:
 
 - A month timeline: draws as columns and the amount owed as a line on one dollar axis, with homes closing and permit follow-ups (⚑) marked below. Hovering a month shows its figures. With a delay, the delayed line is drawn in orange beside the adopted one in blue.
-- What moved, in words: the peak, both loans at once, interest, closings, construction end, the lot registration date and the PUI.
+- A delay menu: nothing, the start of work, or one batch, by 1 to 6 months.
+- What moved, in words: the start, the peak, both loans at once, interest, closings, construction end, each milestone whose needed-by month moves, and the PUI. The permit marks on the timeline move with the milestones.
 - The timing checks and each milestone, with its follow-up mark visible in the closed summary line.
 - A month-by-month table, which also works as the accessible version of the chart.
 
@@ -103,7 +123,7 @@ The loan peaks, the bottom bar and the Summary/PDF are unchanged.
 
 ## Open
 
-- Name who follows up on each item.
+- Name who follows up on each item, in the register's `follow_up_by` entries.
 - Record dated evidence in the register as it arrives. A verified entry with a date becomes the milestone's actual date.
 - Confirm with the bank how a batch's construction draws are released, if it is not by the phase's completion percentage.
 - After [PR 23](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/23) merges, add `monthly-schedule` to its public privacy test.
