@@ -1,8 +1,12 @@
 # Development roadmap
 
-Updated November 18, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
+Updated November 26, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
 
 ## Remaining work order
+
+**November 26 · House-to-street review.** All 178 homes now have a survey-aligned section and a printable field sheet. The Calle 4 pilot covered lots 53 and 54. The follow-up added lots 51 and 55, all 57 Calle 3 homes and the remaining 117 homes on nine streets. The drawings support station estimates for 175 lots. Lots 73–75 carry a 0.85 m station-length discrepancy on Calle 5. Field elevations, actual curb locations and a common vertical benchmark are still needed to calculate driveway slopes. [Street coverage and field checks](street-profiles.md)
+
+**Next review.** Anita has implemented sheet 30 easements and utility evidence for 178 lots in PR 27, on top of her electrical PR 24. Review the utility and house-to-street panels together on lots 53, 54, 187 and 188. The integration check and remaining test changes are recorded in the [house-to-street handoff](street-profiles.md#build-and-handoff). Monthly permit and funding scenarios are already in PR 28. The Phase 2 contractor bid package still needs Anita’s designated pricing source. The detailed Kahlua model and bilingual lot links remain on the plan. [Utility evidence (PR 27)](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/27) · [Monthly scenarios (PR 28)](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/28) · [Six-step proposal](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/25)
 
 This is the active sequence agreed with the owner. Use it for PR scope and handoffs. Mark a task complete only when its listed evidence is recorded here or in the linked review.
 
@@ -41,6 +45,8 @@ Reviewed against `mvp-spec-3d-site-plan-tool.md` (November 11, 2026) and section
 Muse’s original viewer milestones are largely implemented. Its remaining expansion work still applies, and the new geometry review requires the dependent home/earthwork calculations to be reassessed. Layout generation and multi-project support remain later optional work from the handoff. The handoff’s original accuracy statements and money figures are historical inputs to the current review. Its unresolved Phase 2 draw decision and possible double-counted infrastructure equity still require reconciliation.
 
 ## Done
+
+- **Expansion 1 pilot, November 26, 2026:** Calle 4 profiles for lots 53/54, source/revision/datum records, explicit road-reserve gaps, and printable lot sheets with field-reading space. See the [pilot evidence and continuation](calle4-profiles.md). The subsequent [site-wide review](street-profiles.md) extends coverage to all 178 homes. Field confirmation remains open.
 
 - **Reproducible build and geometry review** (PR 1, merged November 16, 2026). Editable source recovered from the standalone HTML, Step 13 reproduced byte for byte, automatic build and geometry checks, and the 43-lot review queue exported as CSV and GeoJSON.
 - **Lot shapes from the sheet 3 vectors** (PR 4). A tested extraction script and a GeoJSON export of candidate shapes in sheet coordinates. Initial PR 4 output had no lot numbers or ground positions. The first identification pass read all 215 printed labels and provided 139 one-to-one deal-lot candidates. PR 5 now recovers all 178 and adds a separate survey-aligned preview; see the registration review.
