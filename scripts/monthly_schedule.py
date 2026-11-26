@@ -19,6 +19,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -111,6 +112,11 @@ def add_months(month, count):
 
 def month_text(month):
     return datetime.date(*map(int, month.split('-')), 1).strftime('%b %Y')
+
+
+def dollars(value):
+    """Whole dollars rounded half up, as dollars() in src/loans.js shows them."""
+    return f'${math.floor(value + 0.5):,}'
 
 
 def date_text(iso):
@@ -382,7 +388,7 @@ def pui_check(register, phase1, jv):
         'result': 'conflict' if conflict else 'clear',
         'finding': (f"No. Home construction is drawn through {month_text(ends)} and site work through "
                     f"{month_text(phase1['events']['last_site_draw'])}. After {month_text(expires[:7])} the loan "
-                    f"still draws ${construction_after:,.0f} for construction and ${site_after:,.0f} for site work, "
+                    f"still draws {dollars(construction_after)} for construction and {dollars(site_after)} for site work, "
                     f"and {closings_after} of {phase1['homes']} homes close.") if conflict else
                    'The adopted Phase 1 schedule ends before the expiry, or the register records verified coverage.',
         'last_construction_draw': ends,
@@ -415,8 +421,8 @@ def phase2_start_check(register, phase2):
         'draws_in_start_month': {'site': first['draws']['site'], 'homes': first['draws']['homes'], 'all': first['drawn']},
         'result': 'open' if still else 'clear',
         'finding': (f"{len(still)} of {len(open_items)} are open: {', '.join(e['item'] for e in still)}. "
-                    f"The adopted model draws ${first['draws']['site']:,.0f} of site work and "
-                    f"${first['draws']['homes']:,.0f} of home construction that month.") if still else
+                    f"The adopted model draws {dollars(first['draws']['site'])} of site work and "
+                    f"{dollars(first['draws']['homes'])} of home construction that month.") if still else
                    'No listed prerequisite is open in the register.',
         'items': open_items,
         'follow_up_by': '',
