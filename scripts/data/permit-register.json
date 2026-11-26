@@ -1,5 +1,5 @@
 {
- "note": "Document review of permits and approvals, November 19, 2026. 'historical' entries say what a supplied document states. 'open' entries are requirements that no supplied document shows complete. 'owner' records the owner's own answers, which are not independent confirmation. 'verified' would record independently confirmed present-day status; nothing has been verified. Schedule dates come from scripts/data/financing-workbooks.json and the workbook draws.",
+ "note": "Document review of permits and approvals, November 19, 2026. 'historical' entries say what a supplied document states. 'open' entries are requirements that no supplied document shows complete. 'owner' records the owner's own answers, which are not independent confirmation. 'verified' would record independently confirmed present-day status; nothing has been verified. Schedule dates come from scripts/data/financing-workbooks.json and the workbook draws. 'follow_up_by' names who follows up on an item; it stays blank until someone is named.",
  "reviewed": "2026-11-19",
  "sources": {
   "engineer-letter": {
@@ -75,7 +75,8 @@
      "says": "The project is within the 2-year period."
     }
    ],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   },
   {
    "id": "phase-1-pui",
@@ -103,7 +104,8 @@
      "says": "No answer yet on covering work after June 22, 2027. The 27 remaining Phase 1 units are understood to be ready to go."
     }
    ],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   },
   {
    "id": "phase-2-commencement",
@@ -134,7 +136,8 @@
      "says": "Not sure these have been done; they will have to be done."
     }
    ],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   },
   {
    "id": "phase-2-trees",
@@ -152,7 +155,8 @@
     "phase2_clearing_starts": "2027-01"
    },
    "owner": [],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   },
   {
    "id": "traffic-study",
@@ -170,7 +174,8 @@
     "phase2_work_starts": "2027-01"
    },
    "owner": [],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   },
   {
    "id": "endorsements",
@@ -187,7 +192,8 @@
    ],
    "schedule": {},
    "owner": [],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   },
   {
    "id": "kahlua-model",
@@ -226,7 +232,8 @@
      "says": "TIPS approval is being sought. The home estimate built with TIPS is $100,000."
     }
    ],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   },
   {
    "id": "lot-registration",
@@ -244,7 +251,8 @@
     "first_closings": "2027-07"
    },
    "owner": [],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   },
   {
    "id": "lot-count",
@@ -266,7 +274,8 @@
      "says": "Not sure. The understanding is that the plans cover finishing the 27 remaining Phase 1 lots (24 already built) and the 151 Phase 2 units."
     }
    ],
-   "verified": null
+   "verified": null,
+   "follow_up_by": ""
   }
  ]
 }

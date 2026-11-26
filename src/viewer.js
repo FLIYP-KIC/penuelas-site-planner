@@ -252,6 +252,31 @@ const FINANCING=@@FILE:scripts/data/financing-workbooks.json@@, LOANS=loanSummar
 const SITE_ESTIMATE=@@FILE:scripts/data/site-estimate.json@@, PERMIT_REGISTER=@@FILE:scripts/data/permit-register.json@@;
 document.getElementById('siteEstimateOut').innerHTML=siteEstimateMoneyHtml(SITE_ESTIMATE, FINANCING.workbooks.phase2.file);
 document.getElementById("loanOut").innerHTML=loanPanelHtml(LOANS);
+/* Expansion step 4: the private monthly schedule. It reads its own record, so the loan peaks above never change. */
+const SCHEDULE=@@FILE:scripts/data/monthly-schedule.json@@, scheduleOut=document.getElementById('scheduleOut');
+const scheduleState={view:'phase1', batch:'', delay:1, build:SCHEDULE.jv.cases.proposal.build_months};
+// macOS can hide scrollbars, so say when the month table scrolls sideways.
+function scheduleHints(){ scheduleOut.querySelectorAll('.scheduleScroll').forEach(function(el){ el.previousElementSibling.hidden=el.scrollWidth<=el.clientWidth; }); }
+const scheduleScroll=new ResizeObserver(scheduleHints);
+function drawSchedule(resultOnly){
+  if(resultOnly) scheduleOut.querySelector('[data-schedule-result]').innerHTML=scheduleResultHtml(SCHEDULE, scheduleState);
+  else scheduleOut.innerHTML=scheduleHtml(SCHEDULE, scheduleState);
+  scheduleScroll.disconnect(); scheduleOut.querySelectorAll('.scheduleScroll').forEach(function(el){ scheduleScroll.observe(el); });
+  scheduleHints();
+}
+scheduleOut.addEventListener('toggle', scheduleHints, true);
+scheduleOut.addEventListener('change', function(e){
+  const key=e.target.dataset.schedule; if(!key) return;
+  scheduleState[key]=key==='batch' ? e.target.value : parseInt(e.target.value, 10);
+  if(key==='batch') scheduleOut.querySelector('[data-schedule="delay"]').disabled=!e.target.value;
+  drawSchedule(true);
+});
+scheduleOut.addEventListener('click', function(e){
+  const view=e.target.closest('[data-schedule-view]'); if(!view) return;
+  scheduleState.view=view.dataset.scheduleView; scheduleState.batch='';
+  drawSchedule(); scheduleOut.querySelector('[data-schedule-view="'+scheduleState.view+'"]').focus();
+});
+drawSchedule();
 function mcalc(){
   let totS=0, totC=0, cum=0, peak=0, out="";
   [1,2].forEach(function(i){

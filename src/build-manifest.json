@@ -23,6 +23,7 @@
     "@@FILE:scripts/data/home-economics.json@@": "scripts/data/home-economics.json",
     "@@FILE:src/loans.js@@": "src/loans.js",
     "@@FILE:scripts/data/financing-workbooks.json@@": "scripts/data/financing-workbooks.json",
+    "@@FILE:scripts/data/monthly-schedule.json@@": "scripts/data/monthly-schedule.json",
     "@@FILE:scripts/data/site-estimate.json@@": "scripts/data/site-estimate.json",
     "@@FILE:scripts/data/permit-register.json@@": "scripts/data/permit-register.json",
     "@@FILE:src/aligned-report.js@@": "src/aligned-report.js",
