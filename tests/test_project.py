@@ -42,14 +42,14 @@ class ProjectTests(unittest.TestCase):
         html=assemble();self.assertNotIn('@@FILE:',html);self.assertNotIn('@@BASE64:',html)
         doc=Document();doc.feed(html)
         self.assertEqual(len(doc.ids),len(set(doc.ids)),'Duplicate DOM IDs')
-        self.assertEqual(doc.scripts,12)
+        self.assertEqual(doc.scripts,15)
         self.assertLess(html.index('function ringMiterOffsets'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function isClickGesture'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function sewerFeatures'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function stormFeatures'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function loanSummary'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function planScaleBar'),html.index('const META='),'Helpers must load before the viewer')
-        for key in ['lotcard','reviewRoads','reviewSewer','reviewStorm','permitDrawer','sheetImage','auditBody','togglePanel','loanOut','planCamera','planKey','siteEstimateOut']:
+        for key in ['lotcard','reviewRoads','reviewSewer','reviewStorm','permitDrawer','sheetImage','auditBody','togglePanel','loanOut','planCamera','planKey','siteEstimateOut','scheduleOut']:
             self.assertIn(key,doc.ids)
     def test_tab_panes_can_be_hidden(self):
         html=assemble()
@@ -81,6 +81,8 @@ class ProjectTests(unittest.TestCase):
         viewer=assemble().split('const META=')[1]
         self.assertTrue('const SITE_ESTIMATE={' in viewer,'The site estimate must come from scripts/data/site-estimate.json')
         self.assertTrue('PERMIT_REGISTER={' in viewer,'Permit timing must come from scripts/data/permit-register.json')
+        self.assertTrue('const SCHEDULE={' in viewer,'The Money tab schedule must come from scripts/data/monthly-schedule.json')
+        self.assertLess(assemble().index('function scheduleHtml'),assemble().index('const META='),'Helpers must load before the viewer')
     def test_plan_view_renders_and_picks_through_the_active_camera(self):
         viewer=assemble().split('const META=')[1]
         self.assertTrue('renderer.render(scene,viewCamera())' in viewer,'The render loop must draw the plan camera in plan view')

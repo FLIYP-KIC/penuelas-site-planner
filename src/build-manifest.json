@@ -14,11 +14,16 @@
     "@@FILE:src/plan-view.js@@": "src/plan-view.js",
     "@@FILE:src/sewer.js@@": "src/sewer.js",
     "@@FILE:scripts/data/sewer-network.json@@": "scripts/data/sewer-network.json",
+    "@@FILE:src/electrical.js@@": "src/electrical.js",
+    "@@FILE:scripts/data/electrical-network.json@@": "scripts/data/electrical-network.json",
+    "@@FILE:src/lot-utilities.js@@": "src/lot-utilities.js",
+    "@@FILE:scripts/data/lot-utilities.json@@": "scripts/data/lot-utilities.json",
     "@@FILE:src/storm.js@@": "src/storm.js",
     "@@FILE:scripts/data/storm-network.json@@": "scripts/data/storm-network.json",
     "@@FILE:scripts/data/home-economics.json@@": "scripts/data/home-economics.json",
     "@@FILE:src/loans.js@@": "src/loans.js",
     "@@FILE:scripts/data/financing-workbooks.json@@": "scripts/data/financing-workbooks.json",
+    "@@FILE:scripts/data/monthly-schedule.json@@": "scripts/data/monthly-schedule.json",
     "@@FILE:scripts/data/site-estimate.json@@": "scripts/data/site-estimate.json",
     "@@FILE:scripts/data/permit-register.json@@": "scripts/data/permit-register.json",
     "@@FILE:src/aligned-report.js@@": "src/aligned-report.js",
@@ -32,7 +37,10 @@
     "@@FILE:scripts/data/sheet3-lot-review.json@@": "scripts/data/sheet3-lot-review.json",
     "@@FILE:src/data/aligned_homes.json@@": "src/data/aligned_homes.json",
     "@@FILE:src/data/aligned_earthwork.json@@": "src/data/aligned_earthwork.json",
-    "@@FILE:src/data/sheet4_comparison.json@@": "src/data/sheet4_comparison.json"
+    "@@FILE:src/data/sheet4_comparison.json@@": "src/data/sheet4_comparison.json",
+    "@@FILE:src/lot-profiles.js@@": "src/lot-profiles.js",
+    "@@FILE:src/profile-viewer.js@@": "src/profile-viewer.js",
+    "@@FILE:src/data/lot_profiles.json@@": "src/data/lot_profiles.json"
   },
   "binary": {
     "@@BASE64:4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319@@": "assets/embedded/4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319.jpg",

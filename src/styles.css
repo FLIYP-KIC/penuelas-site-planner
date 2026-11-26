@@ -104,7 +104,7 @@ body:has(#lotcard[style*="display: block"]):not(.dataOrMoney) #layers{max-height
 #alignedPlanControls { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
 #alignedPlanOpacity { flex: 1; min-width: 0; }
 /* Where the panel is narrow, the run tables scroll sideways in their box rather than overlapping their columns. */
-.stormRuns{min-width:194px}.sewerRuns{min-width:220px}
+.stormRuns{min-width:194px}.sewerRuns{min-width:220px}.electricalRuns{min-width:200px}
 /* Map layers: grouped, with each layer's legend shown only while the layer is on. */
 .layerGroup{margin-top:8px}
 .layerGroupTitle{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#a1c8bb;margin:2px 0}
@@ -121,6 +121,37 @@ details.layerGroup>summary.layerGroupTitle{cursor:pointer}
 .lotMoneyGroup td{padding-top:6px;font-weight:600}
 .lotMoneySale td,.lotMoneyTotal td,.lotMoneyProfit td{font-weight:650;border-top:1px solid #446357;padding-top:4px}
 .lotMoneyProfit td{color:#9ee0c7}
+
+/* Money tab: the monthly schedule block (expansion step 4). */
+#scheduleOut{margin-top:8px;border-top:1px solid #333;padding-top:2px}
+#scheduleOut p{margin:6px 0}
+.scheduleViews{display:flex;gap:4px;margin:6px 0}.scheduleViews button{flex:1;margin:0;font-size:11px;padding:5px 4px}
+.scheduleField{display:block;font-size:11px;color:#c6dcd2}.scheduleField select{margin-top:3px;padding:5px;font-size:11px}
+.scheduleDelay{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px;margin:6px 0}
+.scheduleMoves{margin:6px 0;padding-left:16px;font-size:11.5px}.scheduleMoves li{margin:3px 0}
+.scheduleKey{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0 2px;font-size:10.5px;color:#c6dcd2}
+.scheduleKey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.scheduleKey i.scheduleLineKey{width:14px;height:2px;border-radius:1px;vertical-align:3px}
+.scheduleChart{display:block;width:100%;height:auto;margin:2px 0 4px}
+.scheduleChart text{fill:#a4b9b1;font:9px system-ui,-apple-system,sans-serif}
+.scheduleChart .scheduleCount{fill:#eef7f3;font-variant-numeric:tabular-nums}
+.scheduleChart .scheduleFlagMark{fill:#e9c78a;font-size:10px}
+.scheduleGrid{stroke:#ffffff1f;stroke-width:1}
+.scheduleFlag{color:#e9c78a;font-weight:600;white-space:nowrap}
+.scheduleCheck{border-left:3px solid #e9c78a;background:#e9c78a12;padding:6px 8px;margin:8px 0;font-size:11.5px}
+.scheduleList{margin:4px 0;padding-left:16px}.scheduleList li{margin:2px 0}
+.scheduleSubhead{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#a1c8bb;margin:12px 0 2px}
+details.scheduleMilestone{margin-top:4px;padding-top:4px;border-top:1px solid #ffffff14}
+details.scheduleMilestone>summary{font-size:12px;font-weight:600}
+.scheduleWhen{display:block;font-weight:400;font-size:11px;color:#a4b9b1;margin-left:14px}
+details.scheduleMilestone>summary .scheduleFlag,details.scheduleMilestone>summary .noteText{display:block;margin-left:14px;font-size:11px}
+details.scheduleMilestone p{font-size:11.5px}
+.scheduleTable{width:100%;min-width:268px;table-layout:fixed;font-variant-numeric:tabular-nums}
+#panel .scheduleTable th,#panel .scheduleTable td{font-size:10px;padding:2px 3px}
+.scheduleTable th:first-child,.scheduleTable td:first-child{width:58px}
+.scheduleTable th:nth-child(3),.scheduleTable td:nth-child(3){width:34px}
+.scheduleTableWide{min-width:316px}
+.scheduleChart .scheduleTick{fill:#cfe0d9}
 
 /* North-up plan view key (step 5): north arrow and true scale bar, bottom right, below the lot card. */
 #planKey{position:absolute;right:16px;bottom:14px;z-index:5;display:flex;align-items:center;gap:10px;padding:5px 12px;background:rgba(14,27,24,.95);border:1px solid #ffffff24;border-radius:8px;box-shadow:0 8px 32px #0003;color:#eef7f3;font-size:11px;pointer-events:none}
@@ -140,5 +171,19 @@ body.moneyMode #planKey{display:none}
 #planKey svg{height:20px}
 body.planMode #readout{max-width:calc(100vw - 170px)}}
 
+/* Private house-to-street review, independent of the map layer controls. */
+#houseProfileDialog{width:min(1080px,96vw);max-width:96vw;max-height:92vh;padding:0;border:1px solid #8ca79a;border-radius:12px;background:#fff;color:#253c34;box-sizing:border-box;overflow:auto}
+#houseProfileDialog::backdrop{background:#07150dd9}
+.profileToolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;background:#e9f0ec}
+.profileToolbar h2{font-size:15px;margin:0 auto 0 0}.profileToolbar span{font-size:12px}.lotProfileLink{border-block:1px solid #3a5147;padding:10px 0;margin:10px 0}
+@media(max-width:550px){#houseProfileDialog{width:96vw}.profileToolbar{padding:10px}.profileToolbar h2{width:100%}}
+@media print{html:has(#houseProfileDialog[open]),body:has(#houseProfileDialog[open]){color-scheme:light;background:white}body:has(#houseProfileDialog[open])>*:not(#houseProfileDialog){display:none!important}#houseProfileDialog[open]{position:static;display:block;width:100%;max-width:none;max-height:none;height:auto;overflow:visible;margin:0;padding:0;border:0;border-radius:0}#houseProfileDialog::backdrop{display:none}#houseProfileDialog .profileToolbar{display:none!important}}
+
 /* Money tab on phones: end the panel above the bottom bar, whose height the viewer measures (step 5). */
 @media(max-width:550px){body.moneyMode #panel{max-height:calc(100vh - 110px - var(--bottombar-height,99px))}}
+
+.utilityLot{margin-top:8px;border-block:1px solid #8bd5bd33;padding:4px 0}
+.utilityLot summary{color:#a9eed6;font-weight:600}
+.utilityLot h4,.utilityData h4{margin:12px 0 3px;color:#d4ece2;font-size:inherit}
+.utilityLot p{margin:4px 0 6px;overflow-wrap:anywhere}
+.utilityData li{margin-bottom:6px}
