@@ -41,7 +41,7 @@ def main():
             raise SystemExit('Build differs from preserved Step 13 baseline')
         print('PASS: byte-identical Step 13 baseline')
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / 'index.html').write_text(html)
+    (args.output / 'index.html').write_text(html, encoding='utf-8', newline='\n')
     target = args.output / 'source-docs'
     target.mkdir(exist_ok=True)
     for name in ['permit-summary.pdf', 'engineer-letter.pdf', 'kahlua-approval.pdf']:

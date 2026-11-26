@@ -2,6 +2,7 @@
  "source_pdf": "inputs/PLANO_-_URBANIZACION_PH-1-2_0_wch2.pdf",
  "source_sha256": "fff4a9927e030425abb3e33b4fd3d97b63897de4a96f07fa4b3c7833b3dcb67c",
  "crs": "EPSG:32161",
+ "map_coordinates": "WGS 84 [latitude, longitude]",
  "nearby_limit_m": 15,
  "easement_sheet": "ES105",
  "easement_date": "September 2013",

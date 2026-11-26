@@ -41,7 +41,7 @@ def ground(lat, lon):
 
 
 def map_points(points):
-    return [geographic(*p) for p in points]
+    return [list(geographic(*p)) for p in points]
 
 
 def exterior(shape):
@@ -107,9 +107,11 @@ def water_map(water, hull, project):
             mains.append({'name': route['name'], 'source_paths': route['source_paths'],
                           'parts': [map_points(part.coords) for part in parts]})
             nearby.append((route['name'], MultiLineString(parts)))
-    hydrants = [{'source_path': h['source_path'], 'point': geographic(*project(h['page_point']))}
+    hydrants = [{'source_path': h['source_path'], 'point': list(geographic(*project(h['page_point'])))}
                 for h in water['phase2']['hydrants'] if hull.covers(Point(h['page_point']))]
     shared = water['shared_feed']
+    if LineString(shared['page_points']).intersection(hull).length > 0:
+        raise ValueError('Review the shared approach if the sheet 18 fit changes')
     return ({'mains': mains, 'hydrants': hydrants, 'coverage_boundary': map_points(project(p) for p in exterior(hull)),
              'mapped_main_m': round(sum(line.length for _, line in nearby), 1),
              'shared_approach': {'name': shared['name'], 'length_m': round(shared['main_m'], 1),
@@ -257,6 +259,8 @@ def build(root=ROOT):
                          (CANDIDATES, 'src/data/meta.json', 'src/data/aligned_homes.json'))
     electrical, sewer, storm, water = (read(root, f'scripts/data/{name}-network.json')
                                        for name in ('electrical', 'sewer', 'storm', 'water'))
+    if any(network['source_sha256'] != SOURCE_SHA256 for network in (electrical, sewer, storm, water)):
+        raise ValueError('Reconcile the source revision of the registered utility networks')
     polygons = {lot['lot']: Polygon([ground(*p) for p in lot['poly']]) for lot in plan['lots']}
     viewer_polygons = {lot['lot']: Polygon([to_xy(*p, meta) for p in lot['poly']]) for lot in plan['lots']}
     streets = {f['name']: LineString([to_xy(*p, meta) for p in f['coordinates']])
@@ -319,7 +323,8 @@ def build(root=ROOT):
         }
     if set(map(int, lots)) != set(polygons) or set(map(int, lots)) != set(services) or len(lots) != 178:
         raise ValueError('Utility evidence must cover all 178 recovered project lots')
-    return {**source, 'crs': 'EPSG:32161', 'nearby_limit_m': NEARBY_M, 'easement_sheet': 'ES105',
+    return {**source, 'crs': 'EPSG:32161', 'map_coordinates': 'WGS 84 [latitude, longitude]',
+            'nearby_limit_m': NEARBY_M, 'easement_sheet': 'ES105',
             'easement_date': 'September 2013', 'easement_registration_rms_pt': easement_fit['rms_pt'],
             'source_pages': {'easements': 30, 'electrical_legend': 28, 'primary': 26, 'secondary': 27,
                              'sewer': 17, 'storm': 12, 'water': 18},

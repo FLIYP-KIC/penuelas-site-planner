@@ -26,7 +26,7 @@ function lotOpacity(isOutline,dim,audit,selected){
  if(dim)return LOT_OPACITY.fillDimmed;
  return selected?LOT_OPACITY.fillSelected:audit?LOT_OPACITY.fillAudit:LOT_OPACITY.fill;
 }
-const infraGroups={street:new THREE.Group(),sewer:new THREE.Group(),storm:new THREE.Group(),primaryPower:new THREE.Group(),secondaryPower:new THREE.Group(),area:new THREE.Group()};
+const infraGroups={street:new THREE.Group(),sewer:new THREE.Group(),storm:new THREE.Group(),primaryPower:new THREE.Group(),secondaryPower:new THREE.Group(),water:new THREE.Group(),area:new THREE.Group()};
 Object.values(infraGroups).forEach(g=>scene.add(g));
 function terrainPoint(lat,lon,lift){const xz=lonLatToXZ(lon,lat);return new THREE.Vector3(xz[0],(elevAt(lon,lat)-EMIN)*exVal()+lift,xz[1]);}
 function drawInfrastructure(){
@@ -64,6 +64,7 @@ function syncReviewLayers(){
  infraGroups.storm.visible=document.getElementById('reviewStorm').checked;
  infraGroups.primaryPower.visible=document.getElementById('reviewPrimaryPower').checked;
  infraGroups.secondaryPower.visible=document.getElementById('reviewSecondaryPower').checked;
+ infraGroups.water.visible=document.getElementById('reviewWater').checked;
  document.getElementById('openElectricalData').hidden=!document.getElementById('reviewRegistered').checked||!(infraGroups.primaryPower.visible||infraGroups.secondaryPower.visible);
  infraGroups.area.visible=document.getElementById('reviewAreas').checked;
  pinGroup.visible=document.getElementById('reviewPins').checked;
@@ -87,7 +88,7 @@ function updateLotLabels(){
  });
 }
 controls.addEventListener('change',updateLotLabels);
-['reviewRoads','reviewSewer','reviewStorm','reviewPrimaryPower','reviewSecondaryPower','reviewAreas','reviewPins','reviewAudit','reviewNumbers'].forEach(id=>document.getElementById(id).onchange=syncReviewLayers);
+['reviewRoads','reviewSewer','reviewStorm','reviewPrimaryPower','reviewSecondaryPower','reviewWater','reviewAreas','reviewPins','reviewAudit','reviewNumbers'].forEach(id=>document.getElementById(id).onchange=syncReviewLayers);
 const originalApplyVis=applyVis;applyVis=function(){originalApplyVis();syncReviewLayers();};window.__applyVis=applyVis;
 const originalShowLot=showLotCard;
 showLotCard=function(L){
