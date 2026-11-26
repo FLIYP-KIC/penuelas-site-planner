@@ -123,3 +123,4 @@ The fees labelled "Loan Peak × 1.5%" were open until November 19. Phase 2's ban
 ## Next
 
 - The remaining step 4 work: permits, and the 151-home site estimate from the [site cost intake](site-cost-intake.md).
+- The [monthly schedule](monthly-schedule.md) shows these adopted models month by month, with permit milestones, batch delays and the draft 27-home JV as a separate scenario.
