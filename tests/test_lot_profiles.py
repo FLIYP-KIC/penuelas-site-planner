@@ -63,7 +63,7 @@ class LotProfileRecordTests(unittest.TestCase):
         cls.data=json.loads((ROOT/'src/data/lot_profiles.json').read_text())
 
     def test_current_sources_and_only_reviewed_lots(self):
-        homes = json.loads((ROOT/'src/data/aligned_homes.json').read_text())['homes']
+        homes = json.loads((ROOT/'src/data/kahlua_homes.json').read_text())['homes']
         self.assertEqual(sorted((r['lot'],r['street']) for r in self.data['lots']), sorted((h['lot'],h['street']) for h in homes))
         self.assertEqual(len(homes), 178)
         self.assertEqual([r['lot'] for r in self.data['lots'] if r['street']=='Calle 4'], [51,53,54,55])
@@ -74,12 +74,12 @@ class LotProfileRecordTests(unittest.TestCase):
         self.assertIn('needs confirmation',self.data['drawing']['assumptions'][-1])
 
     def test_section_starts_at_saved_carport_front_and_crosses_own_boundary(self):
-        homes={h['lot']:h for h in json.loads((ROOT/'src/data/aligned_homes.json').read_text())['homes']}
+        homes={h['lot']:h for h in json.loads((ROOT/'src/data/kahlua_homes.json').read_text())['homes']}
         lots={p['lot']:p for p in json.loads((ROOT/'src/data/registered_candidates.json').read_text())['lots']}
         for profile in self.data['lots']:
             home=homes[profile['lot']];dx,dz=front_direction(home['angle'])
-            self.assertAlmostEqual(profile['path_local'][0][0],home['x']+dx*FRONT,places=9)
-            self.assertAlmostEqual(profile['path_local'][0][1],home['z']+dz*FRONT,places=9)
+            self.assertAlmostEqual(profile['path_local'][0][0],home['carport_front'][0],places=9)
+            self.assertAlmostEqual(profile['path_local'][0][1],home['carport_front'][1],places=9)
             lot=survey_polygon(lots[profile['lot']]['poly'])
             self.assertLess(lot.boundary.distance(Point(profile['path_survey'][1])),1e-6)
             self.assertFalse(lot.covers(Point(profile['path_survey'][2])))

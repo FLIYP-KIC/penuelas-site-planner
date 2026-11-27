@@ -40,7 +40,7 @@ class LotUtilityTests(unittest.TestCase):
             self.assertTrue(shape.is_valid)
             self.assertIsNone(f['recorded_reference'])
         self.assertEqual(self.record['summary']['lots_with_easements'], 20)
-        self.assertEqual(self.record['summary']['homes_with_crossings'], 0)
+        self.assertEqual(self.record['summary']['homes_with_crossings'], 10)
         self.assertEqual(self.record['summary']['driveways_with_crossings'], 0)
 
     def test_crossing_screen_identifies_home_and_driveway_separately(self):

@@ -207,7 +207,7 @@ def closest(shape, features):
 def driveway(home, lot, street):
     """Rebuild the reviewed 3 m lane and the conceptual link from its gate to the street axis."""
     direction = front_direction(home['angle'])
-    start = (home['x'] + direction[0] * FRONT, home['z'] + direction[1] * FRONT)
+    start = tuple(home['carport_front'])
     on_lot = length_on_lot(start, direction, lot)
     if on_lot is None:
         raise ValueError(f"Driveway for lot {home['lot']} starts outside its lot")
@@ -256,7 +256,7 @@ def build(root=ROOT):
     easement_fit = registration['sheets'][str(EASEMENT_PAGE)]
     features = easements({d['seqno']: d for d in sheet30}, project[EASEMENT_PAGE])
     plan, meta, homes = (read(root, file) for file in
-                         (CANDIDATES, 'src/data/meta.json', 'src/data/aligned_homes.json'))
+                         (CANDIDATES, 'src/data/meta.json', 'src/data/kahlua_homes.json'))
     electrical, sewer, storm, water = (read(root, f'scripts/data/{name}-network.json')
                                        for name in ('electrical', 'sewer', 'storm', 'water'))
     if any(network['source_sha256'] != SOURCE_SHA256 for network in (electrical, sewer, storm, water)):

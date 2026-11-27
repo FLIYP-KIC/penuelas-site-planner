@@ -238,3 +238,12 @@ test('the summary claims a metre of side clearance only when every home has it',
   assert.doesNotMatch(tight, /keeps at least 1 m/);
   assert.match(tight, /under 1 m from a side lot line: 187/);
 });
+
+test('drawing summary labels boundary clearance and preserves front-allowance reviews',()=>{
+ const model=summaryModel();model.homes.drawingBased=true;model.homes.frontAllowanceReview=[9,52,181,183,192];
+ model.homes.sideClearanceUnder1m=[53];model.lots[0].outlineClearanceM=.75;
+ const html=alignedSummaryHtml(model);
+ assert.match(html,/Nearest boundary m/);
+ assert.match(html,/3.5 m front allowance needs review on lots 9, 52, 181, 183, 192/);
+ assert.doesNotMatch(html,/<th>Side m<\/th>/);
+});

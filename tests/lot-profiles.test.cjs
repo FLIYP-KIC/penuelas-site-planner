@@ -28,3 +28,17 @@ test('A slope value cannot bypass a missing curb level',()=>{
 test('Escapes source labels inserted in HTML',()=>{
  assert.equal(context.profileEscape('<img src=x onerror="alert(1)">'),'&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
 });
+
+test('drawing profiles retain 3.5 m on failed screens and name the actual clearance',()=>{
+ for(const lot of [9,52,181,183,192]){
+  const record=data.lots.find(r=>r.lot===lot),html=context.lotProfilePrintHtml(data,record);
+  assert.equal(record.home.front_allowance_m,3.5);
+  assert(html.includes('3.5 m allowance needs review'));
+  assert(html.includes('nearest lot boundary'));
+  assert(!html.includes('0.0 m follows'));
+  assert(!html.includes('side clearance'));
+ }
+});
+test('failed plan access stays explicit in printable sheets',()=>{
+ for(const lot of [34,53,54])assert(context.lotProfilePrintHtml(data,data.lots.find(r=>r.lot===lot)).includes('Plan access needs review'));
+});
