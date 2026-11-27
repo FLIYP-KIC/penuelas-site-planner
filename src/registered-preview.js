@@ -129,6 +129,8 @@ function syncCandidateLots(){
   if(o.isSprite){const state=lotLabelState(camera.position.distanceTo(o.position),{numbersOn:document.getElementById('reviewNumbers').checked&&!dim,selected});o.visible=state.visible&&window.kahluaReviewActiveLot!==c.lot;o.scale.set(state.width,state.width/2,1);return;}
   const color=selected?0xffffff:c.flags.length?0xfbbf24:audit?0x72d9b0:PHASE_COLOR[c.phase];
   styleLotObject(o,color,lotOpacity(o.userData.kind==='outline',dim,audit,selected));
+  // Filled map surfaces are raised for aerial legibility and can mask a facade at eye level.
+  o.visible=window.kahluaReviewMode!=='street'||o.userData.kind==='outline';
  });
 }
 seatCandidateLots();exEl.addEventListener('input',()=>{seatCandidateLots();syncCandidateLots();});

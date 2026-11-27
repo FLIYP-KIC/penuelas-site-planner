@@ -2,6 +2,8 @@
 
 The [editable Blender house](../models/kahlua/kahlua.blend) uses one metre per Blender unit. The [exterior view](../models/kahlua/exterior.jpg) shows the entrance, carport and roof. The [roof-off view](../models/kahlua/interior-cutaway.jpg) shows the kitchen, laundry, three bedrooms and two bathrooms. The private planner repeats the exterior on 178 lots and embeds the cutaway for each selected home.
 
+[Self-contained exterior GLB](../models/kahlua/kahlua.glb) · [Marked front and plan](../models/kahlua/alignment-reference.svg) · [Paired lot views, performance and validation](kahlua-validation.md) · [Private review PR #33](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/33)
+
 ## How to review a house
 
 - In Blender, use the scene selector to switch between **01 Kahlua | complete house** and **02 Kahlua | roof-off interior**. Numpad 0 switches to the scene camera. The second scene shares the actual walls, doors and fixtures. Its roof and overhead kitchen cabinet are hidden so the plan and sink are visible.
@@ -11,6 +13,8 @@ The [editable Blender house](../models/kahlua/kahlua.blend) uses one metre per B
 ## Drawing and dimensional checks
 
 The September 2021 A101 and A102 title blocks show June 10 and June 22, 2022 revisions. The archived February 2023 filename has the same visible drawings. Both packets contain sheets 2–7. Sheet 1 is missing. The historical approval describes reinforced concrete and block. The proposed TIPS system still needs separate approval evidence. [Kahlua drawings](../inputs/Plano_-_Casa_Modelo_Kahlua.pdf) · [February 2023 file](../source-docs/originals/Penuelas_plans/PLANO%20-%202023.02.08%20MODELO%20KAHLUA%20ACTUALIZADO.pdf) · [Model approval](../source-docs/kahlua-approval.pdf)
+
+A101 (sheet 2/7) supplies the floor plan, front/elevations and door/window schedule. A102 (3/7) supplies roof, sections and kitchen/bath details. S101, S102, P101 and E101 are sheets 4–7. The visible revisions read **10/JUN/22: cocina, laundry y fachadas** and **22/JUN/22: fregadero, estufa**. All six paired pages have identical extracted text and identical 72 dpi rendered pixels, despite different PDF file hashes. The approval's 1,462 ft² is listed as gross and occupancy area; it is not a statement of enclosed usable area. It is a historical model approval, not a construction permit for these placements.
 
 | Feature | Drawing or measured model dimension |
 | --- | --- |
@@ -27,6 +31,16 @@ A101 locates the three bedrooms, hall, closets and laundry. Door types 4, 5 and 
 The A102 roof plan gives a +3 in ridge, ten 0.00 in edge spots and crease lines guiding water around the parapets. The native roof mesh has vertex groups for the ridge and the ten spots. The model follows the drawn crease lines and interpolates their unmarked heights. The drain detail shows a typical 2 in pipe in a wall or column. Its concealed routing needs confirmation.
 
 The exterior-wall polygon encloses 93.45 m², with 36.72 m² of covered carport and 6.92 m² of covered entrance. Together these give 137.09 m² in roof projection before the entrance blade. The historical approval lists 135.82 m² gross. The difference is 1.27 m². Confirm the approval's area definition and the missing sheet before adopting a gross or net floor area. [Model outlines](../models/kahlua/model.json)
+
+The covered categories are plan/roof-projection estimates, not surveyed floor areas. The A101 left porch floor ends at 50 ft while the A102 roof reaches 51 ft, preserving a 0.3048 m overhang. The roof plus upper entrance band projects 137.2062 m²; including the full-height wing gives 137.3223 m². The latter union drives the placement and utility screens.
+
+## Coordinates and floor datum
+
+The GLB uses metres, +Y up and the carport facing −Z before the saved lot rotation. Blender uses +Z up and +Y toward the carport. The marked reference projects the actual exported mesh, not a separately scaled drawing. The origin is the total envelope centre in X and the retained placement datum in Z; it is **not** the geometric centre in depth. Front Z is −8.51 m and rear Z is +8.1016 m. The carport front centre is (−2.2733, −0.1524, −8.51) m. Enclosed finished floor is Y=0. Native empties identify origin, floor and dimension endpoints.
+
+The viewer measures the actual GLB concrete-floor vertices at (4.3942, 0, 8.1016) and (−3.3020, 0, 8.1016): 7.6962 m after placement. It applies each saved yaw once, with unit scale. Lot 53 retains its −30° frontage adjustment and final yaw −1.5741701576 radians. No additional 30° is baked into the model.
+
+Visual seating uses the maximum sampled terrain height at the outline vertices and centre, plus 0.35 m for display. Terrain exaggeration affects that seating, not the model's dimensions. The engineering pad remains the separate sheet 4 value shown in House to street. Neither visual gaps beneath slabs nor raised boundary/street overlays represent a finished grading design. House **Street** hides filled map surfaces that mask the façade at eye level, retaining boundary lines and the saved approach; **Front**, **Overhead**, changing lots or closing the lot card restores those fills.
 
 ## Outstanding drawing checks
 
@@ -53,5 +67,6 @@ python scripts/compare_grading_sheet.py
 python scripts/read_lot_utilities.py
 python scripts/lot_profiles.py
 python scripts/site_estimate.py
+python scripts/render_kahlua_reference.py
 python scripts/build.py
 ```

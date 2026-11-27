@@ -25,7 +25,7 @@ function seatKahluaInstances(){
 }
 const syncHomesBeforeKahlua=syncAlignedHomes;
 syncAlignedHomes=function(){syncHomesBeforeKahlua();syncKahluaVisibility();};
-exEl.addEventListener('input',()=>{seatKahluaInstances();if(kahluaSelectedLot)drawKahluaCheck(kahluaSelectedLot);});
+exEl.addEventListener('input',()=>{seatKahluaInstances();syncKahluaReviewOverlays();if(kahluaSelectedLot)drawKahluaCheck(kahluaSelectedLot);});
 const bytes=Uint8Array.from(atob(KAHLUA_GLB),ch=>ch.charCodeAt(0));
 new THREE.GLTFLoader().parse(bytes.buffer,'',gltf=>{
  gltf.scene.updateMatrixWorld(true);
@@ -62,7 +62,12 @@ new THREE.GLTFLoader().parse(bytes.buffer,'',gltf=>{
 });
 
 const kahluaCheckGroup=new THREE.Group();scene.add(kahluaCheckGroup);
-let kahluaSelectedLot=null;window.kahluaReviewActiveLot=null;
+let kahluaSelectedLot=null;window.kahluaReviewActiveLot=null;window.kahluaReviewMode=null;
+function syncKahluaReviewOverlays(){
+ // Preserve layer switches and street centre lines; only hide the elevated map fills.
+ for(const part of infraGroups.street.children)if(part.isMesh)part.visible=window.kahluaReviewMode!=='street';
+ syncCandidateLots();
+}
 function clearKahluaCheck(){
  for(const c of [...kahluaCheckGroup.children]){kahluaCheckGroup.remove(c);c.geometry?.dispose();c.material.map?.dispose();c.material.dispose();}
 }
@@ -86,13 +91,12 @@ function drawKahluaCheck(lot){
  const approach=new THREE.Line(new THREE.BufferGeometry().setFromPoints([start,end]),new THREE.LineBasicMaterial({color:home.access.status==='clear'?'#55e6c1':'#ff8585',depthTest:false}));
  approach.renderOrder=30;kahluaCheckGroup.add(approach);
  const label=document.getElementById('kahluaMeasure');
- if(label)label.textContent=`Browser check: ${a.distanceTo(b).toFixed(4)} m · drawing 25′ 3″. ${home.access.status==='clear'?'Green':'Red'} line: saved drawing-carport approach${home.access.status==='clear'?'': ' · access needs review'}.`;
+ if(label)label.textContent=`Browser check: ${a.distanceTo(b).toFixed(4)} m · drawing 25′ 3″. ${home.access.status==='clear'?'Green':'Red'} line: saved drawing-carport approach${home.access.status==='clear'?'': ' · access needs review'}.${window.kahluaReviewMode==='street'?' Filled map overlays hidden for this view.':''}`;
 }
 function focusKahlua(lot,mode){
- kahluaSelectedLot=lot;window.kahluaReviewActiveLot=lot;
+ kahluaSelectedLot=lot;window.kahluaReviewActiveLot=lot;window.kahluaReviewMode=mode;
  document.getElementById('lotcard').classList.add('kahluaFocused');
  if(!layerHomes){layerHomes=true;document.getElementById('layHomes').checked=true;applyVis();syncToggleButtons();}
- const home=alignedHomeByLot.get(lot),anchor=alignedHomeGroup.children.find(g=>g.userData.lot===lot);
  const local=(p)=>kahluaWorld(lot,p);
  controls.autoRotate=false;
  if(mode==='overhead'){
@@ -105,7 +109,7 @@ function focusKahlua(lot,mode){
   camera.position.copy(street?terrainPoint(...profileByLot.get(lot).path_lat_lon[2],1.65):local([0,5.0,matchMedia(COMPACT_LAYOUT_QUERY).matches?-36:-29]));
   controls.update();
  }
- drawKahluaCheck(lot);
+ syncKahluaReviewOverlays();drawKahluaCheck(lot);
  document.querySelectorAll('[data-kahlua-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kahluaView===mode)));
 }
 const kahluaDialog=document.createElement('dialog');kahluaDialog.id='kahluaDialog';kahluaDialog.setAttribute('aria-labelledby','kahluaTitle');document.body.append(kahluaDialog);
@@ -140,7 +144,7 @@ function openKahluaPlan(lot){
 }
 const lotCardBeforeKahlua=showLotCard;
 showLotCard=function(lot){
- lotCardBeforeKahlua(lot);clearKahluaCheck();kahluaSelectedLot=null;window.kahluaReviewActiveLot=null;
+ lotCardBeforeKahlua(lot);clearKahluaCheck();kahluaSelectedLot=null;window.kahluaReviewActiveLot=null;window.kahluaReviewMode=null;syncKahluaReviewOverlays();
  document.getElementById('lotcard').classList.remove('kahluaFocused');
  if(!previewEnabled())return;
  const region=document.createElement('section');region.className='kahluaReview';
@@ -149,7 +153,7 @@ showLotCard=function(lot){
  region.querySelectorAll('[data-kahlua-view]').forEach(b=>b.onclick=()=>focusKahlua(lot.lot,b.dataset.kahluaView));
  document.getElementById('kahluaFloorPlan').onclick=()=>openKahluaPlan(lot.lot);
  const close=document.getElementById('closeLot'),before=close.onclick;
- close.onclick=()=>{before();clearKahluaCheck();kahluaSelectedLot=null;window.kahluaReviewActiveLot=null;};
+ close.onclick=()=>{before();clearKahluaCheck();kahluaSelectedLot=null;window.kahluaReviewActiveLot=null;window.kahluaReviewMode=null;syncKahluaReviewOverlays();};
 };
 // Markers follow the same visibility decisions as the houses, including phase filters.
 const visibilityBeforeKahlua=applyVis;
