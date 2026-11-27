@@ -68,7 +68,7 @@ def build(root=ROOT):
         h['model_review']=h['outside_lot_m2']>.01 or h['front_allowance_outside_m2']>.01 or h['access']['status']!='clear'
         homes.append(h)
     overlaps=[{'lots':[a,b],'area_m2':round(shapes[a].intersection(shapes[b]).area,4)} for a in shapes for b in shapes if a<b and shapes[a].intersection(shapes[b]).area>.01]
-    files=[MODEL,'models/kahlua/kahlua.glb','scripts/build_kahlua_model.py','scripts/check_kahlua_placements.py',
+    files=[MODEL,'models/kahlua/kahlua.glb','scripts/build_kahlua_model.py','scripts/kahlua_roof.py','scripts/check_kahlua_placements.py',
            'src/data/aligned_homes.json','src/data/registered_candidates.json','src/data/meta.json','scripts/driveway_access.py',
            'inputs/Plano_-_Casa_Modelo_Kahlua.pdf','source-docs/originals/Penuelas_plans/PLANO - 2023.02.08 MODELO KAHLUA ACTUALIZADO.pdf','source-docs/kahlua-approval.pdf']
     return {'source_sha256':{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in files},

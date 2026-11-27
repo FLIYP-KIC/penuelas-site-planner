@@ -1,4 +1,4 @@
-"""Author the drawing-based exterior in an isolated Blender process.
+"""Author the drawing-based Kahlua house in an isolated Blender process.
 
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/build_kahlua_model.py
 Coordinates below are drawing feet: x right, d from rear toward the carport.
@@ -17,6 +17,7 @@ OUT = ROOT / 'models/kahlua'
 OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kahlua_interior
+import kahlua_roof
 FT = .3048
 ORIGIN_X = (31 + 4/12 - 2.5)/2  # centre of total envelope, including entrance blade
 FRONT = 8.51  # retain the saved front datum; rear therefore ends at +8.1016 m
@@ -85,11 +86,11 @@ def slab(name,outline,z0,z1,mat):
 slab('Enclosed finished floor | Z=0 m',ENCLOSED,-.1524,0,'Concrete')
 # Full covered area stays open; the room floor occupies its own L-shaped footprint.
 slab('Covered slab | A101 porch 50 ft | carport -0.1524 m',FLOOR,-.28,-.1524,'Concrete')
-slab('Roof field | A102 | falls schematic',ROOF,2.4384,2.5654,'Roof')
-for i,(x0,d0,x1,d1) in enumerate([(0,0,25.25,5/12),(24+10/12,5/12,25.25,31),
-        (24+10/12,31,31+4/12,31+5/12),(30+11/12,31+5/12,31+4/12,54+1/12),
-        (12+5/12,54+1/12,31+4/12,54.5),(12+5/12,51,12+10/12,54+1/12),
-        (0,50+7/12,12+10/12,51),(0,5/12,5/12,50+7/12)]):
+kahlua_roof.build(model,materials['Roof'],local,ROOF,2.4384,2.5654,FT)
+for i,(x0,d0,x1,d1) in enumerate([(0,0,25.25,.5),(24+10/12,.5,25.25,31),
+        (24+10/12,31,31+4/12,31.5),(30+10/12,31.5,31+4/12,54),
+        (12+5/12,54,31+4/12,54.5),(12+5/12,51,12+10/12,54),
+        (0,50.5,12+10/12,51),(0,.5,5/12,50.5)]):
     box('Raised roof perimeter '+str(i+1),x0,d0,x1,d1,2.5654,2.7178,'Roof')
 box('Entrance blade | elevation 11 ft 1 in above grade',-2.5,45.5,12+10/12,46,2.4384,3.2258,'Trim')
 box('Full-height entry wing | A101 | offset from A102 band',-2.5,44.5,0,45,-.1524,3.2258,'Trim')
@@ -179,9 +180,16 @@ for part in scene.objects:
 bpy.ops.object.camera_add(location=(14,22,14));cam=bpy.context.object;cam.name='Review camera'
 cam.rotation_euler=(Vector((0,0,1))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=23;scene.camera=cam
 bpy.ops.object.light_add(type='AREA',location=(0,3,16));bpy.context.object.data.energy=1800;bpy.context.object.data.shape='DISK';bpy.context.object.data.size=15
-scene.world.color=(.7,.7,.7)
+scene.world.use_nodes=True
+sky=scene.world.node_tree.nodes.get('Background')
+sky.inputs['Color'].default_value=(.78,.83,.90,1);sky.inputs['Strength'].default_value=.65
+day_data=bpy.data.lights.new('Exterior daylight','SUN');day_data.energy=3.2;day_data.angle=.20
+day=bpy.data.objects.new('Exterior daylight',day_data);scene.collection.objects.link(day)
+day.rotation_euler=Vector((-.55,-.85,-.9)).to_track_quat('-Z','Y').to_euler()
 scene.render.engine='CYCLES';scene.cycles.samples=24
 scene.render.resolution_x=1200;scene.render.resolution_y=900;scene.render.resolution_percentage=100
+scene.cycles.use_denoising=True;scene.render.image_settings.file_format='JPEG'
+scene.render.image_settings.quality=91;scene.render.filepath='//exterior.jpg'
 cutaway=bpy.data.scenes.new('02 Kahlua | roof-off interior')
 cutaway.unit_settings.system='METRIC';cutaway.unit_settings.scale_length=1
 cutaway.collection.children.link(model);cutaway.collection.children.link(interior)
@@ -212,6 +220,8 @@ for screen in bpy.data.screens:
             region.view_rotation=cam.rotation_euler.to_quaternion();region.view_perspective='CAMERA'
             area.spaces.active.shading.color_type='MATERIAL'
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'kahlua.blend'))
+if '--render-exterior' in sys.argv:
+    bpy.ops.render.render(write_still=True, scene=scene.name)
 if '--render-cutaway' in sys.argv:
     bpy.ops.render.render(write_still=True, scene=cutaway.name)
 # Join only the export copies by material; the native file retains named editable parts.
@@ -244,7 +254,7 @@ record={'version':1,'units':'metres','drawing':scene['drawing'],'construction':s
         'total_envelope_m':[ (31+4/12+2.5)*FT,54.5*FT ],
         'materials':len(export),'notes':['Sheet 1 missing. No February 2023 revision entry visible.',
         'Aluminum-and-glass doors follow A101. Colours and opaque glazing are visualization assumptions.',
-        'Raised roof perimeter follows A102; drainage falls simplified to a level field. A102 indicates +3 in crickets.',
+        'A102 roof has a +3 in ridge and ten labelled 0.00 in edge points. Cricket lines follow the plan; intermediate heights are interpolated. Concealed drainage routing is unverified.',
         'A101 porch floor ends at 50 ft, A102 roof at 51 ft: the 1 ft overhang is retained.',
         'Five-inch walls and blade columns are schematic; reinforcement is not modelled.',
         'A101 entry wing is at drawing depth 44.5–45 ft; A102 upper band is at 45.5–46 ft. The 1 ft (0.3048 m) offset needs confirmation. Both projections are included in fit checks.',

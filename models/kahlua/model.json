@@ -173,7 +173,7 @@
   "notes": [
     "Sheet 1 missing. No February 2023 revision entry visible.",
     "Aluminum-and-glass doors follow A101. Colours and opaque glazing are visualization assumptions.",
-    "Raised roof perimeter follows A102; drainage falls simplified to a level field. A102 indicates +3 in crickets.",
+    "A102 roof has a +3 in ridge and ten labelled 0.00 in edge points. Cricket lines follow the plan; intermediate heights are interpolated. Concealed drainage routing is unverified.",
     "A101 porch floor ends at 50 ft, A102 roof at 51 ft: the 1 ft overhang is retained.",
     "Five-inch walls and blade columns are schematic; reinforcement is not modelled.",
     "A101 entry wing is at drawing depth 44.5\u201345 ft; A102 upper band is at 45.5\u201346 ft. The 1 ft (0.3048 m) offset needs confirmation. Both projections are included in fit checks.",

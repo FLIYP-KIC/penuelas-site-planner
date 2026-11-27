@@ -3,6 +3,7 @@ import math
 from pathlib import Path
 
 import bpy
+import bmesh
 from mathutils import Vector
 
 FOOT = .3048
@@ -46,5 +47,24 @@ for name in ['Hall bath', 'Primary bath']:
 check('Hinged leaf width', size('Rear west bedroom | door 3', 1), 3)
 check('Hinged leaf height', size('Rear west bedroom | door 3', 2), 7+11/12)
 assert all(not i.filepath or i.packed_file for i in bpy.data.images if i.source == 'FILE')
-print('Verified two Blender scenes, shared geometry, five door leaves, two bathrooms and A101/A102 dimensions.',
+roof = full.objects['Roof field | A102 ridge, crickets and ten low points']
+assert roof.name not in cutaway.objects
+bm = bmesh.new()
+bm.from_mesh(roof.data)
+assert all(e.is_manifold for e in bm.edges), 'Roof must be one closed slab'
+assert bm.calc_volume() > 0
+bm.free()
+def group_vertices(name):
+    index = roof.vertex_groups[name].index
+    return [v.co for v in roof.data.vertices if any(g.group == index for g in v.groups)]
+low = group_vertices('A102 | ten 0.00 in points')
+ridge = group_vertices('A102 | +3 in ridge')
+assert len(low) == 10 and len(ridge) >= 3
+for v in low:
+    for top in ridge:
+        check('Roof ridge above each recorded low point', top.z - v.z, 3/12)
+roof.data.calc_loop_triangles()
+projected_area = sum(t.area * t.normal.z for t in roof.data.loop_triangles if t.normal.z > 0)
+assert math.isclose(projected_area, 137.09, abs_tol=.001), projected_area
+print('Verified both Blender scenes, five doors, two bathrooms, roof topology, ridge and ten A102 low points.',
       Path(bpy.data.filepath).name)

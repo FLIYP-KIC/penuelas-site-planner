@@ -4,7 +4,7 @@ Updated November 27, 2026. The project is a private 3D planning and evidence vie
 
 ## Remaining work order
 
-**November 27 · Expansion step 5 in PR #33.** The drawing-scale Kahlua exterior fits all 178 recovered lots. Each lot lets the reviewer compare A101 with the roof-off Blender interior. Next, check the roof drainage and entrance elevations against A101/A102, reconcile gross area and review the structural and services sheets. [Editable model, measurements and open checks](kahlua-model.md)
+**November 27 · Expansion step 5 in PR #33.** The drawing-scale Kahlua exterior fits all 178 recovered lots. Each lot lets the reviewer compare A101 with the roof-off Blender interior. The roof follows A102’s 3-inch ridge and ten marked low points. Next, resolve the entrance elevations, confirm drainage details, reconcile gross area and review the structural and services sheets. [Editable model, measurements and open checks](kahlua-model.md)
 
 **November 26 · House-to-street review.** All 178 homes now have a survey-aligned section and a printable field sheet. The Calle 4 pilot covered lots 53 and 54. The follow-up added lots 51 and 55, all 57 Calle 3 homes and the remaining 117 homes on nine streets. The drawings support station estimates for 175 lots. Lots 73–75 carry a 0.85 m station-length discrepancy on Calle 5. Field elevations, actual curb locations and a common vertical benchmark are still needed to calculate driveway slopes. [Street coverage and field checks](street-profiles.md)
 

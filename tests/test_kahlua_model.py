@@ -72,6 +72,19 @@ class KahluaModelTests(unittest.TestCase):
         self.assertAlmostEqual(y,-.1524)
         self.assertEqual(z,-8.51)
 
+    def test_exported_roof_has_the_ten_a102_low_points_and_three_inch_ridge(self):
+        node = next(n for n in self.glb['nodes'] if n['name'] == 'Kahlua_Roof')
+        points = list(positions(self.glb, self.blob, self.glb['meshes'][node['mesh']]))
+        def assert_roof_vertex(x_ft, depth_ft, height_m):
+            expected = ((14 + 5/12 - x_ft) * .3048, height_m, (54.5 - depth_ft) * .3048 - 8.51)
+            self.assertLess(min(math.dist(p, expected) for p in points), .0001, expected)
+        for edge, depths in [(5/12, [1.5,16.5,32.5,43.627,49.92]),
+                             (24+10/12, [1.5,16.5,29]), (30+10/12, [35.5,53])]:
+            for depth in depths:
+                assert_roof_vertex(edge, depth, 2.5654)
+        for depth in [9,24.5,38.06]:
+            assert_roof_vertex(12+10/12, depth, 2.5654 + .0762)
+
     def test_all_positions_and_yaws_are_preserved_including_lot_53(self):
         baseline={h['lot']:h for h in json.loads((ROOT/'src/data/aligned_homes.json').read_text())['homes']}
         self.assertEqual(len(self.homes['homes']),178)
