@@ -82,6 +82,7 @@
     "@@BASE64:052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029@@": "assets/embedded/052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029.bin",
     "@@BASE64:sheet3-aligned-ink@@": "assets/aligned/sheet3-ink.png",
     "@@BASE64:kahlua-glb@@": "models/kahlua/kahlua.glb",
-    "@@BASE64:kahlua-floor@@": "models/kahlua/floor-plan.png"
+    "@@BASE64:kahlua-floor@@": "models/kahlua/floor-plan.png",
+    "@@BASE64:kahlua-cutaway@@": "models/kahlua/interior-cutaway.jpg"
   }
 }

@@ -93,7 +93,7 @@ class KahluaModelTests(unittest.TestCase):
         x,_,z=self.model['carport_front_local_m']
         profiles={p['lot']:p for p in json.loads((ROOT/'src/data/lot_profiles.json').read_text())['lots']}
         for h in self.homes['homes']:
-            self.assertEqual(h['carport_front'],transformed((x,z),h))
+            self.assertLess(math.dist(h['carport_front'],transformed((x,z),h)),1e-9, h['lot'])
             self.assertEqual(profiles[h['lot']]['path_local'][0],h['carport_front'])
         self.assertEqual(self.homes['summary']['access']['review'],[34,53,54])
         self.assertEqual(self.homes['summary']['front_allowance_review'],[9,52,181,183,192])

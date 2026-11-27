@@ -73,7 +73,7 @@
  },
  "earthwork": {
   "file": "src/data/aligned_earthwork.json",
-  "sha256": "39133f52ecc3e69be62530eca8445adc7180d5893e38bc98be8def747899645b",
+  "sha256": "9fd3dcbd325eb48c6729b81645a30d3d35c479244f2995644916ed07a0b1a8fa",
   "1": {
    "cut": 2203.3,
    "fill": 11989.7,

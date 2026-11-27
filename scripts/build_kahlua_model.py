@@ -7,6 +7,7 @@ The exported GLB is metres, +Y up, carport facing -Z. No lot yaw is baked in.
 import bpy
 import bmesh
 import json
+import sys
 from pathlib import Path
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
@@ -14,6 +15,8 @@ from mathutils.geometry import tessellate_polygon
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'models/kahlua'
 OUT.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kahlua_interior
 FT = .3048
 ORIGIN_X = (31 + 4/12 - 2.5)/2  # centre of total envelope, including entrance blade
 FRONT = 8.51  # retain the saved front datum; rear therefore ends at +8.1016 m
@@ -30,6 +33,7 @@ bpy.ops.object.select_all(action='SELECT')
 bpy.ops.object.delete(use_global=False)
 scene = bpy.context.scene
 bpy.context.preferences.filepaths.save_version=0
+scene.name='01 Kahlua | complete house'
 scene.unit_settings.system='METRIC'
 scene.unit_settings.scale_length=1
 materials={}
@@ -41,6 +45,17 @@ for name, color, rough in [('Plaster',(0.80,.77,.69,1),.9),('Roof',(.46,.48,.46,
     bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=color
     bs.inputs['Roughness'].default_value=rough
     materials[name]=m
+
+site_materials = tuple(materials.values())
+for name, color, rough in [('Joinery',(.43,.28,.16,1),.60),('Cabinet',(.65,.47,.30,1),.76),
+                           ('Counter',(.71,.72,.66,1),.52),('Closet mirror',(.42,.57,.58,1),.28),
+                           ('Frosted glass',(.60,.72,.69,1),.5),('Bathroom tile',(.64,.72,.74,1),.65),
+                           ('Shower',(.38,.56,.60,1),.52),('Porcelain',(.91,.93,.90,1),.30),
+                           ('Metal',(.37,.44,.46,1),.32),('Appliance',(.26,.30,.31,1),.5)]:
+    material=bpy.data.materials.new(name);material.diffuse_color=color;material.use_nodes=True
+    shader=material.node_tree.nodes.get('Principled BSDF');shader.inputs['Base Color'].default_value=color
+    shader.inputs['Roughness'].default_value=rough
+    materials[name]=material
 
 model=bpy.data.collections.new('KAHLUA | drawing exterior | metres')
 scene.collection.children.link(model)
@@ -82,7 +97,7 @@ box('Full-height entry wing | A101 | offset from A102 band',-2.5,44.5,0,45,-.152
 T=5/12
 H=2.4384
 
-def wall(name,axis,fixed,start,end,openings=()):
+def wall(name,axis,fixed,start,end,openings=(),thickness=T):
     # openings = along-start, along-end, sill, head, type
     cuts=sorted({start,end,*[v for a,b,*_ in openings for v in (a,b)]})
     for a,b in zip(cuts,cuts[1:]):
@@ -90,8 +105,8 @@ def wall(name,axis,fixed,start,end,openings=()):
         spans=[(0,H)] if hole is None else [(0,hole[2]),(hole[3],H)]
         for lo,hi in spans:
             if hi-lo<.001:continue
-            if axis=='x':box(name,a,fixed-T/2,b,fixed+T/2,lo,hi)
-            else:box(name,fixed-T/2,a,fixed+T/2,b,lo,hi)
+            if axis=='x':box(name,a,fixed-thickness/2,b,fixed+thickness/2,lo,hi)
+            else:box(name,fixed-thickness/2,a,fixed+thickness/2,b,lo,hi)
     for a,b,sill,head,kind in openings:
         # Frames and an opaque blue-grey infill avoid expensive transparency on 178 copies.
         inset=.05
@@ -124,24 +139,27 @@ def wall(name,axis,fixed,start,end,openings=()):
 
 B_SILL=47/12*FT; B_HEAD=B_SILL+(4+7/8/12)*FT
 C_SILL=71/12*FT; C_HEAD=C_SILL+(2+1.125/12)*FT
-wall('Rear wall','x',T/2,0,25.25,[(8+5/12,10+5/12,B_SILL,B_HEAD,'window'),(14+10/12,16+10/12,B_SILL,B_HEAD,'window')])
-wall('Left elevation','d',T/2,.5,45,[(6.5,10.5,B_SILL,B_HEAD,'window'),(22.5,25+8/12,0,2.4384,'door'),(33+1/12,37+1/12,B_SILL,B_SILL+(3+10/12)*FT,'window')])
-wall('Right elevation','d',25.25-T/2,.5,34.5,[(6.5,10.5,B_SILL,B_HEAD,'window'),(12.5,14.5,C_SILL,C_HEAD,'window'),(18,20,C_SILL,C_HEAD,'window'),(25,31,B_SILL,B_HEAD,'window')])
-wall('Principal bedroom front','x',34.5-.25,12+10/12,25.25)
-wall('Living room carport wall','d',12+10/12-T/2,23,45)
-wall('Entry front','x',45-.25,0,12+10/12,[(5/12+3+5/12,5/12+3+5/12+5+2/12,0,2.4384,'entry')])
+wall('Rear wall','x',.25,0,25.25,[(8+5/12,10+5/12,B_SILL,B_HEAD,'window'),(14+10/12,16+10/12,B_SILL,B_HEAD,'window')],thickness=.5)
+wall('Left elevation','d',T/2,.5,44.5,[(6.5,10.5,B_SILL,B_HEAD,'window'),(22.5,25+8/12,0,2.4384,'door'),(33+1/12,37+1/12,B_SILL,B_SILL+(3+10/12)*FT,'window')])
+wall('Right elevation','d',25.25-T/2,.5,34,[(6.5,10.5,B_SILL,B_HEAD,'window'),(12.5,14.5,C_SILL,C_HEAD,'window'),(18,20,C_SILL,C_HEAD,'window'),(25,31,B_SILL,B_HEAD,'window')])
+wall('Principal bedroom front','x',34.5-.25,12+5/12,25.25,thickness=.5)
+wall('Living room carport wall','d',12+10/12-T/2,34.5,44.5)
+wall('Entry front','x',45-.25,0,12+10/12,[(5/12+3+5/12,5/12+3+5/12+5+2/12,0,2.4384,'entry')],thickness=.5)
 # Storage return and column blades as drawn, not the old four free-standing posts.
 box('Storage back return',25.25,31,31+4/12,31.5,-.1524,H)
 box('Storage side return',30+11/12,31.5,31+4/12,39,-.1524,H)
 for x in [12+5/12,30+11/12]:
     box('Carport front blade column',x,49.5,x+T,54.5,-.1524,H)
 box('Entry porch column',0,48,5/12,50,-.1524,H)
-# Minimal interior partitions make the editable file useful for later refinement.
-box('Bedroom partition',12+5/12,.5,12+10/12,10.5,0,H)
-for a,b in [(.42,9.25),(16,24.83)]:box('Bedroom hall wall',a,10.5,b,11,0,H)
-for a,b in [(11,13),(16,18.5),(21.5,23)]:box('Bathroom hall wall',16,a,16.5,b,0,H)
-for d in [16,21.5]:box('Bathroom divider',16,d,24.83,d+.5,0,H)
-box('Primary closet',16,23,24.83,23.5,0,H)
+# Both scenes share the editable shell and interior. Only the complete scene links the roof.
+roof_parts=bpy.data.collections.new('Roof | A102')
+scene.collection.children.link(roof_parts)
+for part in list(model.objects):
+    if part.name.startswith(('Roof field','Raised roof perimeter','Entrance blade | elevation')):
+        roof_parts.objects.link(part);model.objects.unlink(part)
+interior=bpy.data.collections.new('Interior | A101 and A102')
+scene.collection.children.link(interior)
+kahlua_interior.build(interior,local,materials,FT)
 
 # Inspectable datum markers are empties, so they do not add visible triangles or enlarge bounds.
 for name,pt in [('ORIGIN | finished floor 0 m',(0,0,0)),
@@ -153,7 +171,7 @@ scene['drawing']='A101 (2/7), A102 (3/7); SEPT 2021, visible revisions 10/JUN/22
 scene['construction']='Reinforced concrete and block. TIPS is proposed, not represented as approved.'
 scene['floor_datum']='Finished enclosed floor 0 m; carport -0.1524 m assumed from elevation. Not site pad elevation.'
 scene['coordinates']='Metres. Blender +Y front, +Z up; GLB -Z front, +Y up. No lot rotation.'
-for part in model.objects:
+for part in scene.objects:
     if part.type=='MESH':
         bm=bmesh.new();bm.from_mesh(part.data)
         bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(part.data);bm.free()
@@ -164,13 +182,44 @@ bpy.ops.object.light_add(type='AREA',location=(0,3,16));bpy.context.object.data.
 scene.world.color=(.7,.7,.7)
 scene.render.engine='CYCLES';scene.cycles.samples=24
 scene.render.resolution_x=1200;scene.render.resolution_y=900;scene.render.resolution_percentage=100
+cutaway=bpy.data.scenes.new('02 Kahlua | roof-off interior')
+cutaway.unit_settings.system='METRIC';cutaway.unit_settings.scale_length=1
+cutaway.collection.children.link(model);cutaway.collection.children.link(interior)
+# Plan-view convention: omit the overhead cabinet to reveal the sink beneath.
+overhead=interior.children['Interior | overhead cabinets']
+scene.collection.children.link(overhead);interior.children.unlink(overhead)
+cutaway.world=scene.world.copy();cutaway.world.use_nodes=True
+background=cutaway.world.node_tree.nodes.get('Background')
+background.inputs['Color'].default_value=(.85,.90,1,1);background.inputs['Strength'].default_value=.55
+cam_data=bpy.data.cameras.new('A101 interior review');cam_data.type='ORTHO';cam_data.ortho_scale=18.0
+plan_cam=bpy.data.objects.new('Interior camera | rear at top',cam_data);cutaway.collection.objects.link(plan_cam)
+target=Vector((0,.2,.65));plan_cam.location=target+Vector((0,1.25,32))
+plan_cam.rotation_euler=(target-plan_cam.location).to_track_quat('-Z','Y').to_euler();cutaway.camera=plan_cam
+sun_data=bpy.data.lights.new('Cutaway daylight','SUN');sun_data.energy=3.4;sun_data.angle=.24
+sun=bpy.data.objects.new('Cutaway daylight',sun_data);cutaway.collection.objects.link(sun)
+sun.rotation_euler=Vector((.19,-.15,-1)).to_track_quat('-Z','Y').to_euler()
+cutaway.render.engine='CYCLES';cutaway.cycles.samples=32;cutaway.cycles.use_denoising=True
+cutaway.render.resolution_x=1000;cutaway.render.resolution_y=1400;cutaway.render.resolution_percentage=100
+cutaway.render.image_settings.file_format='JPEG';cutaway.render.image_settings.quality=91
+cutaway.render.filepath='//interior-cutaway.jpg'
+cutaway['drawing']='A101 floor plan and door schedule; A102 bathroom, kitchen and cabinet details'
+cutaway['interpretation']='Door swings follow the open plan symbols. Fixture profiles and finishes are schematic. Refrigerator and range are N.I.C. reference volumes.'
+# Frame either native scene when opened in a fresh Blender session.
+for screen in bpy.data.screens:
+    for area in screen.areas:
+        if area.type=='VIEW_3D':
+            region=area.spaces.active.region_3d;region.view_distance=22;region.view_location=(0,0,1)
+            region.view_rotation=cam.rotation_euler.to_quaternion();region.view_perspective='CAMERA'
+            area.spaces.active.shading.color_type='MATERIAL'
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'kahlua.blend'))
+if '--render-cutaway' in sys.argv:
+    bpy.ops.render.render(write_still=True, scene=cutaway.name)
 # Join only the export copies by material; the native file retains named editable parts.
 bpy.ops.object.select_all(action='DESELECT')
 export=[]
-for mat in materials.values():
+for mat in site_materials:
     copies=[]
-    for original in list(model.objects):
+    for original in list(model.objects)+list(roof_parts.objects):
         if original.type=='MESH' and original.data.materials[0]==mat:
             o=original.copy();o.data=original.data.copy();scene.collection.objects.link(o);copies.append(o)
     if not copies:continue

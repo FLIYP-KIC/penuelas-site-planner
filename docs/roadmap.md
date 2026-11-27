@@ -1,8 +1,10 @@
 # Development roadmap
 
-Updated November 26, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II, not a replacement for the engineer's construction drawings. Its main audience is investors and partners viewing it on a laptop or projector.
+Updated November 27, 2026. The project is a private 3D planning and evidence viewer for the 178 proposed homes at Sagrado Corazón II. Its main audience is investors and partners viewing it on a laptop or projector. The engineer’s construction drawings govern design and field work.
 
 ## Remaining work order
+
+**November 27 · Expansion step 5 in PR #33.** The drawing-scale Kahlua exterior fits all 178 recovered lots. Each lot lets the reviewer compare A101 with the roof-off Blender interior. Next, check the roof drainage and entrance elevations against A101/A102, reconcile gross area and review the structural and services sheets. [Editable model, measurements and open checks](kahlua-model.md)
 
 **November 26 · House-to-street review.** All 178 homes now have a survey-aligned section and a printable field sheet. The Calle 4 pilot covered lots 53 and 54. The follow-up added lots 51 and 55, all 57 Calle 3 homes and the remaining 117 homes on nine streets. The drawings support station estimates for 175 lots. Lots 73–75 carry a 0.85 m station-length discrepancy on Calle 5. Field elevations, actual curb locations and a common vertical benchmark are still needed to calculate driveway slopes. [Street coverage and field checks](street-profiles.md)
 
@@ -36,7 +38,7 @@ Reviewed against `mvp-spec-3d-site-plan-tool.md` (November 11, 2026) and section
 | Muse deliverable | Current build | Work still required |
 |---|---|---|
 | Terrain, georeferenced lots and click inspection | Built and expanded with 178 recovered lots, document control checks and an aligned source overlay | Engineer confirmation of printed lengths on lots 33, 53 and 189 |
-| Home massing, views and layers | Concept massing fitted to all 178 recovered lots with driveway access screened, plus original comparison | Engineer review of lot 53's orientation, detailed Kahlua model, setbacks and grading |
+| Home massing, views and layers | PR #33 adds the Kahlua exterior to all 178 recovered lots and a floor-plan cutaway for the selected house | Resolve the open model dimensions and review lot 53's orientation, setbacks and grading with the engineer |
 | Live phase economics | Inputs, phase totals and simple scenarios built | Monthly financing reconciliation, per-home cost stack, site estimate integration and timeline |
 | Cut/fill and measuring | Measuring built. Cut/fill measured from lidar ground to the engineer's sheet 4 grades on the recovered lots | Engineer review and confirmation of the vertical datum |
 | Screenshot and summary | Aligned Summary/PDF lists the recovered lots, access, earthwork to the engineer's grades and accuracy limits | Add reconciled financial figures |

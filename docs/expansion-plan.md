@@ -74,6 +74,8 @@ Build a private calendar that answers “What is scheduled this month, what evid
 
 ## 5. A detailed Kahlua home from Blender or Unreal
 
+**November 27, 2026.** The private planner now places the Kahlua exterior on all 178 lots. The editable Blender model includes the three-bedroom floor plan and a roof-off scene. Remaining drawing and field checks are tracked in the [Kahlua model review](kahlua-model.md).
+
 Anita can start modelling one house while the Calle 4 work proceeds. The first useful review is a front view and an overhead view of that house on a real lot. The native Blender or Unreal project can stay with the model author. The viewer needs a lightweight export it can place repeatedly.
 
 **Drawing basis.** Both archived Kahlua PDFs contain six pages with title blocks numbered **2 through 7**. Start with the visible floor plan, elevations and roof dimensions. Note which revision you used and identify sheet 1 if it becomes available. Record enclosed floor area, covered carport area and gross area separately. The model approval describes reinforced concrete and block. Identify a TIPS version as proposed while its approval is outstanding. [Kahlua drawings](../inputs/Plano_-_Casa_Modelo_Kahlua.pdf) · [February 2023 drawing file](../source-docs/originals/Penuelas_plans/PLANO%20-%202023.02.08%20MODELO%20KAHLUA%20ACTUALIZADO.pdf) · [Model approval](../source-docs/kahlua-approval.pdf)

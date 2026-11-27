@@ -12,3 +12,4 @@ work/
 
 dist/
 reports/
+*.blend[0-9]*
