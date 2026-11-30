@@ -1,21 +1,28 @@
 # Phase 2 contractor bid sheet
 
-Prepared November 26, 2026 for expansion step 3, "A contractor pricing package for Phase 2" ([six-step plan in PR 25](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/25)). **Private.** It holds pricing, so none of it belongs in the public build.
+Prepared November 26, 2026 for expansion step 3, "A contractor pricing package for Phase 2" ([six-step plan](expansion-plan.md#3-a-contractor-pricing-package-for-phase-2)). **Private.** It holds pricing, so none of it belongs in the public build.
 
-The bid sheet takes the [Phase 2 site estimate](site-estimate.md) apart line by line, so a contractor can price the same work and Anita can swap in better prices. It adds the work the estimate left out (storm drainage, hauling Phase 2's surplus earth and the shared water approach) as quantities from the drawings. Every line shows where its quantity and its rate came from. Work nobody has priced yet says **unpriced** and stays listed beside the total.
+The bid sheet takes the [Phase 2 site estimate](site-estimate.md) apart line by line, so the team that builds the site work can price the same work. Anita has said the owner's own team will be that contractor, so no outside quotes are expected. It adds the work the estimate left out (storm drainage, hauling Phase 2's surplus earth and the shared water approach) as quantities from the drawings. Every line shows where its quantity and its rate came from. Work nobody has priced yet says **unpriced** and stays listed beside the total.
 
 `scripts/bid_sheet.py` writes four files. `tests/test_bid_sheet.py` pins them.
 
 | File | What it is |
 |---|---|
-| `scripts/data/bid-sheet.csv` | The side-by-side sheet. Each line has its quantity and source, the previous rate beside the selected rate, inclusions, the amount, and blank columns for a contractor. Opens in Excel. |
-| `scripts/data/bid-form.csv` | The same lines for a contractor to fill in, without the owner's rates or amounts. |
+| `scripts/data/bid-sheet.csv` | The side-by-side sheet. Each line has its quantity and source, the previous rate beside the selected rate, inclusions, the amount, and blank columns for the contractor's prices. Opens in Excel. |
+| `scripts/data/bid-form.csv` | The pricing sheet for the owner's team: the same lines, without the workbook's rates or amounts. |
 | `docs/bid-plan.svg` | The bid plan: Phase 2's storm drainage, its two outfalls and the questions for the engineer. |
 | `scripts/data/bid-sheet.json` | The full record, including totals, changes and the storm takeoff. |
 
 Prices Anita designates go in `scripts/data/bid-prices.json`, each with its source.
 
-## Anita's pricing answer, November 30, 2026
+## Anita's answers, November 30, 2026
+
+| Question | Her answer | What it means here |
+|---|---|---|
+| Which prices should the bid sheet use? | The 27-home site workbook, sent again unchanged | Its rates price two items the published estimate left out (below). |
+| Should row 10's $4,200 per home close the cut-and-fill range? | "Keep the range as an estimate" | **The range stays: $634,200 to $805,620.** Neither end is designated. |
+| The workbook prices 26 house pads and 26 additional fills for 27 homes. Which is right? | "27" | Recorded in the [site cost intake](site-cost-intake.md): Phase 1 becomes $557,063. **Phase 2 doesn't change**, because it already counts one pad and one fill per home. |
+| Who will price the site work? | "We would be the contractor" | The owner's own team builds and prices it. **No outside quotes are coming**, so the unpriced lines wait on the team's prices. |
 
 Anita confirmed that the **27-home site workbook is the current price source**. The copy she sent is byte-identical to `inputs/CONSTRUCTION COST - SITE (1).xlsx`, so it brings no new prices. The bid sheet now uses its rates in two places the published estimate had left out:
 
@@ -36,7 +43,7 @@ Each is recorded with its row and cell. The source date is "unknown" because the
 - Hauling for reuse, hauling off site and disposal.
 - The 4-inch tap (row 23 is about $0), materials (row 3) and demobilization (row 5).
 
-The pond (W13) stays "not estimated" until the engineer answers. **Cut and fill is not changed.** Whether row 10's $4,200 per home should close the $634,200 to $805,620 range is an open question for Anita. Until she answers, the range stays.
+These wait on the owner's team. The pond (W13) stays "not estimated" until the engineer answers. **Cut and fill stays a range by Anita's decision**, so the total stays a range too.
 
 ## Result
 
@@ -58,11 +65,9 @@ Against the Phase 2 workbook's **$3,095,500**, the high end is now **$33,623 ove
 
 **Price changes** are new rates on work the published estimate already priced, at its quantities. **Quantity changes** are work added to the estimate or a revised quantity. Every changed amount is the line's quantity times its rate, in the line's unit.
 
-## Sending more prices
+## Pricing the rest: the owner's team
 
-A quote or price sheet can still replace any workbook rate, or price an unpriced line. Any one of these is enough:
-- An updated price sheet or contractor quote.
-- The file, tab and rows of an existing source, and the work each row covers. For example: "use rows 12–18 of the March quote for storm pipe in Phase 2; hauling priced separately".
+The owner's team will build the site work, so its own prices fill the unpriced lines. `scripts/data/bid-form.csv` is the team's pricing sheet. It lists every line with its quantity, unit and quantity source, without the workbook's rates. It has columns for the team's rate, what the rate includes, any line it already covers, and work left out. The team can price any line, including one that now uses a workbook rate. A short note is enough, for example "storm pipe at these rates per metre, trench included; hauling priced separately".
 
 **For each price, record:**
 - The source date, or "unknown".
@@ -76,7 +81,7 @@ Each price becomes one entry in the `prices` list of `scripts/data/bid-prices.js
 
 ```
 {"line": "W41-36in", "rate": <rate per metre from the source>, "unit": "ml",
- "source": "File, tab and rows, or the quote's name", "source_date": "unknown",
+ "source": "The team's price sheet: file, tab and rows", "source_date": "unknown",
  "phase": "Phase 2", "inclusions": "Supply and lay; trench and backfill included",
  "includes": ["W42"]}
 ```
@@ -137,7 +142,7 @@ The earthwork section therefore asks for:
 | EW-4 | Haul surplus cut off the site | Contractor to state, as for EW-3 |
 | EW-5 | Disposal or tipping charge | Contractor to state |
 
-**Cut and fill is counted once.** The published range keeps row 10 at $4,200 per home ($634,200, the low end) and at $7.99 per m³ moved ($805,620, the high end). If Anita designates either price, it replaces both ends and the range closes. If EW-1 and EW-2 are both priced, they replace row 10 at both ends. Pricing W10-home and W10-m3 together is refused.
+**Cut and fill is counted once.** The published range keeps row 10 at $4,200 per home ($634,200, the low end) and at $7.99 per m³ moved ($805,620, the high end). On November 30 Anita decided to keep that range as the estimate. If the team later prices one of them, that price replaces both ends and the range closes. If EW-1 and EW-2 are both priced, they replace row 10 at both ends. Pricing W10-home and W10-m3 together is refused.
 
 ## Shared water approach
 

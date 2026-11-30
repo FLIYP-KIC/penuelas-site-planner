@@ -3,9 +3,27 @@
  "handoff": {
   "requested": "2026-11-26",
   "received": "2026-11-30",
-  "status": "Anita confirmed on November 30, 2026 that the 27-home site workbook is the current price source. The file she sent is byte-identical to inputs/CONSTRUCTION COST - SITE (1).xlsx (sha256 8af66d569c013825c4aa75f8365472f452a260ecc6cccff8e833cadbd95ed735), so it brings no new prices. Its rates are designated here only where the published estimate did not already use them and the workbook has a usable rate. Everything else stays unpriced.",
-  "open_questions": [
-   "Whether row 10's $4,200 per home should close the cut-and-fill range ($634,200 to $805,620). Asked of Anita; the range stays until she answers."
+  "status": "Anita confirmed on November 30, 2026 that the 27-home site workbook is the current price source. The file she sent is byte-identical to inputs/CONSTRUCTION COST - SITE (1).xlsx (sha256 8af66d569c013825c4aa75f8365472f452a260ecc6cccff8e833cadbd95ed735), so it brings no new prices. Its rates are designated here only where the published estimate did not already use them and the workbook has a usable rate. The owner's own team will be the contractor, so no outside quotes are expected: the lines still unpriced wait on the team's prices, and scripts/data/bid-form.csv is its pricing sheet.",
+  "decisions": [
+   {
+    "date": "2026-11-30",
+    "question": "Should row 10's $4,200 per home close the Phase 2 cut-and-fill range of $634,200 to $805,620?",
+    "words": "Keep the range as an esitmate",
+    "effect": "The range stays as the estimate. W10-home ($634,200, low end) and W10-m3 ($805,620.19, high end) are both kept, and neither is designated."
+   },
+   {
+    "date": "2026-11-30",
+    "question": "The Phase 1 site workbook counts 26 house pads (D11) and 26 additional-fill units (D12) for 27 homes. Which is right?",
+    "words": "27",
+    "phase1_site_total_with_27_pads": 557063,
+    "effect": "At the workbook's own rates the 27th pad ($550) and additional fill ($650) add $1,200, so Phase 1's site total is $557,063 against the $555,863 typed in D54. The workbook is an original and is not edited. Phase 2 already counts one pad and one additional fill per home (151), so the bid sheet does not change."
+   },
+   {
+    "date": "2026-11-30",
+    "question": "Who will price the Phase 2 site work?",
+    "words": "We would be the contractor",
+    "effect": "The owner/developer's own team builds and prices the site work. No outside contractor quotes are coming. The unpriced lines wait on the team's prices, recorded here with their source, date, phase, unit and inclusions."
+   }
   ]
  },
  "prices": [

@@ -88,6 +88,22 @@ class BidSheetTests(unittest.TestCase):
             self.assertEqual((totals[side]['price_changes'], totals[side]['quantity_changes']), (0, 51000))
         self.assertEqual(totals['budget_minus_bid_sheet'], {'low': 137797.34, 'high': -33622.85})
 
+    def test_anitas_november_30_decisions_are_recorded(self):
+        decisions = {d['words']: d for d in self.record['pricing_handoff']['decisions']}
+        self.assertEqual(set(decisions), {'Keep the range as an esitmate', '27', 'We would be the contractor'})
+        self.assertNotIn('open_questions', self.record['pricing_handoff'])
+        # The cut-and-fill range stays as the estimate: neither end is designated.
+        for line_id in ('W10-home', 'W10-m3'):
+            self.assertEqual(self.lines[line_id]['selected_rate']['status'], 'published estimate')
+        # 27 pads and fills in Phase 1, at the workbook's own rates; the workbook itself is not edited.
+        cells = json.loads((ROOT / bid_sheet.WORKBOOK).read_text(encoding='utf-8'))['cells']
+        self.assertEqual((cells['D11']['value'], cells['D12']['value']), (26, 26))
+        self.assertEqual(decisions['27']['phase1_site_total_with_27_pads'],
+                         round(cells['D54']['value'] + cells['F11']['value'] + cells['F12']['value'], 2))
+        # Phase 2 already counts one pad and one additional fill per home, so it does not change.
+        for line_id, amount in (('W11', 151 * 550), ('W12', 151 * 650)):
+            self.assertEqual((self.lines[line_id]['quantity'], self.lines[line_id]['amount']), (151, amount))
+
     def test_every_rate_has_a_source_date_and_phase(self):
         for line in self.record['lines']:
             for rate in (line['previous_rate'], line['selected_rate']):
