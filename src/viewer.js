@@ -254,7 +254,7 @@ document.getElementById('siteEstimateOut').innerHTML=siteEstimateMoneyHtml(SITE_
 document.getElementById("loanOut").innerHTML=loanPanelHtml(LOANS);
 /* Expansion step 4: the private monthly schedule. It reads its own record, so the loan peaks above never change. */
 const SCHEDULE=@@FILE:scripts/data/monthly-schedule.json@@, scheduleOut=document.getElementById('scheduleOut');
-const scheduleState={view:'phase1', batch:'', delay:1, build:SCHEDULE.jv.cases.proposal.build_months};
+const scheduleState={view:'phase1', batch:'', delay:1, build:SCHEDULE.jv.cases[SCHEDULE.jv.chosen.case].build_months};
 // macOS can hide scrollbars, so say when the month table scrolls sideways.
 function scheduleHints(){ scheduleOut.querySelectorAll('.scheduleScroll').forEach(function(el){ el.previousElementSibling.hidden=el.scrollWidth<=el.clientWidth; }); }
 const scheduleScroll=new ResizeObserver(scheduleHints);

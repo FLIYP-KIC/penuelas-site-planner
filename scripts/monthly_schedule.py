@@ -36,6 +36,11 @@ JV_WORKBOOK = 'source-docs/originals/More_Penuelas_Investment_model_and_permits/
 JV_PROPOSAL = 'source-docs/originals/More_Penuelas_Investment_model_and_permits/Updated_Penuelas_27_Homes_JV_Proposal.docx'
 # The proposal says "Each home takes four months to build"; its workbook is saved with Inputs!B27 = 3.
 JV_PROPOSAL_BUILD_MONTHS = 4
+# Owner decisions of November 30, 2026: build each JV home in 3 months, as the workbook is saved, and keep the JV
+# as a separate scenario beside the bank loan model.
+JV_CHOSEN_BUILD = {'build_months': 3, 'date': '2026-11-30', 'label': 'chosen Nov 30, 2026',
+                   'note': 'The owner chose the 3-month build on November 30, 2026, as the JV workbook is saved. '
+                           'The proposal\'s text still says four months.'}
 DELAYS = range(1, 7)  # months a batch can be moved later, in the record and in the viewer
 CENT = 0.005  # half a cent: values must round to the same cent
 
@@ -605,9 +610,14 @@ def jv_scenario(root=ROOT):
         'proposal': jv_case(jv, JV_PROPOSAL_BUILD_MONTHS, f'{JV_PROPOSAL_BUILD_MONTHS}-month build, as the proposal states',
                             'Updated_Penuelas_27_Homes_JV_Proposal.docx, November 18, 2026'),
     }
+    chosen = [key for key, case in cases.items() if case['build_months'] == JV_CHOSEN_BUILD['build_months']]
+    if len(chosen) != 1:
+        raise ValueError('The chosen JV build time matches neither the JV workbook nor the proposal')
+    cases[chosen[0]]['label'] = f"{JV_CHOSEN_BUILD['build_months']}-month build, {JV_CHOSEN_BUILD['label']}"
     difference = money(cases['proposal']['events']['peak']['amount'] - cases['workbook']['events']['peak']['amount'])
     return {
-        'status': sources['status'].split('.')[0] + '. Not adopted, and separate from the bank loan model.',
+        'status': sources['status'].split('.')[0] + '. Kept as a separate scenario beside the bank loan model, which '
+                                                    'stays adopted (owner decision, November 30, 2026).',
         'received': sources['received'],
         'files': sources['files'],
         'homes': jv['homes'],
@@ -615,6 +625,7 @@ def jv_scenario(root=ROOT):
                    'Figures come before the Developer\'s own financing cost.',
         'batches': [{'month': jv['months'][i], 'homes': n} for i, n in enumerate(jv['starts']) if n],
         'cases': cases,
+        'chosen': {'case': chosen[0], **{k: JV_CHOSEN_BUILD[k] for k in ('build_months', 'date', 'note')}},
         'peak_difference': difference,
         'delays': {key: jv_delays(jv, case['build_months']) for key, case in cases.items()},
         'start_delays': {key: [{'delay': count, **jv_events(jv_start_delayed(jv, case['build_months'], count))}

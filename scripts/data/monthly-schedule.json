@@ -8,7 +8,7 @@
   },
   "register": {
    "file": "scripts/data/permit-register.json",
-   "sha256": "ff95850abbd050fe70b74fd924b73987d08cbdc8f9a0b5a4b7370d0664e7cab2",
+   "sha256": "0df103f66d4d1e6e1255e4c53082ea2b3db07c55ad4ba8f415d9b4d5818a6720",
    "reviewed": "2026-11-19"
   },
   "jv_workbook": {
@@ -5029,7 +5029,7 @@
    "planned_month": "2027-01",
    "needed_for": "Phase 1 work starts; Phase 2 work starts",
    "prerequisite": "Pay the permit portion for the 151 Phase 2 lots before applying for the Phase 2 PUI, and keep work from pausing for 2 years and a day.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "The permit itself has not been supplied, only the letter describing it.",
     "The date construction last stopped is not documented. The owner reports the project is within the 2-year period.",
@@ -5066,7 +5066,7 @@
    "planned_month": "2027-06",
    "needed_for": "Phase 1 work after the Jun 22, 2027 expiry",
    "prerequisite": "A renewed PUI, or written confirmation that Phase 1 work begun before June 22, 2027 may continue.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "The issued PUI has not been supplied.",
     "Phase 1 work continues past the expiry date: renewal, or confirmation that work begun before expiry may continue, is needed."
@@ -5091,7 +5091,7 @@
    "planned_month": "2027-01",
    "needed_for": "Phase 2 site work and home construction start; Phase 2 draws its first CFSE payment",
    "prerequisite": "The CFSE policy and the 151-lot permit portion paid, then the Phase 2 PUI applied for and issued.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "No receipt for the CFSE policy.",
     "No receipt for the 151-unit permit payment.",
@@ -5128,7 +5128,7 @@
    "planned_month": "2027-01",
    "needed_for": "Phase 2 clearing starts",
    "prerequisite": "A Phase 2 tree inventory current at clearing, and DRNA mitigation approval.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "A Phase 2 inventory and mitigation approval, timed so the count is current when clearing starts."
    ],
@@ -5157,7 +5157,7 @@
    "planned_month": "2027-01",
    "needed_for": "Phase 2 work starts",
    "prerequisite": "A written DTOP waiver or a completed traffic study.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "A written waiver or a completed study. An expected waiver is not an approval."
    ],
@@ -5186,7 +5186,7 @@
    "planned_month": null,
    "needed_for": null,
    "prerequisite": "Copies of the AAA, PREPA (now LUMA), telecom and municipal endorsements, and current service capacity from AAA and LUMA.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "The original endorsements are described as available but have not been supplied.",
     "Current service conditions and capacity confirmation from AAA and LUMA."
@@ -5211,7 +5211,7 @@
    "planned_month": null,
    "needed_for": null,
    "prerequisite": "An approval of the Kahlua model in TIPS panels before building in TIPS.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "No supplied document approves the Kahlua model in TIPS panels. The owner reports a TIPS approval is being sought; the approval itself is still needed before building in TIPS.",
     "The home's size differs between documents: 1,462 sq ft gross in the approval, 1,200 sq ft in the investment summary. Gross covered area, enclosed living area and carport need separating."
@@ -5241,7 +5241,7 @@
    "planned_month": "2027-07",
    "needed_for": "The first homes close",
    "prerequisite": "OGPe approval of the lot registration plan, without which no use permit is issued.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "Registration plan approval for the Phase 1 and Phase 2 lots."
    ],
@@ -5274,7 +5274,7 @@
    "planned_month": null,
    "needed_for": null,
    "prerequisite": "The approval record that reconciles 248 approved lots with the 215 on the plan.",
-   "follow_up_by": "",
+   "follow_up_by": "Land owner / developer",
    "follow_ups": [
     "Reconcile the 248 approved lots with the 215 on the plan."
    ],
@@ -5322,7 +5322,7 @@
     "The issued PUI has not been supplied.",
     "Phase 1 work continues past the expiry date: renewal, or confirmation that work begun before expiry may continue, is needed."
    ],
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "phase2-start-open-items",
@@ -5343,7 +5343,7 @@
      "still_open": true,
      "status": "owner-reported",
      "status_date": "2026-11-19",
-     "follow_up_by": ""
+     "follow_up_by": "Land owner / developer"
     },
     {
      "item": "CFSE workers' compensation policy",
@@ -5352,7 +5352,7 @@
      "still_open": true,
      "status": "owner-reported",
      "status_date": "2026-11-19",
-     "follow_up_by": ""
+     "follow_up_by": "Land owner / developer"
     },
     {
      "item": "Phase 2 PUI",
@@ -5361,7 +5361,7 @@
      "still_open": true,
      "status": "owner-reported",
      "status_date": "2026-11-19",
-     "follow_up_by": ""
+     "follow_up_by": "Land owner / developer"
     },
     {
      "item": "Tree inventory and mitigation",
@@ -5370,7 +5370,7 @@
      "still_open": true,
      "status": "historical",
      "status_date": null,
-     "follow_up_by": ""
+     "follow_up_by": "Land owner / developer"
     },
     {
      "item": "Traffic study or written waiver",
@@ -5379,13 +5379,13 @@
      "still_open": true,
      "status": "historical",
      "status_date": null,
-     "follow_up_by": ""
+     "follow_up_by": "Land owner / developer"
     }
    ]
   }
  ],
  "jv": {
-  "status": "Draft for discussion. Not adopted, and separate from the bank loan model.",
+  "status": "Draft for discussion. Kept as a separate scenario beside the bank loan model, which stays adopted (owner decision, November 30, 2026).",
   "received": "2026-11-18",
   "files": [
    {
@@ -5415,7 +5415,7 @@
   ],
   "cases": {
    "workbook": {
-    "label": "3-month build, as the JV workbook is saved",
+    "label": "3-month build, chosen Nov 30, 2026",
     "source": "Penuelas_27_Homes_JV_Model.xlsx, Inputs!B27",
     "build_months": 3,
     "events": {
@@ -5866,6 +5866,12 @@
      }
     ]
    }
+  },
+  "chosen": {
+   "case": "workbook",
+   "build_months": 3,
+   "date": "2026-11-30",
+   "note": "The owner chose the 3-month build on November 30, 2026, as the JV workbook is saved. The proposal's text still says four months."
   },
   "peak_difference": 165000.0,
   "delays": {
