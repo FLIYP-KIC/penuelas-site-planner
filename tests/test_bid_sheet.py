@@ -40,7 +40,8 @@ class BidSheetTests(unittest.TestCase):
         self.assertEqual((totals['low']['published'], totals['high']['published']), (2906702.66, 3078122.85))
         self.assertEqual((totals['low']['published_dollars'], totals['high']['published_dollars']), (2906703, 3078123))
         self.assertEqual(totals['workbook_site_budget'], 3095500)
-        self.assertEqual(totals['budget_minus_bid_sheet'], {'low': 188797.34, 'high': 17377.15})
+        self.assertEqual({s: round(3095500 - totals[s]['published'], 2) for s in ('low', 'high')},
+                         {'low': 188797.34, 'high': 17377.15})
         span = self.estimate['phase2_range']
         self.assertEqual((totals['low']['published'], totals['high']['published']), (span['low'], span['high']))
 
@@ -55,21 +56,37 @@ class BidSheetTests(unittest.TestCase):
         self.assertEqual(self.lines['W10-home']['amount'], 151 * 4200)
         self.assertEqual([(a, b) for _, a, b in bid_sheet.SECTIONS], site_estimate.SECTIONS)
 
-    def test_no_price_is_designated_until_anita_sends_the_handoff(self):
+    def test_only_the_workbook_rates_anita_designated_are_applied(self):
+        # November 30, 2026: Anita confirmed the 27-home site workbook as the current price source. Its rates are
+        # designated only where the published estimate did not use them and the workbook has a usable rate.
         handoff = self.record['pricing_handoff']
-        self.assertEqual((handoff['prices_designated'], handoff['quantities_revised']), (0, 0))
-        self.assertIsNone(handoff['received'])
+        self.assertEqual((handoff['received'], handoff['prices_designated'], handoff['quantities_revised']),
+                         ('2026-11-30', 4, 0))
+        cells = json.loads((ROOT / bid_sheet.WORKBOOK).read_text(encoding='utf-8'))['cells']
+        designated = {'W40': 40, 'WS-1': 24, 'WS-2': 29, 'WS-3': 28}
         for line in self.record['lines']:
-            if line['baseline']:
-                self.assertEqual(line['selected_rate']['rate'], line['previous_rate']['rate'], line['id'])
-                self.assertEqual(line['selected_rate']['status'], 'published estimate')
+            rate = line['selected_rate']
+            if line['id'] in designated:
+                row = designated[line['id']]
+                self.assertEqual(rate['status'], 'designated')
+                self.assertEqual(rate['rate'], cells[f'F{row}']['value'], line['id'])
+                self.assertIn(f'CONSTRUCTION COST - SITE (1).xlsx, sheet "Descripcion  site", row {row}', rate['source'])
+                self.assertEqual(rate['source_date'], 'unknown')
+                self.assertIn('confirmed current by Anita on November 30, 2026', rate['note'])
+            elif line['baseline']:
+                self.assertEqual(rate['rate'], line['previous_rate']['rate'], line['id'])
+                self.assertEqual(rate['status'], 'published estimate')
             else:
-                self.assertIsNone(line['selected_rate'], line['id'])
+                self.assertIsNone(rate, line['id'])
                 self.assertIsNone(line['amount'], line['id'])
+        # Cut and fill is not designated: the range stays open until Anita answers.
+        self.assertEqual((self.lines['W10-home']['amount'], self.lines['W10-m3']['amount']), (634200, 805620.19))
         totals = self.record['totals']
+        self.assertEqual((totals['low']['bid_sheet'], totals['high']['bid_sheet']), (2957702.66, 3129122.85))
+        self.assertEqual((totals['low']['bid_sheet_dollars'], totals['high']['bid_sheet_dollars']), (2957703, 3129123))
         for side in ('low', 'high'):
-            self.assertEqual(totals[side]['bid_sheet'], totals[side]['published'])
-            self.assertEqual((totals[side]['price_changes'], totals[side]['quantity_changes']), (0, 0))
+            self.assertEqual((totals[side]['price_changes'], totals[side]['quantity_changes']), (0, 51000))
+        self.assertEqual(totals['budget_minus_bid_sheet'], {'low': 137797.34, 'high': -33622.85})
 
     def test_every_rate_has_a_source_date_and_phase(self):
         for line in self.record['lines']:
@@ -89,12 +106,14 @@ class BidSheetTests(unittest.TestCase):
         self.assertEqual(sum(o['lots_nearest'] for o in storm['outfalls']), 151)
         self.assertTrue(all(o['retention_basin_distance_m'] > 300 for o in storm['outfalls']))
         unpriced = {u['line'] for u in self.record['unpriced_phase2']}
-        for line_id, quantity in (('W40', 15), ('ST-1', 1), ('ST-2', 2), ('W41-18in', 24.32), ('W41-24in', 124.5),
+        for line_id, quantity in (('ST-1', 1), ('ST-2', 2), ('W41-18in', 24.32), ('W41-24in', 124.5),
                                   ('W41-30in', 68.17), ('W41-36in', 253.0), ('W41-unread', 11.96), ('W42', 481.95)):
             self.assertEqual(self.lines[line_id]['quantity'], quantity, line_id)
             self.assertIn(line_id, unpriced)
-        self.assertEqual(self.lines['W40']['previous_rate_amount'], 15 * 3400)
-        self.assertFalse(self.lines['W40']['previous_rate']['used_in_published_estimate'])
+        inlets = self.lines['W40']
+        self.assertEqual((inlets['quantity'], inlets['amount'], inlets['counts']), (15, 15 * 3400, 'both'))
+        self.assertNotIn('W40', unpriced)
+        self.assertFalse(inlets['previous_rate']['used_in_published_estimate'])
         self.assertTrue(any('detention' in q for q in self.record['engineer_questions']))
         self.assertIn('Centre outfall', (ROOT / bid_sheet.BID_PLAN).read_text(encoding='utf-8'))
 
@@ -114,7 +133,13 @@ class BidSheetTests(unittest.TestCase):
         self.assertTrue(all(line['counts'] == 'shared' for line in shared))
         self.assertEqual(self.lines['WS-1']['quantity'], 112.73)
         self.assertEqual(sum(1 for line in self.record['lines'] if line['id'] == 'W23'), 1)
-        self.assertEqual({u['line'] for u in self.record['unpriced_shared']}, {'W23', 'WS-1', 'WS-2', 'WS-3'})
+        self.assertEqual({u['line'] for u in self.record['unpriced_shared']}, {'W23'})  # the tap
+        self.assertEqual([self.lines[i]['amount'] for i in ('WS-1', 'WS-2', 'WS-3')], [3945.55, 112.73, 2982.0])
+        self.assertEqual(self.record['totals']['shared_outside_phase_totals'], 7040.28)
+        for section in self.record['totals']['sections']:  # the shared amount is in neither phase total
+            if section['section'] == bid_sheet.SHARED_SECTION:
+                self.assertEqual((section['low']['bid_sheet'], section['high']['bid_sheet'], section['shared']),
+                                 (0, 0, 7040.28))
 
     def test_designated_prices_split_price_and_quantity_changes(self):
         prices = [designation('W33', 35.0, 'ml', includes=['W35']),  # sewer pipe priced with its trench

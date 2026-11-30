@@ -2,9 +2,53 @@
  "note": "Prices and quantity revisions that Anita designates for the private Phase 2 bid sheet (scripts/bid_sheet.py, docs/bid-sheet.md). Every price needs its source (a quote, or the file, tab and rows of a price sheet), the source date or \"unknown\", the phase it was quoted for, its unit and what it includes. Never enter a price without a source. House construction prices belong in the per-home model (scripts/home_economics.py), not here.",
  "handoff": {
   "requested": "2026-11-26",
-  "status": "Awaiting Anita's updated price sheet or quote, or the file, tab and rows of the existing source to use, and the work each covers.",
-  "received": null
+  "received": "2026-11-30",
+  "status": "Anita confirmed on November 30, 2026 that the 27-home site workbook is the current price source. The file she sent is byte-identical to inputs/CONSTRUCTION COST - SITE (1).xlsx (sha256 8af66d569c013825c4aa75f8365472f452a260ecc6cccff8e833cadbd95ed735), so it brings no new prices. Its rates are designated here only where the published estimate did not already use them and the workbook has a usable rate. Everything else stays unpriced.",
+  "open_questions": [
+   "Whether row 10's $4,200 per home should close the cut-and-fill range ($634,200 to $805,620). Asked of Anita; the range stays until she answers."
+  ]
  },
- "prices": [],
+ "prices": [
+  {
+   "line": "W40",
+   "rate": 3400,
+   "unit": "ea",
+   "source": "inputs/CONSTRUCTION COST - SITE (1).xlsx, sheet \"Descripcion  site\", row 40 (cell F40), \"Pocetos de 4.5 (H)\"",
+   "source_date": "unknown",
+   "phase": "Phase 1 (the 27 remaining homes)",
+   "inclusions": "One inlet as described, \"Pocetos de 4.5 (H)\". The workbook gives no unit for the 4.5 and no scope qualifications.",
+   "note": "Workbook undated; received November 17, 2026 and confirmed current by Anita on November 30, 2026. Phase 2's inlets measure 0.51 to 2.10 m from top to printed invert, so confirm that a rate for a \"4.5 (H)\" inlet suits them."
+  },
+  {
+   "line": "WS-1",
+   "rate": 35,
+   "unit": "ml",
+   "source": "inputs/CONSTRUCTION COST - SITE (1).xlsx, sheet \"Descripcion  site\", row 24 (cell F24), \"4\\\" tuberia R 14 & Cobre 1/2\\\" tipo K\"",
+   "source_date": "unknown",
+   "phase": "Phase 1 (the 27 remaining homes)",
+   "inclusions": "4-inch SDR-14 pipe with 1/2-inch type K copper service pipe, per the item's wording. No scope qualifications.",
+   "note": "Workbook undated; received November 17, 2026 and confirmed current by Anita on November 30, 2026. The rate bundles copper service pipe, which the approach may not need because no lots front it. Shared by both phases; allocation open."
+  },
+  {
+   "line": "WS-2",
+   "rate": 1,
+   "unit": "ml",
+   "source": "inputs/CONSTRUCTION COST - SITE (1).xlsx, sheet \"Descripcion  site\", row 29 (cell F29), \"Cinta Detectable\"",
+   "source_date": "unknown",
+   "phase": "Phase 1 (the 27 remaining homes)",
+   "inclusions": "Detectable tape. No scope qualifications.",
+   "note": "Workbook undated; received November 17, 2026 and confirmed current by Anita on November 30, 2026. Shared by both phases; allocation open."
+  },
+  {
+   "line": "WS-3",
+   "rate": 70,
+   "unit": "m3",
+   "source": "inputs/CONSTRUCTION COST - SITE (1).xlsx, sheet \"Descripcion  site\", row 28 (cell F28), \"Excavations\"",
+   "source_date": "unknown",
+   "phase": "Phase 1 (the 27 remaining homes)",
+   "inclusions": "Trench excavation per m³. No scope qualifications.",
+   "note": "Workbook undated; received November 17, 2026 and confirmed current by Anita on November 30, 2026. The quantity is a benchmark (the workbook's 99 m³ per 262 m of main). Shared by both phases; allocation open."
+  }
+ ],
  "quantity_revisions": []
 }

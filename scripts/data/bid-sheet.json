@@ -25,14 +25,17 @@
   },
   "designated_prices": {
    "file": "scripts/data/bid-prices.json",
-   "sha256": "d66e14eca023bf439974b622259583ac8bd11b664d1dae1cefed58138fd3f8e2"
+   "sha256": "b3888345aa239c09d193a4c78cc281d30057a669fb3c7aad6268dd1059c07c5a"
   }
  },
  "pricing_handoff": {
   "requested": "2026-11-26",
-  "status": "Awaiting Anita's updated price sheet or quote, or the file, tab and rows of the existing source to use, and the work each covers.",
-  "received": null,
-  "prices_designated": 0,
+  "received": "2026-11-30",
+  "status": "Anita confirmed on November 30, 2026 that the 27-home site workbook is the current price source. The file she sent is byte-identical to inputs/CONSTRUCTION COST - SITE (1).xlsx (sha256 8af66d569c013825c4aa75f8365472f452a260ecc6cccff8e833cadbd95ed735), so it brings no new prices. Its rates are designated here only where the published estimate did not already use them and the workbook has a usable rate. Everything else stays unpriced.",
+  "open_questions": [
+   "Whether row 10's $4,200 per home should close the cut-and-fill range ($634,200 to $805,620). Asked of Anita; the range stays until she answers."
+  ],
+  "prices_designated": 4,
   "quantities_revised": 0
  },
  "totals": {
@@ -43,31 +46,47 @@
   "low": {
    "published": 2906702.66,
    "price_changes": 0.0,
-   "quantity_changes": 0.0,
-   "bid_sheet": 2906702.66,
+   "quantity_changes": 51000.0,
+   "bid_sheet": 2957702.66,
    "published_dollars": 2906703,
-   "bid_sheet_dollars": 2906703,
-   "lines_changed": []
+   "bid_sheet_dollars": 2957703,
+   "lines_changed": [
+    {
+     "line": "W40",
+     "published": 0.0,
+     "bid_sheet": 51000.0,
+     "price_change": 0.0,
+     "quantity_change": 51000.0
+    }
+   ]
   },
   "high": {
    "published": 3078122.85,
    "price_changes": 0.0,
-   "quantity_changes": 0.0,
-   "bid_sheet": 3078122.85,
+   "quantity_changes": 51000.0,
+   "bid_sheet": 3129122.85,
    "published_dollars": 3078123,
-   "bid_sheet_dollars": 3078123,
-   "lines_changed": []
+   "bid_sheet_dollars": 3129123,
+   "lines_changed": [
+    {
+     "line": "W40",
+     "published": 0.0,
+     "bid_sheet": 51000.0,
+     "price_change": 0.0,
+     "quantity_change": 51000.0
+    }
+   ]
   },
   "per_home": {
-   "low": 19249.69,
-   "high": 20384.92
+   "low": 19587.43,
+   "high": 20722.67
   },
   "workbook_site_budget": 3095500.0,
   "budget_minus_bid_sheet": {
-   "low": 188797.34,
-   "high": 17377.15
+   "low": 137797.34,
+   "high": -33622.85
   },
-  "shared_outside_phase_totals": 0.0,
+  "shared_outside_phase_totals": 7040.28,
   "sections": [
    {
     "section": "Insurance and mobilization",
@@ -161,18 +180,17 @@
     "section": "Storm drainage",
     "low": {
      "published": 0.0,
-     "bid_sheet": 0.0,
+     "bid_sheet": 51000.0,
      "price_changes": 0.0,
-     "quantity_changes": 0.0
+     "quantity_changes": 51000.0
     },
     "high": {
      "published": 0.0,
-     "bid_sheet": 0.0,
+     "bid_sheet": 51000.0,
      "price_changes": 0.0,
-     "quantity_changes": 0.0
+     "quantity_changes": 51000.0
     },
     "unpriced": [
-     "W40",
      "ST-1",
      "ST-2",
      "W41-18in",
@@ -213,12 +231,9 @@
      "price_changes": 0.0,
      "quantity_changes": 0.0
     },
-    "shared": 0.0,
+    "shared": 7040.28,
     "unpriced": [
-     "W23",
-     "WS-1",
-     "WS-2",
-     "WS-3"
+     "W23"
     ]
    }
   ]
@@ -265,14 +280,6 @@
    "quantity": null,
    "unit": "ls",
    "status": "not estimated"
-  },
-  {
-   "line": "W40",
-   "item": "Storm inlets (pocetos)",
-   "quantity": 15,
-   "unit": "ea",
-   "status": "unpriced",
-   "at_previous_rate_for_scale_only": 51000.0
   },
   {
    "line": "ST-1",
@@ -338,30 +345,6 @@
    "quantity": 1,
    "unit": "ea",
    "status": "unpriced"
-  },
-  {
-   "line": "WS-1",
-   "item": "4-inch main on the shared approach",
-   "quantity": 112.73,
-   "unit": "ml",
-   "status": "unpriced",
-   "at_previous_rate_for_scale_only": 3945.55
-  },
-  {
-   "line": "WS-2",
-   "item": "Detectable tape over the shared approach",
-   "quantity": 112.73,
-   "unit": "ml",
-   "status": "unpriced",
-   "at_previous_rate_for_scale_only": 112.73
-  },
-  {
-   "line": "WS-3",
-   "item": "Trench excavation for the shared approach",
-   "quantity": 42.6,
-   "unit": "m3",
-   "status": "unpriced",
-   "at_previous_rate_for_scale_only": 2982.0
   }
  ],
  "earthwork": {
@@ -1776,7 +1759,7 @@
    "takeoff_quantity": 15,
    "quantity": 15,
    "quantity_source": "Sheet 12 inlets draining to Phase 2's two outfalls: 15",
-   "inclusions": "To be stated by the contractor.",
+   "inclusions": "One inlet as described, \"Pocetos de 4.5 (H)\". The workbook gives no unit for the 4.5 and no scope qualifications.",
    "previous_rate": {
     "rate": 3400.0,
     "unit": "ea",
@@ -1789,10 +1772,17 @@
    "baseline": null,
    "counts": "both",
    "note": "Top minus printed invert ranges from 0.51 to 2.10 m across these inlets.",
-   "selected_rate": null,
-   "amount": null,
-   "status": "unpriced",
-   "previous_rate_amount": 51000.0,
+   "selected_rate": {
+    "rate": 3400,
+    "unit": "ea",
+    "source": "inputs/CONSTRUCTION COST - SITE (1).xlsx, sheet \"Descripcion  site\", row 40 (cell F40), \"Pocetos de 4.5 (H)\"",
+    "source_date": "unknown",
+    "phase": "Phase 1 (the 27 remaining homes)",
+    "status": "designated",
+    "note": "Workbook undated; received November 17, 2026 and confirmed current by Anita on November 30, 2026. Phase 2's inlets measure 0.51 to 2.10 m from top to printed invert, so confirm that a rate for a \"4.5 (H)\" inlet suits them."
+   },
+   "amount": 51000.0,
+   "status": "designated",
    "added_to_estimate": true
   },
   {
@@ -2307,7 +2297,7 @@
    "takeoff_quantity": 112.73,
    "quantity": 112.73,
    "quantity_source": "Sheet 18 (PS102): main from the west/east tee to the PR-132 connection, 112.73 m",
-   "inclusions": "To be stated by the contractor.",
+   "inclusions": "4-inch SDR-14 pipe with 1/2-inch type K copper service pipe, per the item's wording. No scope qualifications.",
    "previous_rate": {
     "rate": 35.0,
     "unit": "ml",
@@ -2319,10 +2309,17 @@
    "baseline": null,
    "counts": "shared",
    "note": null,
-   "selected_rate": null,
-   "amount": null,
-   "status": "unpriced",
-   "previous_rate_amount": 3945.55,
+   "selected_rate": {
+    "rate": 35,
+    "unit": "ml",
+    "source": "inputs/CONSTRUCTION COST - SITE (1).xlsx, sheet \"Descripcion  site\", row 24 (cell F24), \"4\\\" tuberia R 14 & Cobre 1/2\\\" tipo K\"",
+    "source_date": "unknown",
+    "phase": "Phase 1 (the 27 remaining homes)",
+    "status": "designated",
+    "note": "Workbook undated; received November 17, 2026 and confirmed current by Anita on November 30, 2026. The rate bundles copper service pipe, which the approach may not need because no lots front it. Shared by both phases; allocation open."
+   },
+   "amount": 3945.55,
+   "status": "designated",
    "added_to_estimate": true
   },
   {
@@ -2336,7 +2333,7 @@
    "takeoff_quantity": 112.73,
    "quantity": 112.73,
    "quantity_source": "Sheet 18 (PS102): main from the west/east tee to the PR-132 connection, 112.73 m",
-   "inclusions": "To be stated by the contractor.",
+   "inclusions": "Detectable tape. No scope qualifications.",
    "previous_rate": {
     "rate": 1.0,
     "unit": "ml",
@@ -2348,10 +2345,17 @@
    "baseline": null,
    "counts": "shared",
    "note": null,
-   "selected_rate": null,
-   "amount": null,
-   "status": "unpriced",
-   "previous_rate_amount": 112.73,
+   "selected_rate": {
+    "rate": 1,
+    "unit": "ml",
+    "source": "inputs/CONSTRUCTION COST - SITE (1).xlsx, sheet \"Descripcion  site\", row 29 (cell F29), \"Cinta Detectable\"",
+    "source_date": "unknown",
+    "phase": "Phase 1 (the 27 remaining homes)",
+    "status": "designated",
+    "note": "Workbook undated; received November 17, 2026 and confirmed current by Anita on November 30, 2026. Shared by both phases; allocation open."
+   },
+   "amount": 112.73,
+   "status": "designated",
    "added_to_estimate": true
   },
   {
@@ -2365,7 +2369,7 @@
    "takeoff_quantity": 42.6,
    "quantity": 42.6,
    "quantity_source": "Workbook 99 m³ per its 262 m of main × 112.73 m (benchmark)",
-   "inclusions": "To be stated by the contractor.",
+   "inclusions": "Trench excavation per m³. No scope qualifications.",
    "previous_rate": {
     "rate": 70.0,
     "unit": "m3",
@@ -2377,10 +2381,17 @@
    "baseline": null,
    "counts": "shared",
    "note": null,
-   "selected_rate": null,
-   "amount": null,
-   "status": "unpriced",
-   "previous_rate_amount": 2982.0,
+   "selected_rate": {
+    "rate": 70,
+    "unit": "m3",
+    "source": "inputs/CONSTRUCTION COST - SITE (1).xlsx, sheet \"Descripcion  site\", row 28 (cell F28), \"Excavations\"",
+    "source_date": "unknown",
+    "phase": "Phase 1 (the 27 remaining homes)",
+    "status": "designated",
+    "note": "Workbook undated; received November 17, 2026 and confirmed current by Anita on November 30, 2026. The quantity is a benchmark (the workbook's 99 m³ per 262 m of main). Shared by both phases; allocation open."
+   },
+   "amount": 2982.0,
+   "status": "designated",
    "added_to_estimate": true
   }
  ]

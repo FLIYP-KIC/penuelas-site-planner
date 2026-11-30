@@ -13,11 +13,36 @@ The bid sheet takes the [Phase 2 site estimate](site-estimate.md) apart line by 
 | `docs/bid-plan.svg` | The bid plan: Phase 2's storm drainage, its two outfalls and the questions for the engineer. |
 | `scripts/data/bid-sheet.json` | The full record, including totals, changes and the storm takeoff. |
 
-Prices Anita designates go in `scripts/data/bid-prices.json`. It is empty until her pricing handoff arrives.
+Prices Anita designates go in `scripts/data/bid-prices.json`, each with its source.
+
+## Anita's pricing answer, November 30, 2026
+
+Anita confirmed that the **27-home site workbook is the current price source**. The copy she sent is byte-identical to `inputs/CONSTRUCTION COST - SITE (1).xlsx`, so it brings no new prices. The bid sheet now uses its rates in two places the published estimate had left out:
+
+| Line | Work | Workbook row | Rate | Quantity | Amount |
+|---|---|---|---:|---:|---:|
+| W40 | Storm inlets | 40, "Pocetos de 4.5 (H)" | $3,400 each | 15 | $51,000.00 |
+| WS-1 | Shared approach main | 24, 4-inch pipe and copper | $35 per m | 112.73 m | $3,945.55 |
+| WS-2 | Detectable tape | 29 | $1 per m | 112.73 m | $112.73 |
+| WS-3 | Trench excavation | 28 | $70 per m³ | 42.6 m³ | $2,982.00 |
+
+Each is recorded with its row and cell. The source date is "unknown" because the workbook is undated. It was received November 17, 2026 and confirmed current on November 30. The rates were quoted for **Phase 1**, the 27 remaining homes, and the workbook states no scope qualifications. Two caveats travel with them:
+
+- **Inlets.** The workbook prices a "4.5 (H)" inlet without saying 4.5 of what. Phase 2's 15 inlets are 0.51 to 2.10 m deep from top to invert, so the rate may not fit them all.
+- **Shared main.** The $35 rate includes copper service pipe. No lots front the approach, so it may not need any.
+
+**Still unpriced, because the workbook has no usable rate:**
+- Storm pipe and storm trench (rows 41 and 42 are about $0), the junction box and the outfall headwalls.
+- Hauling for reuse, hauling off site and disposal.
+- The 4-inch tap (row 23 is about $0), materials (row 3) and demobilization (row 5).
+
+The pond (W13) stays "not estimated" until the engineer answers. **Cut and fill is not changed.** Whether row 10's $4,200 per home should close the $634,200 to $805,620 range is an open question for Anita. Until she answers, the range stays.
 
 ## Result
 
-**The published estimate is reproduced to the cent: $2,906,703 to $3,078,123** against the Phase 2 workbook's **$3,095,500**. No prices have been designated yet, so the bid sheet total is the same. Price changes and quantity changes are both $0.
+**The published estimate is reproduced to the cent: $2,906,703 to $3,078,123.** With the inlets added, the **bid sheet is $2,957,703 to $3,129,123**, or $19,587 to $20,723 per home. That is +$51,000 of quantity change (the inlets are new work in the estimate) and no price change.
+
+Against the Phase 2 workbook's **$3,095,500**, the high end is now **$33,623 over** and the low end **$137,797 under**. That is before storm pipe, the junction box and headwalls, hauling, any pond and the tap, so the unpriced work would add to the total.
 
 | Section | Published estimate | Bid sheet now | Price changes | Quantity changes | Unpriced lines |
 |---|---:|---:|---:|---:|---|
@@ -26,23 +51,16 @@ Prices Anita designates go in `scripts/data/bid-prices.json`. It is empty until 
 | Streets, sidewalks and curbs | $569,579 | $569,579 | $0 | $0 | |
 | Water | $201,359 | $201,359 | $0 | $0 | |
 | Sanitary sewer | $265,882 | $265,882 | $0 | $0 | |
-| Storm drainage | not estimated | $0 | $0 | $0 | All 9 lines: inlets, junction box, headwalls, pipe in 5 sizes, trench |
+| Storm drainage | not estimated | $51,000 | $0 | +$51,000 | 8 lines: junction box, headwalls, pipe in 5 sizes, trench |
 | Electrical and communications | $912,754 | $912,754 | $0 | $0 | |
-| **Phase 2 total** | **$2,906,703 to $3,078,123** | **$2,906,703 to $3,078,123** | **$0** | **$0** | **15 lines** |
-| Shared water approach, outside both phases | not estimated | $0 | | | Tap, main, tape, trench (4 lines) |
-
-The workbook budget is **$17,377 to $188,797** above the bid sheet. That gap has to cover everything still unpriced. The documents on hand can't show whether it does.
-
-Two of the unpriced items have a Phase 1 workbook rate that the published estimate did not use. They show what Anita would be confirming, **for scale only**. Neither is in any total:
-
-- **Storm inlets.** At the workbook's $3,400 per inlet, Phase 2's 15 inlets would be $51,000.
-- **Shared water approach.** At the workbook's water rates ($35 per metre of main, $1 for tape and $70 per m³ of trench), the 112.7 m approach would be about $7,040, before the tap.
+| **Phase 2 total** | **$2,906,703 to $3,078,123** | **$2,957,703 to $3,129,123** | **$0** | **+$51,000** | **14 lines** |
+| Shared water approach, outside both phases | not estimated | $7,040 | | | The tap |
 
 **Price changes** are new rates on work the published estimate already priced, at its quantities. **Quantity changes** are work added to the estimate or a revised quantity. Every changed amount is the line's quantity times its rate, in the line's unit.
 
-## What Anita needs to send
+## Sending more prices
 
-**Any one of these is enough to start:**
+A quote or price sheet can still replace any workbook rate, or price an unpriced line. Any one of these is enough:
 - An updated price sheet or contractor quote.
 - The file, tab and rows of an existing source, and the work each row covers. For example: "use rows 12–18 of the March quote for storm pipe in Phase 2; hauling priced separately".
 
@@ -54,7 +72,7 @@ Two of the unpriced items have a Phase 1 workbook rate that the published estima
 
 House construction prices go in the separate per-home model (`scripts/home_economics.py`, see the [per-home reconciliation](financing-reconciliation.md#cost-sale-and-profit-per-home)), not in this site sheet.
 
-Each price becomes one entry in the `prices` list of `scripts/data/bid-prices.json`. This template has a blank for the rate:
+Each price becomes one entry in the `prices` list of `scripts/data/bid-prices.json`. The W40 entry there is a worked example. This template has a blank for the rate:
 
 ```
 {"line": "W41-36in", "rate": <rate per metre from the source>, "unit": "ml",
@@ -71,7 +89,7 @@ Sheet 12 (SI402, February 2014, revised 20/02/16) assigns these to Phase 2. They
 
 | Line | Work | Quantity |
 |---|---|---:|
-| W40 | Inlets (pocetos) | 15 |
+| W40 | Inlets (pocetos), at the workbook's $3,400 each: $51,000 | 15 |
 | ST-1 | Junction box, Registro "A" | 1 |
 | ST-2 | Outfall headwalls | 2 |
 | W41-18in | 18-inch pipe, ADS N-12 or equal | 24.32 m |
@@ -83,7 +101,7 @@ Sheet 12 (SI402, February 2014, revised 20/02/16) assigns these to Phase 2. They
 
 - **About 12 m has no size.** Two short links have no diameter read: Poceto 7A to 7 (6.01 m) and Registro "A" to Poceto 13 (5.95 m).
 - **Printed lengths differ on two runs.** Poceto 18 to 19 prints 31.58 m but is drawn 27.45 m. Poceto 15 to 16 prints 67.10 m against 68.17 m drawn.
-- **Inlet depth.** The depth from the top to the printed invert runs from 0.51 m to 2.10 m. The workbook's only inlet rate is for one "4.5 (H)" inlet.
+- **Inlet depth.** The depth from the top to the printed invert runs from 0.51 m to 2.10 m. The workbook's inlet rate, now used for W40, is for one "4.5 (H)" inlet.
 - **The trench is a separate line, W42.** If a pipe price includes trenching and backfill, record it with `"includes": ["W42"]` so the trench is not paid twice.
 
 **The two Phase 2 outfalls** are on the [bid plan](bid-plan.svg). Neither reaches the retention basin, which takes only Phase 1's line.
@@ -123,14 +141,14 @@ The earthwork section therefore asks for:
 
 ## Shared water approach
 
-Sheet 18 measures **112.7 m** of 4-inch main from the west/east tee to the PR-132 connection, outside the western main takeoff. Both sections use it, so it is listed once, under "Water: shared approach", and kept out of both phase totals. Its phase allocation is open.
+Sheet 18 measures **112.7 m** of 4-inch main from the west/east tee to the PR-132 connection, outside the western main takeoff. Both sections use it, so it is listed once, under "Water: shared approach", and kept out of both phase totals. Its phase allocation is open. At the workbook rates it comes to **$7,040.28** before the tap: $3,945.55 for the main, $112.73 for the tape and $2,982.00 for the trench.
 
 The 4-inch tap at PR-132 (workbook row 23) moves here from Phase 2, because the tap is on this approach. The tapping scope is open too. Phase 1's workbook also lists a tap at about $0, so make sure the tap is priced once when the allocation is decided. The trench quantity (42.6 m³) uses the workbook's 99 m³ per 262 m of main, a benchmark.
 
 ## Rules the sheet follows
 
 - **The published estimate is the baseline.** Its lines keep their quantity, rate and amount to the cent. The previous rate is the published one, so it stays beside any new rate.
-- **Rates come only from a source.** A line with no designated price shows **unpriced**. A workbook rate the published estimate didn't use is shown as the previous rate, marked "not used in the published estimate", and never selected automatically.
+- **Rates come only from a source.** A line with no designated price shows **unpriced**. A workbook rate the published estimate didn't use is shown as the previous rate, marked "not used in the published estimate". It is never selected automatically, only when Anita designates it, as she did for W40 and the shared approach.
 - **Price changes and quantity changes are separate.** The Phase 2 total is the published total, plus the price changes, plus the quantity changes. The script stops if they don't add up.
 - **Bundled and shared work is counted once.** That covers `includes`, the cut-and-fill alternatives and the shared approach.
 - **Whole dollars round half up**, as the viewer's `dollars()` does.

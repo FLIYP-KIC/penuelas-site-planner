@@ -446,6 +446,8 @@ def apply(lines, prices, revisions, bundled):
             l['inclusions'] = price['inclusions']
             if price.get('includes'):
                 l['selected_rate']['includes'] = list(price['includes'])
+            if price.get('note'):
+                l['selected_rate']['note'] = price['note']
         elif l['baseline']:
             l['selected_rate'] = {**{k: l['previous_rate'][k] for k in ('rate', 'unit', 'source', 'source_date', 'phase')},
                                   'rate': l['baseline']['rate'], 'status': 'published estimate'}
@@ -669,7 +671,8 @@ def sheet_csv(record):
             number(prev.get('rate'), 4), prev.get('source', ''), number(sel.get('rate'), 4) if sel else 'unpriced',
             sel.get('source', ''), sel.get('source_date', ''), sel.get('phase', ''), l['inclusions'], l['status'],
             COUNTED[l['counts']], amount_text(l['amount']),
-            amount_text(l['baseline']['amount']) if l['baseline'] else '', l['note'] or '', '', '', '', '', ''])
+            amount_text(l['baseline']['amount']) if l['baseline'] else '',
+            ' '.join(filter(None, [l['note'], sel.get('note') and 'Selected rate: ' + sel['note']])), '', '', '', '', ''])
     return csv_text(SHEET_COLUMNS, rows)
 
 
