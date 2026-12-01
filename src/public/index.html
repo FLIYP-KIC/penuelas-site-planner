@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagrado Corazón II — survey-aligned plan review</title>
+<style>@@SHARED_STYLES@@
+@@STYLES@@</style></head><body>
+<main id="app" aria-label="Interactive site plan"><div id="map"></div></main>
+<div id="tabs" role="toolbar" aria-label="Map views"><button id="togglePanel" aria-expanded="true" aria-controls="panel">Hide panel</button><button id="planCamera" aria-pressed="false" title="North-up map at true scale">Plan view</button>
+ <button data-v="aerial">Aerial</button>
+ <button data-v="entrance">Entrance</button>
+ <button data-v="street">Street level</button>
+ <button data-v="utilities" aria-pressed="false">Elevation</button>
+ <button data-v="orbit" aria-pressed="false">Orbit</button>
+</div>
+<section id="panel" aria-label="Site information">
+<h1>Urb. Sagrado Corazón II — Peñuelas</h1>
+<nav class="ptabs" aria-label="Site information"><button id="tabSite" class="on" data-panel="overview" aria-controls="overview" aria-pressed="true">Overview</button><button id="tabData" data-panel="data" aria-controls="data" aria-pressed="false">Data</button></nav>
+<div id="overview"><div id="introBox"><div class="eyebrow">SITE REVIEW · 178 PROPOSED HOMES</div>
+<p>Explore the proposed development through its survey-aligned plans.</p>
+<div class="reviewActions"><button data-sheet="lots">Lotification</button><button data-sheet="streets">Street plan</button><button data-sheet="sewer">Sewer plan</button><button data-sheet="permits">Permits &amp; readiness</button></div>
+<label class="fieldLabel" for="lot">Inspect a lot</label><select id="lot"><option value="">Choose lot…</option></select>
+<p class="noteText">Lot outlines follow sheet 3 and the 2013 survey. Road ribbons trace planned streets. The sewer follows sheet 17. Field verification is still required.</p>
+<details><summary>More plan sheets</summary><div class="reviewActions"><button data-sheet="grade">Grading</button><button data-sheet="storm">Stormwater</button><button data-sheet="water">Potable water</button><button data-sheet="survey">Survey alignment</button></div></details></div>
+<div class="row" id="toolsRow"><button class="alt" id="tex" aria-pressed="true">Satellite</button><button class="alt" id="ovl" aria-pressed="false">Plan overlay</button>
+<label id="alignedPlanControls" hidden>Plan opacity <input id="alignedPlanOpacity" type="range" min="15" max="100" value="85"></label>
+<button class="alt" id="hme" aria-pressed="true">Homes</button><button class="alt" id="msr" aria-pressed="false">Measure two points</button>
+<button class="alt" id="shot">Screenshot PNG</button><button class="alt" id="sum">Summary / PDF</button></div>
+<p id="overviewLayerStatus" class="noteText">178 concept home placements · Phase 1 has 27 homes and Phase 2 has 151. Pads and cut/fill follow the design grades. Phase 2 drains through two outfalls outside the retention basin.</p>
+<label id="exBox">Vertical exaggeration: <span id="exv">1</span>× <input id="ex" type="range" min="1" max="3" step=".25" value="1"></label>
+<details><summary>Markers &amp; registration check</summary><p>Seven survey corners align the drawings and 49 more check the fit. Seven southern corners could not be located on sheet 3.</p><button data-sheet="survey">View survey controls</button></details>
+<p class="noteText">2018 aerial photography · USDA / USGS The National Map. Terrain · USGS 3DEP.</p></div>
+<div id="data" hidden><div class="eyebrow">DRAWING-ALIGNED REVIEW</div><p><strong>178 recovered lot shapes</strong> across two phases. Select a table to inspect the measurements and their sources.</p><div id="tables"></div></div>
+</section>
+<section id="layers" aria-label="Map layers"><div class="layersHeader"><h3>Map layers</h3><button id="toggleLayers" aria-controls="layerControls" aria-expanded="true">Hide layers</button></div>
+<div id="layerControls"><div class="previewSwitch">Survey-aligned preview</div><details class="layerAbout"><summary>About this view</summary><p class="noteText">The 178 lots, roads and utilities are aligned to the drawings. Homes are proposed placements.</p></details>
+<div id="layerChoices"></div><p id="elevKey" class="noteText" hidden></p></div></section>
+<section id="lotcard" aria-live="polite" aria-label="Lot details"><button class="x" id="closeLot" aria-label="Close lot card">×</button><div id="detail"></div></section>
+<div id="readout" role="status"><span id="gesture"></span></div>
+<div id="planKey" hidden role="img" aria-label="North arrow and scale bar"><svg viewBox="0 0 20 34" aria-hidden="true"><text x="10" y="10" text-anchor="middle">N</text><path d="M10 13 L17 33 L10 27 L3 33 Z"/></svg><div class="scaleBlock"><span id="planScaleLabel"></span><span id="planScaleBar"><i></i><i></i></span></div></div>
+<section id="planDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden><header class="drawerHeader"><h2 id="sheetName"></h2><select id="sheetSelect" aria-label="Public plan sheet"></select><button id="closeSheet">Back to map</button></header><p id="sheetCaption"></p><div class="sheetScroll" id="sheetBody"></div></section>
+<img id="ortho" alt="" hidden src="data:image/jpeg;base64,@@ORTHO@@">
+<script id="geometry" type="application/json">@@MODEL@@</script>
+<script>@@THREE@@</script><script>@@ORBIT@@</script><script>@@PLAN@@</script><script>@@INTERACTION@@</script><script>@@SHEETS@@</script><script>@@VIEW@@</script><script>@@PANELS@@</script>
+</body></html>

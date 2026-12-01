@@ -1,0 +1,27 @@
+#map, #map canvas { width:100%; height:100%; }
+#map canvas { touch-action:none; }
+#layers .previewSwitch { color:#e8e8e8; }
+#layers .layerLegend { margin-left:20px; }
+#layerChoices input { vertical-align:middle; }
+#layerChoices details label:first-of-type { margin-top:4px; }
+#data .auditScroll, #sheetBody .auditScroll { max-width:100%; overflow:auto; }
+#tables td, #tables th { white-space:nowrap; }
+#planDrawer .sheetScroll { color:#172820; color-scheme:light; }
+#sheetBody article { box-sizing:border-box; width:min(100%,1000px); margin:auto; background:#fff; padding:clamp(12px,3vw,35px); }
+#sheetBody canvas { width:100%; height:auto; }
+#sheetBody h3 { margin:0 0 8px; }
+#sheetBody table { border-collapse:collapse; font-size:13px; }
+#sheetBody td,#sheetBody th { border:1px solid #bdc5c0; padding:5px 7px; text-align:left; }
+#sheetBody .auditScroll { max-height:none; }
+#sheetBody small { display:block; margin:8px 0; }
+#planDrawer .drawerHeader select { min-width:0; }
+#lotcard p { margin:7px 0; }
+@media print {
+  body > :not(#planDrawer), #planDrawer .drawerHeader button, #planDrawer select { display:none!important; }
+  #planDrawer { display:block; position:static; border:0; box-shadow:none; background:white; color:black; overflow:visible; }
+  #sheetBody { overflow:visible; background:white; padding:0; }
+  #sheetBody article { width:100%; padding:10px; }
+  #sheetCaption { color:#304139; }
+  #sheetBody canvas { max-height:52vh; object-fit:contain; }
+}
+body.dataOpen #lotcard { display:none!important; }
