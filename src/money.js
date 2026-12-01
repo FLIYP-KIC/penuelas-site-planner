@@ -5,7 +5,8 @@
   const page = document.getElementById('money');
   const el = id => document.getElementById(id);
   const safe = scheduleEscape;
-  const colors = {phase1:'#296eaf', phase2:'#9a591f', combined:'#18735c', delay:'#9f407c', costs:'#80713a'};
+  const colors = {phase1:'#296eaf', phase2:'#9a591f', combined:'#18735c', delay:'#9f407c', costs:'#80713a',
+    spending:'#c6d8cd', closings:'#326c89', permits:'#895719'};
   const fundingRows = scheduleCombinedMonths(SCHEDULE.phases.phase1.months, SCHEDULE.phases.phase2.months);
   const state = {view:'phase1', batch:'', delay:1, build:SCHEDULE.jv.chosen.build_months};
   const mapTitle = document.title;
@@ -95,7 +96,7 @@
     return series.map(line => '<span><i class="moneyDot" style="--series:'+line.color+'"></i>'+safe(line.label)+'</span>').join('');
   }
 
-  function drawChart(canvas, rows, series, selected, bars) {
+  function drawChart(canvas, rows, series, selected, timeline) {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return null;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -104,8 +105,8 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     ctx.scale(ratio, ratio);
-    const chart = {left:width < 450 ? 50 : 64, right:width-24, top:13, bottom:height-30};
-    const max = Math.max(1, ...rows.flatMap(row => row.values.filter(Number.isFinite)), ...(bars ?? []));
+    const chart = {left:width < 450 ? 55 : 70, right:width-24, top:13, bottom:height-(timeline?62:30)};
+    const max = Math.max(1, ...rows.flatMap(row => row.values.filter(Number.isFinite)), ...(timeline?.spending ?? []));
     const power = 10 ** Math.floor(Math.log10(max/4));
     const step = Math.ceil(max/4/power) * power;
     const ceiling = 4 * step;
@@ -125,10 +126,31 @@
     for (const index of new Set(Array.from({length:tickCount}, (_,i) => Math.round((rows.length-1)*i/(tickCount-1))))) {
       ctx.fillText(month(rows[index].month), Math.max(34,Math.min(width-35,x(index))), chart.bottom+20);
     }
-    if (bars) {
-      ctx.fillStyle = '#c6d8cd';
+    if (timeline) {
+      ctx.fillStyle = colors.spending;
       const barWidth = Math.min(18, (chart.right-chart.left)/rows.length*.7);
-      bars.forEach((n,i) => ctx.fillRect(x(i)-barWidth/2,y(n),barWidth,chart.bottom-y(n)));
+      timeline.spending.forEach((n,i) => ctx.fillRect(x(i)-barWidth/2,y(n),barWidth,chart.bottom-y(n)));
+      const closingsY = chart.bottom+35, permitsY = chart.bottom+51;
+      const maxClosings = Math.max(1,...timeline.closings);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#456257';
+      ctx.fillText(tr('Closings'),chart.left-6,closingsY+2);
+      ctx.fillText(tr('Permits'),chart.left-6,permitsY+2);
+      ctx.textAlign = 'center';
+      timeline.closings.forEach((count,i) => {
+        if (count > 0) {
+          ctx.fillStyle = colors.closings;
+          if (x(1)-x(0)>=16) ctx.fillText(numbers.format(count),x(i),closingsY+2);
+          else {
+            const mark = Math.max(2,count/maxClosings*8);
+            ctx.fillRect(x(i)-barWidth/2,closingsY-mark+2,barWidth,mark);
+          }
+        }
+        if (timeline.permits.has(rows[i].month)) {
+          ctx.fillStyle = colors.permits;
+          ctx.beginPath(); ctx.arc(x(i),permitsY-1,3,0,2*Math.PI); ctx.fill();
+        }
+      });
     }
     series.forEach((line,index) => {
       ctx.lineWidth = line.emphasis ? 3.3 : 2.2;
@@ -157,11 +179,12 @@
     return chart;
   }
 
-  function attachChart(target, key, description, rows, series, defaultMonth, bars) {
+  function attachChart(target, key, description, rows, series, defaultMonth, timeline) {
     const selectedMonth = chosenMonths.get(key) || defaultMonth;
     let index = Math.max(0, rows.findIndex(row => row.month === selectedMonth));
     target.innerHTML = '<figure class="moneyFigure"><figcaption class="moneyLegends">'+chartLegend(series)
-      +(bars ? chartLegend([{label:tr('Draws / spending'),color:'#c6d8cd'}]) : '')+'</figcaption>'
+      +(timeline ? chartLegend([{label:tr('Draws / spending'),color:colors.spending},
+        {label:tr('Closings'),color:colors.closings},{label:tr('Permit follow-up'),color:colors.permits}]) : '')+'</figcaption>'
       +'<canvas class="moneyCanvas" role="img" aria-label="'+safe(description)+'"></canvas>'
       +'<label>'+safe(tr('Inspect month'))+' <select>'+rows.map(r => '<option value="'+safe(r.month)+'">'+safe(month(r.month))+'</option>').join('')
       +'</select></label><div class="moneyValues" aria-live="polite"></div></figure>';
@@ -171,8 +194,12 @@
       select.value = rows[index].month;
       values.innerHTML = '<strong>'+safe(month(rows[index].month))+'</strong>'
         +series.map((line,i) => '<span><i class="moneyDot" style="--series:'+line.color+'"></i>'
-          +safe(line.label)+' <strong>'+safe(exact(rows[index].values[i]))+'</strong></span>').join('');
-      chart = drawChart(canvas,rows,series,index,bars);
+          +safe(line.label)+' <strong>'+safe(exact(rows[index].values[i]))+'</strong></span>').join('')
+        +(timeline ? '<span>'+safe(tr('Draws / spending'))+' <strong>'+safe(exact(timeline.spending[index]))
+          +'</strong></span><span>'+safe(tr('Closings'))+' <strong>'+safe(numbers.format(timeline.closings[index]))+'</strong></span>' : '');
+      const permits = timeline?.permits.get(rows[index].month);
+      if (permits) values.innerHTML += '<span class="moneyWarn">'+safe(tr('Permit follow-up'))+' · '+safe(permits.join(' · '))+'</span>';
+      chart = drawChart(canvas,rows,series,index,timeline);
     }
     function choose(next) {
       if (index === next || next < 0) return;
@@ -261,11 +288,15 @@
     return (now>base?'+':'−')+cash(Math.abs(now-base))+' '+tr('from baseline');
   }
 
+  function milestoneTitle(milestone) {
+    return (language==='es' ? spanish.milestones[milestone.id]?.title : null) || milestone.item;
+  }
+
   function milestonesHtml(series) {
     const items = scheduleMilestones(SCHEDULE,state.view);
     const milestones = items.map(m => {
       const translated = language==='es' ? spanish.milestones[m.id] : null;
-      const title = translated?.title || m.item;
+      const title = milestoneTitle(m);
       const needed = translated?.needed || m.needed_for;
       const prerequisite = translated?.prerequisite || m.prerequisite;
       const follows = translated?.follow || m.follow_ups;
@@ -355,8 +386,16 @@
       +'<p>'+safe(tr('Source'))+' · <span lang="en">'+safe(jv ? SCHEDULE.jv.cases.workbook.source : SCHEDULE.phases[state.view].workbook)+'</span></p></details>';
     if (jv) renderJVComparison();
     else chartBindings=chartBindings.filter(binding=>binding.key!=='jv');
+    const permits = new Map();
+    for (const milestone of scheduleMilestones(SCHEDULE,state.view)) {
+      const needed = series.planned[milestone.id] ?? milestone.planned_month;
+      if (!needed || !milestone.follow_up_needed) continue;
+      if (!permits.has(needed)) permits.set(needed,[]);
+      permits.get(needed).push(milestoneTitle(milestone));
+    }
+    const timeline = {spending:series.moved.map(r=>r.spent),closings:series.moved.map(r=>r.closings),permits};
     attachChart(root.querySelector(':scope > .moneyPlot'),'schedule-'+state.view,
-      tr(jv?'Developer funding by month':'Phase loan balances by month'),chartRows,definitions,current.peak.month,series.moved.map(r=>r.spent));
+      tr(jv?'Developer funding by month':'Phase loan balances by month'),chartRows,definitions,current.peak.month,timeline);
   }
 
   function renderJVComparison() {
