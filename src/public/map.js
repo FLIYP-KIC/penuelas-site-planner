@@ -23,6 +23,7 @@ const layers = [
   ['Streets & utilities','streets','Planned streets','#e2d3b7',true],
   ['Streets & utilities','sewer','Sanitary sewer','#f472b6',false],
   ['Streets & utilities','storm','Storm drainage','#38bdf8',false],
+  ['Streets & utilities','drainage','Drainage routes','#a9df77',false],
   ['Buildings & context','homes','Homes','#b7bec3',true],
   ['Buildings & context','phases','Phase labels','#abc6bc',false],
   ['Buildings & context','controls','Control markers','#ff9c50',false],
@@ -37,9 +38,19 @@ const networks = ['sewer', 'storm'].map(id => {
   const network = model[id], byId = new Map(network.nodes.map(p => [p.id, p.at]));
   return {id, nodes: network.nodes, paths: network.runs.map(r => [byId.get(r.start), byId.get(r.end)])};
 });
+const drainageColors = ['#73edca', '#fbbf65', '#cdb2ff'];
+const drainageRoutes = model.storm.nodes.filter(n => n.kind === 2)
+  .sort((a,b) => Number(b.id === model.storm.basinOutfall) - Number(a.id === model.storm.basinOutfall) || a.at[0] - b.at[0])
+  .map((outlet, index) => {
+    const nodes = new Map(model.storm.nodes.filter(n => n.outfall === outlet.id).map(n => [n.id, n.at]));
+    const paths = model.storm.runs.filter(r => nodes.has(r.start) && nodes.has(r.end))
+      .map(r => [nodes.get(r.start), nodes.get(r.end)]);
+    if (outlet.id === model.storm.basinOutfall) paths.push([...model.areas.basin, model.areas.basin[0]]);
+    return {id:outlet.id, at:outlet.at, paths, color:drainageColors[index]};
+  });
 const phaseLabels = [1,2].map(phase => {
   const lots = model.lots.filter(l => l.phase === phase);
-  return {title: 'Phase ' + phase, at: [0,1].map(axis => lots.reduce((sum,l) => sum+l.label[axis],0)/lots.length)};
+  return {phase, at: [0,1].map(axis => lots.reduce((sum,l) => sum+l.label[axis],0)/lots.length)};
 });
 function areaColour(lot) {
   return Math.abs(lot.area / lot.reference - 1) <= .01 ? '#50a966' : '#f5a646';
@@ -56,42 +67,59 @@ function elevationImage() {
     pixels.data[4*i+3]=255;
   });
   ctx.putImageData(pixels,0,0);
-  document.getElementById('elevKey').textContent='Low (blue) '+Math.round(t.base+min/10)+' m · High (rust) '+Math.round(t.base+max/10)+' m';
+
   return image;
 }
 const elevation = elevationImage();
 let selected = 0;
-for (const lot of model.lots) picker.add(new Option('Lot ' + lot.id, String(lot.id)));
+for (const lot of model.lots) picker.add(new Option('', String(lot.id)));
 
-function selectLot(id) {
-  selected = id;
-  picker.value = id ? String(id) : '';
-  const lot = model.lots.find(row => row.id === id);
-  const card = byId('lotcard');
-  card.style.display = lot ? 'block' : 'none';
+function lotFields(lot) {
+  return [
+    ['Plan reference',lot.reference,'m²'],['Recovered shape',lot.area,'m²'],
+    ['Design pad',lot.pad,'m'],['Existing ground',lot.existing,'m'],
+    ['Estimated cut',lot.cut,'m³'],['Estimated fill',lot.fill,'m³'],
+    ['Street frontage',lot.frontage,'m'],['Nearest lot boundary',lot.clearance,'m'],
+  ];
+}
+const lotById = new Map(model.lots.map(lot => [lot.id, lot]));
+function lotHeading(lot) {
+  const street = model.streetNames[lot.street];
+  return t('Lot') + ' ' + lot.id + (street ? ' / ' + street : '');
+}
+function renderLotCard() {
+  const lot = lotById.get(selected);
+  byId('lotcard').style.display = lot ? 'block' : 'none';
   detail.replaceChildren();
-  if (lot) {
-    if(matchMedia('(max-width: 550px)').matches && !document.body.classList.contains('panelClosed') && !byId('overview').hidden)byId('togglePanel').click();
-    const eyebrow = document.createElement('div'), heading = document.createElement('h3');
-    eyebrow.className='eyebrow';eyebrow.textContent='DRAWING-ALIGNED CANDIDATE · PHASE '+lot.phase;
-    heading.textContent='Lot '+lot.id+(model.streetNames[lot.street]?' / '+model.streetNames[lot.street]:'');
-    const stats=document.createElement('div');stats.className='lotStats';
-    const values=[
-      ['Plan reference',lot.reference,'m²'],['Recovered shape',lot.area,'m²'],
-      ['Design pad',lot.pad,'m'],['Existing ground',lot.existing,'m'],
-      ['Estimated cut',lot.cut,'m³'],['Estimated fill',lot.fill,'m³'],
-      ['Street frontage',lot.frontage,'m'],['Side clearance',lot.clearance,'m']
-    ];
-    for(const [label,value,unit] of values){
-      const cell=document.createElement('div'), number=document.createElement('strong');
-      number.textContent=value==null?'—':value.toLocaleString('en-US',{maximumFractionDigits:2})+' '+unit;
-      cell.append(label,number);stats.append(cell);
-    }
-    detail.append(eyebrow,heading,stats);
+  if (!lot) return;
+  const eyebrow = document.createElement('div'), heading = document.createElement('h3');
+  eyebrow.className='eyebrow';
+  eyebrow.textContent=t('DRAWING-ALIGNED CANDIDATE')+' · '+t('Phase')+' '+lot.phase;
+  heading.textContent=lotHeading(lot);
+  const stats=document.createElement('div');stats.className='lotStats';
+  for(const [label,value,unit] of lotFields(lot)){
+    const cell=document.createElement('div'), number=document.createElement('strong');
+    number.textContent=value==null?'—':fmt(value,2)+' '+unit;
+    cell.append(t(label),number);stats.append(cell);
   }
+  const note=document.createElement('p');note.className='noteText';
+  note.textContent=t('Proposed Kahlua placement. Boundaries, elevations and infrastructure require field verification.');
+  const actions=document.createElement('div');actions.className='lotActions';
+  const share=document.createElement('button'), print=document.createElement('button');
+  share.id='shareLot';share.textContent=t('Share this lot');share.onclick=shareCurrentLot;
+  print.id='printLot';print.textContent=t('Print lot summary');print.onclick=()=>printLotSummary(lot);
+  actions.append(share,print);
+  const feedback=document.createElement('div');feedback.id='shareStatus';feedback.setAttribute('role','status');
+  detail.append(eyebrow,heading,actions,feedback,stats,note);
+}
+function selectLot(id, {focus = false} = {}) {
+  selected = lotById.has(id) ? id : 0;
+  picker.value = selected ? String(selected) : '';
+  renderLotCard();
+  if (focus && selected) display.focusLot(lotById.get(selected));
   display.draw();
 }
-picker.addEventListener('change', () => selectLot(Number(picker.value)));
+picker.addEventListener('change', () => navigateLot(Number(picker.value), true));
 
 const terrain = model.terrain;
 let measuring=false, measurePoints=[];
@@ -112,7 +140,7 @@ function measureAt(x,z) {
   if(measurePoints.length===2)measurePoints=[];
   measurePoints.push([x,z]);
   const [a,b]=measurePoints;
-  byId('gesture').textContent=b?'Horizontal distance · '+Math.hypot(b[0]-a[0],b[1]-a[1]).toFixed(1)+' m · click to measure again':'Select the second point.';
+  byId('gesture').textContent=b?t('Horizontal distance')+' · '+fmt(Math.hypot(b[0]-a[0],b[1]-a[1]))+' m · '+t('click to measure again'):t('Select the second point.');
   display.draw();
 }
 
@@ -253,19 +281,51 @@ function webglView(renderer) {
     sprite.position.set(x,heightAt(x,z)+8,z); sprite.scale.set(width,width*40/128,1); sprite.renderOrder=5;
     group.add(sprite);
   }
-  for (const phase of phaseLabels) mapLabel(phase.title,phase.at,54,groups.phases);
-  const tiles = [];
-  // Same Kahlua roof, body, carport and posts as the main survey-aligned view.
-  // Each public envelope starts at the front-right corner and runs toward the rear.
-  const house = new THREE.Group();
-  function box(w,h,d,colour,x,y,z) {
-    const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:colour}));
-    mesh.position.set(x,y,z);house.add(mesh);
+  function updateLabels() {
+    for (const sprite of [...groups.phases.children]) {
+      sprite.material.map.dispose();sprite.material.dispose();groups.phases.remove(sprite);
+    }
+    for (const label of phaseLabels) mapLabel(t('Phase')+' '+label.phase,label.at,54,groups.phases);
   }
-  box(7.70,2.75,10.52,0xf3ede2,0,1.55,3.05);
-  box(8.14,.28,10.96,0x707578,0,3.06,3.05);
-  box(5.91,.22,6.50,0x8f9599,0,2.62,-5.26);
-  for(const x of [-2.65,2.65])for(const z of [-8.21,-2.31])box(.18,2.45,.18,0x595d60,x,1.40,z);
+  for (const [index, route] of drainageRoutes.entries()) {
+    ribbons(groups.drainage,route.paths,route.color,2.6,4);
+    const [x,z] = route.at;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(5,10,8), new THREE.MeshBasicMaterial({color:route.color}));
+    cap.position.set(x,heightAt(x,z)+5,z);
+    groups.drainage.add(cap);
+    mapLabel(String(index+1),route.at,21,groups.drainage);
+  }
+  const tiles = [];
+  // Each material is drawn once for the site. The saved yaw already includes lot 53's turn.
+  const homes = model.lots.filter(lot => lot.placement);
+  const exterior = Uint8Array.from(atob(byId('exterior').textContent.trim()),c=>c.charCodeAt(0));
+  const homeTransform = new THREE.Object3D();
+  new THREE.GLTFLoader().parse(exterior.buffer, '', gltf => {
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse(part => {
+      if (!part.isMesh) return;
+      const geometry = part.geometry.clone().applyMatrix4(part.matrixWorld);
+      const batch = new THREE.InstancedMesh(geometry, part.material, homes.length);
+      batch.frustumCulled = false;
+      homes.forEach((lot, index) => {
+        const [x,z,yaw] = lot.placement;
+        const ground = Math.max(heightAt(x,z), ...lot.home.map(point => heightAt(...point)));
+        homeTransform.position.set(x,ground+.35,z);
+        homeTransform.rotation.y=yaw;
+        homeTransform.updateMatrix();
+        batch.setMatrixAt(index,homeTransform.matrix);
+      });
+      batch.instanceMatrix.needsUpdate = true;
+      groups.homes.add(batch);
+    });
+    map.dataset.houseModel='ready';
+    draw();
+  }, () => {
+    // Retain the drawing-based footprint even if the GPU cannot load the exterior.
+    for (const lot of homes) line(groups.homes,lot.home,'#e9e5db',true,.6);
+    map.dataset.houseModel='outline';
+    draw();
+  });
   for (const lot of model.lots) {
     const ring = lot.ring.slice();
     if (ring.length > 1 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1]) ring.pop();
@@ -279,13 +339,7 @@ function webglView(renderer) {
     groups.lots.add(mesh);
     mapLabel(String(lot.id),lot.label,13,groups.numbers);
     line(groups.lots,ring,phaseEdge[lot.phase],true,1.8);
-    if (lot.home.length < 4) continue;
-    const corners = lot.home.slice(0,4);
-    const [x,z]=[0,1].map(axis=>corners.reduce((sum,p)=>sum+p[axis],0)/4);
-    const placed=house.clone();
-    placed.position.set(x,Math.max(heightAt(x,z),...corners.map(p=>heightAt(...p)))+3.2,z);
-    placed.rotation.y=Math.atan2(corners[1][0]-corners[0][0],corners[1][1]-corners[0][1]);
-    groups.homes.add(placed);
+
   }
 
   const camera = new THREE.PerspectiveCamera(55,1,1,8000);
@@ -302,15 +356,31 @@ function webglView(renderer) {
   pan.maxZoom = 18;
   pan.mouseButtons.LEFT = THREE.MOUSE.PAN;
   pan.touches.ONE = THREE.TOUCH.PAN;
-  let mode='aerial', spinning=false, animation=0;
+  let mode='aerial', framing=null, spinning=false, animation=0;
   function render() {
-    scene.scale.y=Number(byId('ex').value);
-    renderer.render(scene,mode==='plan'?plan:camera);
-    scaleKey((plan.top-plan.bottom)/(plan.zoom*map.clientHeight),mode==='plan');
+    const exaggeration=Number(byId('ex').value);
+    scene.scale.y=exaggeration;
+    // Keep the house one metre per model unit while following the exaggerated terrain.
+    groups.homes.scale.y=1/exaggeration;
+    for (const batch of groups.homes.children) {
+      if (!batch.isInstancedMesh || batch.userData.exaggeration===exaggeration) continue;
+      const matrix=new THREE.Matrix4();
+      homes.forEach((lot,index)=>{
+        batch.getMatrixAt(index,matrix);
+        const [x,z]=lot.placement;
+        matrix.elements[13]=Math.max(heightAt(x,z),...lot.home.map(point=>heightAt(...point)))*exaggeration+.35;
+        batch.setMatrixAt(index,matrix);
+      });
+      batch.instanceMatrix.needsUpdate=true;
+      batch.userData.exaggeration=exaggeration;
+    }
+    renderer.render(scene,(mode==='plan'||mode==='region')?plan:camera);
+    scaleKey((plan.top-plan.bottom)/(plan.zoom*map.clientHeight),mode==='plan'||mode==='region');
   }
   function draw() {
     for(const [id,group] of Object.entries(groups)) group.visible=visible[id];
     if(visible.audit) groups.lots.visible=true;
+    if(visible.drainage) groups.storm.visible=false;
     const base=basemap();
     if(base==='overlay'){overlayImage();overlayMap.needsUpdate=true;}
     surface.material=base==='overlay'?overlayMaterial:base==='elevation'?elevationMaterial:
@@ -318,7 +388,7 @@ function webglView(renderer) {
     for(const mesh of tiles){
       const lot=mesh.userData.lot;
       mesh.material.color.set(lot.id===selected?highlight:visible.audit?areaColour(lot):phaseFill[lot.phase]);
-      mesh.material.opacity=(lot.id===selected || visible.audit) ? .65 : .14;
+      mesh.material.opacity=lot.id===selected?(mode==='lot'?.24:.48):visible.audit?.65:.14;
       mesh.visible=visible.lots||visible.audit;
     }
     for(const object of [...measurement.children]){
@@ -342,7 +412,19 @@ function webglView(renderer) {
     if(mode==='entrance'){camera.position.set(240,Math.max(40,heightAt(240,760)*scene.scale.y+6),760);orbit.target.set(60,45,-260);}
     if(mode==='street'){camera.position.set(216.7,heightAt(216.7,-33.8)*scene.scale.y+4,-33.8);orbit.target.set(190.7,heightAt(190.7,-443.8)*scene.scale.y+7,-443.8);}
     orbit.update();
-    const half=Math.max((bounds.maxZ-bounds.minZ)/2,(bounds.maxX-bounds.minX)/(2*aspect))*1.06;
+    if (mode==='lot' && framing) {
+      const [x,z,yaw]=framing.placement;
+      const scale=Number(byId('ex').value);
+      const y=Math.max(heightAt(x,z),...framing.home.map(point=>heightAt(...point)))*scale;
+      const distance=aspect<.75?47:34;
+      orbit.target.set(x,y+1.8,z);
+      camera.position.set(x-Math.sin(yaw)*distance,y+distance*.43,z-Math.cos(yaw)*distance);
+      orbit.update();
+    }
+    const region=mode==='region'&&framing ? framing : bounds;
+    target.set((region.minX+region.maxX)/2,0,(region.minZ+region.maxZ)/2);
+    const half=Math.max((region.maxZ-region.minZ)/2,(region.maxX-region.minX)/(2*aspect))*1.06;
+    if (mode==='region' && aspect<.75) target.z+=half*.29;
     aimPlanCamera(plan,target,half,aspect);pan.target.copy(target);pan.update();
     render();
   }
@@ -354,20 +436,21 @@ function webglView(renderer) {
     spinning=false;orbit.autoRotate=false;cancelAnimationFrame(animation);
     document.querySelector('[data-v="orbit"]').setAttribute('aria-pressed','false');
   }
-  function change(next) {
-    stopSpin();mode=next;pan.enabled=mode==='plan';orbit.enabled=!pan.enabled;
+  function change(next, region=null) {
+    stopSpin();mode=next;framing=region;
+    pan.enabled=mode==='plan'||mode==='region';orbit.enabled=!pan.enabled;
     byId('planCamera').setAttribute('aria-pressed',String(pan.enabled));
-    byId('gesture').textContent='Drawing-aligned review · click a lot to inspect its recovered shape.';
+    byId('gesture').textContent=t('Drawing-aligned review · click a lot to inspect its recovered shape.');
     fit();
   }
-  byId('planCamera').onclick=()=>change(mode==='plan'?'aerial':'plan');
+  byId('planCamera').onclick=()=>change(pan.enabled?'aerial':'plan');
   for(const button of document.querySelectorAll('[data-v]')){
     const next=button.dataset.v;
     if(next==='utilities')continue;
     button.onclick=()=>{
       if(next!=='orbit'){change(next);return;}
       if(spinning){stopSpin();return;}
-      if(mode==='plan')change('aerial');
+      if(pan.enabled)change('aerial');
       spinning=true;orbit.autoRotate=true;orbit.autoRotateSpeed=.7;
       button.setAttribute('aria-pressed','true');spin();
     };
@@ -383,21 +466,21 @@ function webglView(renderer) {
     const box=canvas.getBoundingClientRect();
     const mouse=new THREE.Vector2(2*(event.clientX-box.left)/box.width-1,1-2*(event.clientY-box.top)/box.height);
     const ray=new THREE.Raycaster();
-    ray.setFromCamera(mouse,mode==='plan'?plan:camera);
+    ray.setFromCamera(mouse,(mode==='plan'||mode==='region')?plan:camera);
     if(measuring){
       const groundHit=ray.intersectObject(surface)[0];
       if(groundHit)measureAt(groundHit.point.x,groundHit.point.z);
       return;
     }
     const hit=(visible.lots || visible.audit) && ray.intersectObjects(tiles)[0];
-    if(hit) selectLot(hit.object.userData.lot.id);
+    if(hit) navigateLot(hit.object.userData.lot.id);
   });
   function loadPhoto() { photo.needsUpdate = true; draw(); }
   if (ortho.complete && ortho.naturalWidth) loadPhoto();
   else ortho.addEventListener('load',loadPhoto,{once:true});
-  draw();
+  updateLabels();draw();
   change('aerial');
-  return {draw,fit};
+  return {draw,fit,updateLabels,focusLot:lot=>change('lot',lot),focusRegion:region=>change('region',region),overview:()=>change('aerial')};
 }
 
 function flatView() {
@@ -409,11 +492,13 @@ function flatView() {
   for(const b of document.querySelectorAll('[data-v]:not([data-v="utilities"]), #ex')) b.disabled=true;
   byId('ex').value=1;byId('exv').textContent='1';
   byId('planCamera').setAttribute('aria-pressed','true');byId('planCamera').disabled=true;
-  byId('gesture').textContent='North-up plan · select a lot to inspect.';
-  let mpp=1;
+  byId('gesture').textContent=t('North-up plan · select a lot to inspect.');
+  let mpp=1, region=bounds, centre=[0,0];
   function draw() {
     const w=canvas.width=map.clientWidth,h=canvas.height=map.clientHeight;
-    mpp=1.06*Math.max((bounds.maxX-bounds.minX)/w,(bounds.maxZ-bounds.minZ)/h);
+    centre=[(region.maxX+region.minX)/2,(region.maxZ+region.minZ)/2];
+    mpp=1.06*Math.max((region.maxX-region.minX)/w,(region.maxZ-region.minZ)/h);
+    if (region!==bounds && w/h<.75) centre[1]+=mpp*h*.145;
     function path(ring,close) {
       const p=new Path2D();
       ring.forEach(([x,z],i)=>p[i?'lineTo':'moveTo']((x-centre[0])/mpp+w/2,(z-centre[1])/mpp+h/2));
@@ -442,12 +527,21 @@ function flatView() {
     strokes('streets',model.streets,false,4);
     for(const [id,ring] of Object.entries(model.areas)) strokes(id,[ring],true,3);
     for(const network of networks) {
-      if (!visible[network.id]) continue;
+      if (!visible[network.id] || (network.id==='storm' && visible.drainage)) continue;
       strokes(network.id,network.paths,false,2.8);
       ctx.fillStyle=colours[network.id];
       for (const node of network.nodes) {
         const [x,z]=node.at;
         ctx.beginPath();ctx.arc((x-centre[0])/mpp+w/2,(z-centre[1])/mpp+h/2,Math.max(2,(node.kind===2?4.4:2.6)/mpp),0,Math.PI*2);ctx.fill();
+      }
+    }
+    if (visible.drainage) {
+      for (const [index,route] of drainageRoutes.entries()) {
+        ctx.strokeStyle=route.color;ctx.lineWidth=3;
+        for (const line of route.paths) ctx.stroke(path(line,false));
+        const [x,z]=route.at, px=(x-centre[0])/mpp+w/2, py=(z-centre[1])/mpp+h/2;
+        ctx.beginPath();ctx.arc(px,py,8,0,Math.PI*2);ctx.fillStyle=route.color;ctx.fill();
+        ctx.fillStyle='#102027';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(index+1,px,py+4);
       }
     }
     if (visible.controls) {
@@ -459,7 +553,8 @@ function flatView() {
     }
     if (visible.phases) {
       ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='white';ctx.lineWidth=4;ctx.strokeStyle='#203c35';
-      for(const {title,at:[x,z]} of phaseLabels) {
+      for(const {phase,at:[x,z]} of phaseLabels) {
+        const title=t('Phase')+' '+phase;
         const px=(x-centre[0])/mpp+w/2,py=(z-centre[1])/mpp+h/2;
         ctx.strokeText(title,px,py);ctx.fillText(title,px,py);
       }
@@ -480,16 +575,17 @@ function flatView() {
   canvas.onclick=event=>{
     const box=canvas.getBoundingClientRect();
     if(measuring){measureAt((event.clientX-box.left-box.width/2)*mpp+centre[0],(event.clientY-box.top-box.height/2)*mpp+centre[1]);return;}
-    for(const [id,p] of paths)if(ctx.isPointInPath(p,event.clientX-box.left,event.clientY-box.top)){selectLot(id);break;}
+    for(const [id,p] of paths)if(ctx.isPointInPath(p,event.clientX-box.left,event.clientY-box.top)){navigateLot(id);break;}
   };
   ortho.addEventListener('load',draw,{once:true});
   draw();
-  return {draw,fit:draw};
+  function frame(next){region=next;draw();}
+  return {draw,fit:draw,updateLabels:draw,focusLot:lot=>frame(regionFor(lot.ring,18)),focusRegion:frame,overview:()=>frame(bounds)};
 }
 
 let renderer;
 try { renderer=new THREE.WebGLRenderer({antialias:true}); } catch { /* Use the north-up canvas plan. */ }
 const display=renderer?webglView(renderer):flatView();
-byId('closeLot').onclick=()=>selectLot(0);
+byId('closeLot').onclick=()=>navigateLot(0);
 new ResizeObserver(()=>document.documentElement.style.setProperty('--lotcard-height',byId('lotcard').offsetHeight+'px')).observe(byId('lotcard'));
 new ResizeObserver(display.fit).observe(map);

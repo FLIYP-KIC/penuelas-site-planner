@@ -10,6 +10,8 @@
  <button data-v="street">Street level</button>
  <button data-v="utilities" aria-pressed="false">Elevation</button>
  <button data-v="orbit" aria-pressed="false">Orbit</button>
+ <button id="openTour" aria-controls="tourCard" aria-expanded="false">Tour</button>
+ <button id="language" lang="es" aria-label="Cambiar a español">Español</button>
 </div>
 <section id="panel" aria-label="Site information">
 <h1>Urb. Sagrado Corazón II — Peñuelas</h1>
@@ -24,7 +26,7 @@
 <label id="alignedPlanControls" hidden>Plan opacity <input id="alignedPlanOpacity" type="range" min="15" max="100" value="85"></label>
 <button class="alt" id="hme" aria-pressed="true">Homes</button><button class="alt" id="msr" aria-pressed="false">Measure two points</button>
 <button class="alt" id="shot">Screenshot PNG</button><button class="alt" id="sum">Summary / PDF</button></div>
-<p id="overviewLayerStatus" class="noteText">178 concept home placements · Phase 1 has 27 homes and Phase 2 has 151. Pads and cut/fill follow the design grades. Phase 2 drains through two outfalls outside the retention basin.</p>
+<p id="overviewLayerStatus" class="noteText">178 proposed Kahlua homes · 27 in Phase 1 and 151 in Phase 2. Phase 2 drains through two outfalls outside the retention basin.</p>
 <label id="exBox">Vertical exaggeration: <span id="exv">1</span>× <input id="ex" type="range" min="1" max="3" step=".25" value="1"></label>
 <details><summary>Markers &amp; registration check</summary><p>Seven survey corners align the drawings and 49 more check the fit. Seven southern corners could not be located on sheet 3.</p><button data-sheet="survey">View survey controls</button></details>
 <p class="noteText">2018 aerial photography · USDA / USGS The National Map. Terrain · USGS 3DEP.</p></div>
@@ -34,10 +36,19 @@
 <div id="layerControls"><div class="previewSwitch">Survey-aligned preview</div><details class="layerAbout"><summary>About this view</summary><p class="noteText">The 178 lots, roads and utilities are aligned to the drawings. Homes are proposed placements.</p></details>
 <div id="layerChoices"></div><p id="elevKey" class="noteText" hidden></p></div></section>
 <section id="lotcard" aria-live="polite" aria-label="Lot details"><button class="x" id="closeLot" aria-label="Close lot card">×</button><div id="detail"></div></section>
+<section id="tourCard" aria-labelledby="tourTitle" hidden>
+ <div class="tourHeading"><div><p id="tourProgress" class="eyebrow"></p><h2 id="tourTitle"></h2></div><button id="closeTour" aria-label="Close tour">×</button></div>
+ <p id="tourDescription"></p>
+ <nav id="tourStops" aria-label="Tour stops"></nav>
+ <button id="tourDrainage" aria-pressed="false">Show drainage routes</button>
+ <p id="tourDrainageNote" hidden>Sheet 12 shows the Phase 1 route to the basin and two Phase 2 outfalls. Routes follow the drawings. Field conditions require verification.</p>
+</section>
+<p id="linkNotice" role="status" hidden></p>
 <div id="readout" role="status"><span id="gesture"></span></div>
 <div id="planKey" hidden role="img" aria-label="North arrow and scale bar"><svg viewBox="0 0 20 34" aria-hidden="true"><text x="10" y="10" text-anchor="middle">N</text><path d="M10 13 L17 33 L10 27 L3 33 Z"/></svg><div class="scaleBlock"><span id="planScaleLabel"></span><span id="planScaleBar"><i></i><i></i></span></div></div>
 <section id="planDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden><header class="drawerHeader"><h2 id="sheetName"></h2><select id="sheetSelect" aria-label="Public plan sheet"></select><button id="closeSheet">Back to map</button></header><p id="sheetCaption"></p><div class="sheetScroll" id="sheetBody"></div></section>
 <img id="ortho" alt="" hidden src="data:image/jpeg;base64,@@ORTHO@@">
+<script id="exterior" type="application/octet-stream">@@EXTERIOR@@</script>
 <script id="geometry" type="application/json">@@MODEL@@</script>
-<script>@@THREE@@</script><script>@@ORBIT@@</script><script>@@PLAN@@</script><script>@@INTERACTION@@</script><script>@@SHEETS@@</script><script>@@VIEW@@</script><script>@@PANELS@@</script>
+<script>@@THREE@@</script><script>@@ORBIT@@</script><script>@@GLTF@@</script><script>@@LANGUAGE@@</script><script>@@PLAN@@</script><script>@@INTERACTION@@</script><script>@@SHEETS@@</script><script>@@VIEW@@</script><script>@@PANELS@@</script><script>@@TOUR@@</script>
 </body></html>

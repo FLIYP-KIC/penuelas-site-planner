@@ -25,3 +25,84 @@
   #sheetBody canvas { max-height:52vh; object-fit:contain; }
 }
 body.dataOpen #lotcard { display:none!important; }
+
+#tabs #language, #tabs #openTour {
+  color:#f2fbf7;
+  background:#285a4e;
+}
+#tabs #openTour[aria-expanded="true"] { background:#457665; }
+#tourCard, #linkNotice {
+  position:absolute;
+  z-index:7;
+  box-sizing:border-box;
+  background:#10231ff5;
+  border:1px solid #59766a;
+  color:#eef7f3;
+  box-shadow:0 8px 32px #0005;
+  border-radius:12px;
+}
+#tourCard {
+  bottom:52px;
+  left:16px;
+  width:min(390px,calc(100% - 32px));
+  max-height:calc(100dvh - 154px);
+  overflow:auto;
+  padding:14px;
+}
+.tourHeading, #tourStops, .lotActions { display:flex; gap:6px; }
+.tourHeading { justify-content:space-between; align-items:flex-start; }
+.tourHeading h2 { font-size:19px; margin:3px 0 0; }
+#tourProgress { margin:0; }
+#tourCard p:not(.eyebrow) { font-size:.875rem; margin:8px 0; line-height:1.4; }
+#tourStops { flex-wrap:wrap; margin:10px 0; }
+#tourStops button, #tourDrainage, .lotActions button { padding:6px 9px; }
+#tourStops [aria-current="step"] { background:#467b66; outline:1px solid #b8e7cc; }
+#closeTour { background:transparent; min-width:32px; font-size:20px; }
+#linkNotice {
+  top:96px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:8px 12px;
+  max-width:min(480px,calc(100% - 24px));
+  width:max-content;
+  text-align:center;
+}
+.drainageLegend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  padding:0;
+  margin:8px 0 0;
+  list-style:none;
+  font-size:.8125rem;
+}
+.drainageLegend li { display:flex; align-items:center; gap:5px; }
+.routeMark {
+  display:inline-grid;
+  place-items:center;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  color:#15221b;
+  font-weight:700;
+}
+.lotActions { flex-wrap:wrap; margin:7px 0; }
+#shareStatus:not(:empty) { margin-top:6px; }
+#shareStatus input { box-sizing:border-box; width:100%; margin-top:4px; }
+.lotPrintFacts { display:grid; grid-template-columns:1fr auto; gap:4px 16px; }
+.lotPrintFacts dd { text-align:right; margin:0; }
+#planDrawer article:has(.lotPrintFacts) canvas { max-height:42vh; object-fit:contain; }
+@media(max-width:550px) {
+  #tourCard { left:10px; bottom:42px; width:calc(100% - 20px); }
+  #linkNotice { top:calc(var(--public-toolbar-bottom,122px) + 42px); }
+  #panel, #layers { top:calc(var(--public-toolbar-bottom,106px) + 8px); }
+  #lotcard { max-height:35dvh; }
+}
+@media print {
+  @page { margin:12mm; }
+  html, body { color-scheme:light; background:#fff!important; color:#111; margin:0; }
+  #planDrawer, #sheetBody article { border-radius:0; }
+  #planDrawer .drawerHeader { position:static; }
+  #planDrawer article:has(.lotPrintFacts) canvas { max-height:105mm; }
+  #planDrawer article:has(.lotPrintFacts) { break-inside:avoid; }
+}

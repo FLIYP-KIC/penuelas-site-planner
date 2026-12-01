@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'work' / 'public-site'
 DEM = 'assets/embedded/052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029.bin'
+EXTERIOR = 'models/kahlua/kahlua.glb'
 
 
 def read_data(name):
@@ -19,6 +20,50 @@ def engineering_data(name):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+def public_exterior():
+    """Ship the exterior mesh and materials without authoring metadata or other resources."""
+    raw = (ROOT / EXTERIOR).read_bytes()
+    magic, version, total, length, kind = struct.unpack_from('<4sIII4s', raw)
+    if (magic, version, total, kind) != (b'glTF', 2, len(raw), b'JSON'):
+        raise ValueError('Expected one GLB 2.0 exterior')
+    source = json.loads(raw[20:20 + length])
+    data = raw[20 + length:]
+    binary_length, binary_kind = struct.unpack_from('<I4s', data)
+    if binary_kind != b'BIN\0' or binary_length != len(data) - 8:
+        raise ValueError('Expected one embedded GLB buffer')
+    if set(source) != {'asset', 'scene', 'scenes', 'nodes', 'materials', 'meshes',
+                       'accessors', 'bufferViews', 'buffers'} or len(source['buffers']) != 1:
+        raise ValueError('Review unexpected Kahlua exterior content before exporting')
+    if len(source['nodes']) != 7 or any(set(node) - {'mesh', 'name', 'extras'} for node in source['nodes']):
+        raise ValueError('Expected seven untransformed exterior groups')
+    if set(source['buffers'][0]) != {'byteLength'}:
+        raise ValueError('Expected a local binary buffer')
+
+    def fields(rows, *allowed):
+        return [{key: row[key] for key in allowed if key in row} for row in rows]
+
+    model = {
+        'asset': {'version': '2.0'},
+        'scene': source['scene'],
+        'scenes': fields(source['scenes'], 'nodes'),
+        'nodes': fields(source['nodes'], 'mesh'),
+        'buffers': source['buffers'],
+        'bufferViews': fields(source['bufferViews'], 'buffer', 'byteOffset', 'byteLength', 'byteStride', 'target'),
+        'accessors': fields(source['accessors'], 'bufferView', 'componentType', 'count', 'type', 'min', 'max', 'byteOffset'),
+        'meshes': [{'primitives': [
+            {'attributes': {'POSITION': p['attributes']['POSITION'], 'NORMAL': p['attributes']['NORMAL']},
+             'indices': p['indices'], 'material': p['material']}
+            for p in mesh['primitives']]} for mesh in source['meshes']],
+        'materials': [
+            {'doubleSided': m['doubleSided'], 'pbrMetallicRoughness': {
+                key: m['pbrMetallicRoughness'][key] for key in ('baseColorFactor', 'metallicFactor', 'roughnessFactor')
+            }} for m in source['materials']],
+    }
+    chunk = json.dumps(model, separators=(',', ':'), allow_nan=False).encode()
+    chunk += b' ' * (-len(chunk) % 4)
+    return struct.pack('<4sIII4s', b'glTF', 2, 20 + len(chunk) + len(data), len(chunk), b'JSON') + chunk + data
+
+
 def public_network(source, point_key, xz):
     nodes = []
     for p in source[point_key]:
@@ -26,6 +71,7 @@ def public_network(source, point_key, xz):
                  'top': p.get('top'), 'invert': p.get('invert')}
         if point_key == 'structures':
             point['kind'] = {'inlet': 0, 'junction box': 1, 'headwall': 2}[p['kind']]
+            point['outfall'] = int(p['outfall'])
         nodes.append(point)
     runs = []
     for r in source['runs']:
@@ -36,7 +82,10 @@ def public_network(source, point_key, xz):
         else:
             run['slope'] = r.get('slope')
         runs.append(run)
-    return {'nodes': nodes, 'runs': runs}
+    network = {'nodes': nodes, 'runs': runs}
+    if point_key == 'structures':
+        network['basinOutfall'] = next(int(p['id']) for p in source[point_key] if p.get('receives') == 'retention basin')
+    return network
 
 
 def public_model(plan, homes, boundary, meta, raw_dem, earth, sewer, storm, water):
@@ -77,12 +126,16 @@ def public_model(plan, homes, boundary, meta, raw_dem, earth, sewer, storm, wate
         h = placements.get(lot_id)
         row['street'] = street_names.index(h['street']) if h and h['street'] in street_names else None
         row['frontage'] = h.get('frontage_m') if h else None
-        row['clearance'] = h.get('side_clearance_m') if h else None
+        row['clearance'] = h.get('outline_clearance_m') if h else None
+        row['placement'] = [h['x'], h['z'], h['angle']] if h else None
     area_keys = {'Park': 'park', 'Play area': 'play', 'Retention basin': 'basin'}
     areas = {area_keys[f['name']]: [xz(*p) for p in f['coordinates']]
              for f in plan['features'] if f['kind'] == 'area'}
+    avenue = next(f['coordinates'] for f in plan['features'] if f['name'] == 'Avenida Valdivieso')
+    # The south endpoint of the traced avenue is the approach from PR-132.
+    entrance = xz(*min(avenue, key=lambda point: point[0]))
     return {'terrain': {'width': width, 'depth': depth, 'cols': nx, 'rows': nz, 'heightDm': height_dm},
-            'areas': areas, 'streetNames': street_names,
+            'areas': areas, 'streetNames': street_names, 'entrance': entrance,
             'sewer': public_network(sewer, 'manholes', xz), 'storm': public_network(storm, 'structures', xz),
             'water': {'main': water['phase2']['main_m'], 'diameter': water['main_diameter_in'],
                       'hydrants': water['phase2']['hydrant_count'], 'shared': water['shared_feed']['main_m']},
@@ -93,7 +146,7 @@ def public_model(plan, homes, boundary, meta, raw_dem, earth, sewer, storm, wate
 
 def build():
     view = ROOT / 'src' / 'public'
-    model = public_model(read_data('registered_candidates.json'), read_data('aligned_homes.json'),
+    model = public_model(read_data('registered_candidates.json'), read_data('kahlua_homes.json'),
                          read_data('bnd.json'), read_data('meta.json'), (ROOT / DEM).read_bytes(),
                          read_data('aligned_earthwork.json'), engineering_data('sewer'),
                          engineering_data('storm'), engineering_data('water'))
@@ -110,11 +163,15 @@ def build():
     parts = {'SHARED_STYLES': (ROOT / 'src/styles.css').read_text(encoding='utf-8'),
              'INTERACTION': (ROOT / 'src/interaction.js').read_text(encoding='utf-8'),
              'SHEETS': (view / 'sheets.js').read_text(encoding='utf-8'),
+             'LANGUAGE': (view / 'language.js').read_text(encoding='utf-8'),
+             'TOUR': (view / 'tour.js').read_text(encoding='utf-8'),
              'STYLES': (view / 'map.css').read_text(encoding='utf-8'),
              'MODEL': json.dumps(model, allow_nan=False, separators=(',', ':')).replace('<', '\\u003c'),
              'ORTHO': base64.b64encode((ROOT / 'assets/public/penuelas-ortho.jpg').read_bytes()).decode('ascii'),
              'PANELS': (view / 'panels.js').read_text(encoding='utf-8'),
              'THREE': (ROOT / 'vendor/three.min.js').read_text(encoding='utf-8'),
+             'GLTF': (ROOT / 'vendor/GLTFLoader.js').read_text(encoding='utf-8'),
+             'EXTERIOR': base64.b64encode(public_exterior()).decode('ascii'),
              'ORBIT': (ROOT / 'vendor/orbit-controls.js').read_text(encoding='utf-8'),
              'PLAN': (ROOT / 'src/plan-view.js').read_text(encoding='utf-8'),
              'VIEW': (view / 'map.js').read_text(encoding='utf-8')}

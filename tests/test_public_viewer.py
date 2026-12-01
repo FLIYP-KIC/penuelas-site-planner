@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import re
+import struct
 import sys
 import unittest
 from collections import Counter
@@ -21,6 +22,8 @@ class PublicDocument(HTMLParser):
         self.ids = set()
         self.cameras = []
         self.in_model = False
+        self.in_exterior = False
+        self.exterior = None
         self.model = None
 
     def handle_starttag(self, tag, attrs):
@@ -31,14 +34,18 @@ class PublicDocument(HTMLParser):
             self.cameras.append(attrs['data-v'])
         self.resources.extend(attrs[key] for key in ('src', 'href', 'action') if key in attrs)
         self.in_model = tag == 'script' and attrs.get('id') == 'geometry'
+        self.in_exterior = tag == 'script' and attrs.get('id') == 'exterior'
 
     def handle_data(self, data):
         if self.in_model:
             self.model = json.loads(data)
+        if self.in_exterior:
+            self.exterior = base64.b64decode(data, validate=True)
 
     def handle_endtag(self, tag):
         if tag == 'script':
             self.in_model = False
+            self.in_exterior = False
 
 
 class PublicViewerTests(unittest.TestCase):
@@ -57,7 +64,9 @@ class PublicViewerTests(unittest.TestCase):
         for text in ('source-docs', 'data:application/pdf', 'home-economics.json', 'permit-register',
                      'Cash_Flow_Projection', 'loanPanelHtml', 'siteEstimateMoneyHtml', 'tips_build_estimate',
                      'workbook_site_budget', 'profit_shown', 'loan_peak', 'anita6483@', 'mortgage', 'loan workbook', 'per-home profit', 'sale_price',
-                     'phase_profit', 'source_pdf', 'data:application/', 'jerryfoley@', 'brentfoley@'):
+                     'phase_profit', 'source_pdf', 'monthly-schedule', 'scheduleRoll', 'adopted_balance',
+                     'both_loans', 'jv-proposal', 'bid-sheet', 'bid-prices', 'bid-form', 'bid-plan',
+                     'interior-cutaway', 'floor-plan.png', 'kahlua.blend', 'data:application/', 'jerryfoley@', 'brentfoley@'):
             self.assertNotIn(text.casefold(), self.html.casefold(), text)
         self.assertNotRegex(self.html, r'@@[A-Z_]+@@')
 
@@ -75,11 +84,11 @@ class PublicViewerTests(unittest.TestCase):
 
     def test_only_public_geometry_fields_are_serialized(self):
         model = self.doc.model
-        self.assertEqual(set(model), {'boundary','terrain','lots','streets','streetNames','areas','sewer','storm','water','controls'})
+        self.assertEqual(set(model), {'boundary','terrain','lots','streets','streetNames','areas','sewer','storm','water','controls','entrance'})
         self.assertEqual(set(model['terrain']), {'width', 'depth', 'cols', 'rows', 'heightDm', 'base'})
         for lot in model['lots']:
             self.assertEqual(set(lot), {'id','phase','area','ring','home','reference','label','pad','existing',
-                                        'cut','fill','street','frontage','clearance'})
+                                        'cut','fill','street','frontage','clearance','placement'})
             self.assertGreater(lot['area'], 0)
             self.assertGreaterEqual(len(lot['ring']), 3)
             self.assertGreaterEqual(len(lot['home']), 4)
@@ -93,13 +102,13 @@ class PublicViewerTests(unittest.TestCase):
         self.assertEqual(set(model['water']), {'main','diameter','hydrants','shared'})
         for name, points, runs in [('storm',25,22),('sewer',48,48)]:
             network = model[name]
-            self.assertEqual(set(network), {'nodes','runs'})
+            self.assertEqual(set(network), {'nodes','runs'} | ({'basinOutfall'} if name == 'storm' else set()))
             self.assertEqual(len(network['runs']), runs)
             ids = {p['id'] for p in network['nodes']}
             self.assertEqual(len(ids), points)
             for p in network['nodes']:
                 keys = {'id','at','top','invert'}
-                self.assertEqual(set(p), keys | ({'kind'} if name == 'storm' else set()))
+                self.assertEqual(set(p), keys | ({'kind','outfall'} if name == 'storm' else set()))
             for r in network['runs']:
                 self.assertIn(r['start'], ids)
                 self.assertIn(r['end'], ids)
@@ -108,6 +117,36 @@ class PublicViewerTests(unittest.TestCase):
         numeric = {k:v for k,v in model.items() if k != 'streetNames'}
         payload = re.sub(r'"[A-Za-z]+":', '', json.dumps(numeric, separators=(',', ':')))
         self.assertNotIn('"', payload)
+
+    def test_exterior_keeps_only_the_reviewed_geometry_and_materials(self):
+        def chunks(raw):
+            magic, version, total, size, tag = struct.unpack_from('<4sIII4s', raw)
+            self.assertEqual((magic, version, total, tag), (b'glTF', 2, len(raw), b'JSON'))
+            return json.loads(raw[20:20+size]), raw[20+size:]
+        exterior, binary = chunks(self.doc.exterior)
+        original, original_binary = chunks((ROOT / build_public.EXTERIOR).read_bytes())
+        self.assertEqual(binary, original_binary)
+        self.assertEqual(exterior['asset'], {'version': '2.0'})
+        self.assertEqual(exterior['nodes'], [{'mesh': i} for i in range(7)])
+        self.assertEqual(exterior['buffers'], [{'byteLength': len(binary) - 8}])
+        self.assertEqual(len(exterior['meshes']), 7)
+        stripped = json.dumps(exterior)
+        for key in ('extras', 'name', 'uri', 'images', 'textures', 'extensions', 'generator'):
+            self.assertNotIn('"' + key + '"', stripped)
+
+    def test_placements_match_current_kahlua_and_drainage_groups_match_sheet_12(self):
+        source = {h['lot']: h for h in build_public.read_data('kahlua_homes.json')['homes']}
+        for lot in self.doc.model['lots']:
+            expected = source[lot['id']]
+            self.assertEqual(lot['placement'], [expected['x'], expected['z'], expected['angle']])
+            self.assertEqual(lot['home'], [[round(x, 2), round(z, 2)] for x,z in expected['envelope']])
+            self.assertEqual(lot['clearance'], expected['outline_clearance_m'])
+        storm = self.doc.model['storm']
+        self.assertEqual(storm['basinOutfall'], 22)
+        nodes = {n['id']: n for n in storm['nodes']}
+        self.assertEqual(sorted(n['id'] for n in nodes.values() if n['kind'] == 2), [22, 23, 24])
+        for run in storm['runs']:
+            self.assertEqual(nodes[run['start']]['outfall'], nodes[run['end']]['outfall'])
 
     def test_all_registered_lots_and_phases_survive_the_public_build(self):
         lots = self.doc.model['lots']

@@ -16,3 +16,15 @@ The layout comes from sheet 3 registered to the 2013 survey, sewer from sheet 17
 4. Publish the verified public package to its own site. Check public access there and verify the private site still uses its email list. Keep both published addresses stable when releasing updates. Use the normal feature-branch and PR workflow for changes.
 
 The sites are hosted independently of the private GitHub repository and Anita's PC. In Sites, the owner can restrict the public site's audience again or remove a private viewer's access.
+
+## Step 6 release candidate
+
+Open the public build with `#lot=53&lang=es` to see lot 53 in Spanish. **Share this lot** copies the link with the current language. **Tour** frames the PR-132 entrance, the 27 Phase 1 homes and the 151 Phase 2 lots. **Show drainage routes** frames the basin route and both Phase 2 outfalls. The selected lot has a printable summary in the current language.
+
+- Lot boundaries still use sheet 3 aligned to the 2013 survey. The public builder now takes the Kahlua outlines, saved positions and turns, and nearest-boundary clearances from `src/data/kahlua_homes.json`. The 3D asset contains the exterior mesh and materials. Blender metadata, interiors and drawings stay in the private build.
+- The tour frames the southern end of the registered Avenida Valdivieso centreline for the entrance and each phase's registered lot extents for the two phase stops. Coordinates use viewer metres, X east and Z south. Camera framing and terrain seating are for presentation.
+- The drainage toggle groups the pipe runs by sheet 12 outfalls 22, 23 and 24. The route to 22 is the basin route. Outfalls 23 and 24 are west and central. The legend carries the drawing and field-verification limits in English and Spanish.
+- The release package is the standalone `work/public-site/index.html`. `python scripts/build_public.py --check` reproduces it byte for byte. `tests/test_public_viewer.py` checks the exact geometry field list and the exterior payload. It checks for private bids, schedules, financing, source drawings and invite identifiers.
+- Local release checks used signed-out Chrome on an Apple M4 Mac mini at widths of 1440, 1024, 768 and 375 px, including touch emulation at 375 px. The link, language switch, browser history, clipboard, three stops, drainage legend, PNG export, print and invalid-link recovery were exercised. The north-up fallback was checked with WebGL disabled. The existing restricted viewer returned HTTP 401 for signed-out requests to its page and permit PDF routes.
+
+The release still needs a physical phone and laptop pass and post-publish verification at the public address. This candidate uses the existing 2018 aerial imagery. Dated owner-approved ground photos can be added when available.
