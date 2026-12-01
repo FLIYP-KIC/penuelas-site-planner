@@ -18,7 +18,7 @@ The range comes from cut and fill alone, priced per home at the low end and by v
 - Items the Phase 1 workbook prices at about $0: materials, demobilization, the water tapping, and the storm pipe and its excavation.
 - Hauling Phase 2's surplus earth: its lots have about 69,500 m³ more cut than fill, and Phase 1 has no line for hauling.
 
-The workbook's **$20,500 per lot** is within 0.5% of Phase 1's **$20,587.52 per home**, so the Phase 2 budget appears to carry the Phase 1 figure across rather than come from Phase 2 quantities. The estimate leaves **$17,377 to $188,797** of that budget for the remaining work, including storm drainage, hauling and the shared water approach. The documents on hand can't show whether that is enough.
+The workbook's **$20,500 per lot** is within 0.5% of Phase 1's **$20,587.52 per home** (0.6% of the $20,631.96 with the 27th pad the owner confirmed on November 30), so the Phase 2 budget appears to carry the Phase 1 figure across rather than come from Phase 2 quantities. The estimate leaves **$17,377 to $188,797** of that budget for the remaining work, including storm drainage, hauling and the shared water approach. The documents on hand can't show whether that is enough.
 
 | Section | Phase 1 (27 homes) | Phase 2 estimate (151 homes) |
 |---|---:|---:|
@@ -104,7 +104,7 @@ Spreading Phase 1's $113,400 over the 14,193 m³ its lots move gives **$7.99 per
    - Phase allocation for the 112.7 m shared water approach and pricing for the tapping.
    - Phase 1's sewer budget: the workbook prices 262 m and 4 manholes, but sheet 17 draws 356 m and 8 past its lots, plus the 371 m east trunk it shares with the rest of the east section.
 4. **The Phase 1 workbook's open items** from the site cost intake carry over:
-   - 26 pads priced for 27 homes. Phase 2 uses one per home.
+   - 26 pads priced for 27 homes. **Resolved November 30, 2026:** the owner confirmed 27. At the workbook's own rates, Phase 1's site total is $557,063, against the $555,863 typed (see the [site cost intake](site-cost-intake.md)). This estimate already uses one pad and one additional fill per Phase 2 home, so it does not change.
    - Near-zero prices.
    - Unconfirmed unit codes. M.J. pieces, for example, are listed in `ml` at $1,000 each.
-5. **Contractor pricing.** None of the rates has been confirmed for Phase 2's scope, timing or location.
+5. **Contractor pricing.** None of the rates has been confirmed for Phase 2's scope, timing or location. The [Phase 2 bid sheet](bid-sheet.md) reproduces this estimate line by line, adds the storm drainage, hauling and shared water quantities left out here, and applies prices Anita designates with their source and date.
