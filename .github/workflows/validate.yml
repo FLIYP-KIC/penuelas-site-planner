@@ -28,6 +28,8 @@ jobs:
       - run: python scripts/read_lot_utilities.py --check
       - run: python scripts/monthly_schedule.py --check
       - run: python scripts/build.py
+      - run: python scripts/build_public.py
+      - run: python scripts/build_public.py --check
       - run: python -m unittest discover -s tests -p 'test_*.py' -v
       - run: node tests/validate-viewer.cjs
       - run: node --test tests/*.test.cjs
