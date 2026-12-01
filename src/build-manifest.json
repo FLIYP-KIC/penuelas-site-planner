@@ -3,6 +3,10 @@
   "baseline_sha256": "273eb05adaa2b91edc1f85885baee985cd1e23ddf2792b47620819677bcff1fa",
   "fragments": {
     "@@FILE:src/styles.css@@": "src/styles.css",
+    "@@FILE:src/money.css@@": "src/money.css",
+    "@@FILE:src/money.js@@": "src/money.js",
+    "@@FILE:src/data/money-spanish.json@@": "src/data/money-spanish.json",
+    "@@FILE:scripts/data/bid-sheet.json@@": "scripts/data/bid-sheet.json",
     "@@FILE:vendor/three.min.js@@": "vendor/three.min.js",
     "@@FILE:vendor/orbit-controls.js@@": "vendor/orbit-controls.js",
     "@@FILE:src/data/meta.json@@": "src/data/meta.json",

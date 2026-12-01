@@ -42,7 +42,7 @@ class ProjectTests(unittest.TestCase):
         html=assemble();self.assertNotIn('@@FILE:',html);self.assertNotIn('@@BASE64:',html)
         doc=Document();doc.feed(html)
         self.assertEqual(len(doc.ids),len(set(doc.ids)),'Duplicate DOM IDs')
-        self.assertEqual(doc.scripts,17)
+        self.assertEqual(doc.scripts,18)
         self.assertLess(html.index('function ringMiterOffsets'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function isClickGesture'),html.index('const META='),'Helpers must load before the viewer')
         self.assertLess(html.index('function sewerFeatures'),html.index('const META='),'Helpers must load before the viewer')

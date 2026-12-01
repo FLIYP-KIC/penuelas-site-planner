@@ -324,17 +324,22 @@ function schedulePlanned(record, eventsByPhase) {
   return planned;
 }
 
-/** The most owed on both loans at once, with the other phase on its adopted schedule, as both_loans() in the script. */
-function scheduleBothLoans(record, view, months, balances) {
-  const mine = {}, theirs = {};
-  months.forEach(function (m, i) { mine[m] = balances[i]; });
-  record.phases[view === 'phase1' ? 'phase2' : 'phase1'].months.forEach(function (r) { theirs[r.month] = r.balance; });
-  let best = null;
-  Object.keys(Object.assign({}, mine, theirs)).sort().forEach(function (m) {
-    const total = Math.max(mine[m] || 0, 0) + Math.max(theirs[m] || 0, 0);
-    if (!best || total > best.amount) best = { amount: total, month: m };
+/** Align both loans by calendar month. Cash after repayment does not reduce the other loan. */
+function scheduleCombinedMonths(first, second) {
+  const phases = [first, second].map(rows => new Map(rows.map(row => [row.month, row.balance])));
+  const months = [...new Set(phases.flatMap(phase => [...phase.keys()]))].sort();
+  return months.map(month => {
+    const amounts = phases.map(phase => Math.max(phase.get(month) ?? 0, 0));
+    return {month, amounts: [...amounts, amounts[0] + amounts[1]]};
   });
-  return best;
+}
+
+/** The most owed on both loans at once, with the other phase on its adopted schedule. */
+function scheduleBothLoans(record, view, months, balances) {
+  const adjusted = months.map((month,i) => ({month, balance:balances[i]}));
+  const other = record.phases[view === 'phase1' ? 'phase2' : 'phase1'].months;
+  const peak = scheduleCombinedMonths(adjusted,other).reduce((best,row) => row.amounts[2] > best.amounts[2] ? row : best);
+  return {amount:peak.amounts[2], month:peak.month};
 }
 
 /**

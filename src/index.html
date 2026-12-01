@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Sagrado Corazón II — survey-aligned plan review</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>@@FILE:src/styles.css@@</style></head><body>
+<style>@@FILE:src/styles.css@@</style>
+<style>@@FILE:src/money.css@@</style></head><body>
 <div id="app"></div><div id="lotcard" aria-live="polite"></div><section id="planDrawer" class="drawer" hidden aria-label="Original drawing sheets"><header class="drawerHeader"><h2>Original drawing set</h2><select id="sheetSelect" aria-label="Drawing sheet"></select><select id="sheetZoom" aria-label="Sheet zoom"><option value="fit">Fit width</option><option value="2592">Full resolution</option><option value="3888">150%</option></select><button id="closeSheet">Back to map</button></header><p id="sheetCaption"></p><div class="sheetScroll"><img id="sheetImage" alt="Original drawing sheet"></div></section>
 <section id="permitDrawer" class="drawer" hidden aria-label="Permits and readiness"><header class="drawerHeader"><h2>Permits &amp; project readiness</h2><button id="closePermits">Back to map</button></header><div class="permitContent"><div class="eyebrow">DOCUMENT REVIEW · NOVEMBER 19, 2026</div><h3>Historical evidence, open conditions and schedule timing</h3><p>This register summarizes the supplied documents. It does not confirm current agency status or that outstanding conditions have been completed. No permit is marked construction-ready solely from a summary letter.</p><p>Timing is checked against the loan workbooks: Phase 2 site work and construction start in January 2027. Phase 1 construction runs to October 2027, with closings from July to December 2027.</p><table><thead><tr><th>Item</th><th>Evidence supplied</th><th>Action / evidence still needed</th></tr></thead><tbody>
 <tr><td>Development permit<br><span class="status">Reported in 2025 letter</span></td><td>Case 2013-210390-PCU-38703. Letter reports issue September 21, 2016.</td><td>Obtain the actual permit and current status evidence; establish work continuity. Letter's inactivity condition has not been independently verified. The permit lapses after a continuous 2-year pause. The owner reports the project is within that period (November 19, 2026), but the date work last stopped is not documented.</td></tr>
@@ -57,7 +58,7 @@
 </div>
 <div id="panel">
  <h1>Urb. Sagrado Corazón II — Peñuelas</h1>
- <div class="ptabs"><button id="tabSite" class="on">Overview</button><button id="tabMoney">Money</button><button id="tabData">Data</button></div>
+ <div class="ptabs"><button id="tabSite" data-money-copy="Overview" class="on">Overview</button><button id="tabMoney" data-money-copy="Money">Money</button><button id="tabData" data-money-copy="Data">Data</button></div>
  <div id="introBox"><div class="eyebrow">SITE REVIEW · 178 PROPOSED HOMES</div><p>Read the development through its original plans.</p><div class="reviewActions"><button data-sheet="3">Lotification</button><button data-sheet="5">Street plan</button><button data-sheet="17">Sewer plan</button><button id="openPermits">Permits &amp; readiness</button></div><label class="fieldLabel" for="lotSelect">Inspect a lot</label><select id="lotSelect"><option value="">Choose lot…</option></select><p class="noteText">Road ribbons are approximate traces. In the survey-aligned view the sewer follows the sewer sheet; in the original layout it is an approximate trace. Lot outlines remain under review. Use original sheets for design dimensions.</p><details><summary>More plan sheets</summary><div class="reviewActions"><button data-sheet="4">Grading</button><button data-sheet="12">Stormwater</button><button data-sheet="18">Potable water</button><button data-sheet="26">Primary electrical</button><button data-sheet="27">Secondary electrical</button><button data-sheet="30">Easements</button><button data-sheet="15">Entrance / PR-132</button><button data-sheet="1">All 30 sheets</button></div></details></div>
  <div class="row" id="toolsRow">
   <button id="tex" class="alt" aria-pressed="true">Satellite</button>
@@ -79,34 +80,77 @@
  <tr><td>STA.100</td><td>91.61</td><td>91.40</td><td>−0.21</td></tr>
  <tr><td>STA.101</td><td>90.29</td><td>90.01</td><td>−0.28</td></tr>
  <tr><td>STA.139</td><td>86.26</td><td>86.14</td><td>−0.12</td></tr></table></details>
- <div id="sourcesBox"><div class="eyebrow">GEOMETRY &amp; EVIDENCE</div><p><b><span id="auditCount">—</span> lots</b> differ from their plan area by more than 20%.</p><p>Areas below are recomputed from the current geographic polygons in EPSG:32161. A matching area does not prove that boundaries are correctly located.</p><details open><summary>Lot area comparison · m²</summary><div class="auditScroll"><table><thead><tr><th>Lot</th><th>Plan</th><th>Drawn</th><th>Δ</th></tr></thead><tbody id="auditBody"></tbody></table></div></details><p class="noteText">Source: sheet 3, lotification, March 2014. Existing traces are retained; complex fills now use polygon triangulation. Survey boundary is transcribed from sheet 2 and is not independently certified here.</p><p class="noteText">Infrastructure fit: five approximate lot-center ties; 5.31 m RMS internal residual. This is not a ground-control validation. In the survey-aligned view the sewer is read from sheet 17, registered to sheet 3 within about 5 cm; the original layout keeps the earlier visual trace.</p><p class="noteText">Terrain heights near three survey controls agree within 0.3 m in the inherited build; that alone does not validate horizontal lot registration. Ground model may predate grading.</p><button data-sheet="2">Read original survey</button></div><div id="money" style="margin-top:10px;border-top:1px solid #333;padding-top:8px">
-<b>Money — phases (Assumptions)</b>
-<div style="margin:6px 0">Scenario:
-<button id="scD" class="alt">Downside −10%</button>
-<button id="scB" class="alt">Base</button>
-<button id="scU" class="alt">Upside +10%</button>
-</div>
-<div style="margin:6px 0">
-<button id="ph1" class="alt">Phase 1 · 27 lots</button>
-<button id="ph2" class="alt">Phase 2 · 151 units</button>
-<button id="phA" class="alt">All</button>
-</div>
+ <div id="sourcesBox"><div class="eyebrow">GEOMETRY &amp; EVIDENCE</div><p><b><span id="auditCount">—</span> lots</b> differ from their plan area by more than 20%.</p><p>Areas below are recomputed from the current geographic polygons in EPSG:32161. A matching area does not prove that boundaries are correctly located.</p><details open><summary>Lot area comparison · m²</summary><div class="auditScroll"><table><thead><tr><th>Lot</th><th>Plan</th><th>Drawn</th><th>Δ</th></tr></thead><tbody id="auditBody"></tbody></table></div></details><p class="noteText">Source: sheet 3, lotification, March 2014. Existing traces are retained; complex fills now use polygon triangulation. Survey boundary is transcribed from sheet 2 and is not independently certified here.</p><p class="noteText">Infrastructure fit: five approximate lot-center ties; 5.31 m RMS internal residual. This is not a ground-control validation. In the survey-aligned view the sewer is read from sheet 17, registered to sheet 3 within about 5 cm; the original layout keeps the earlier visual trace.</p><p class="noteText">Terrain heights near three survey controls agree within 0.3 m in the inherited build; that alone does not validate horizontal lot registration. Ground model may predate grading.</p><button data-sheet="2">Read original survey</button></div><details class="mapPhaseFilter"><summary data-money-copy="Map phase">Map phase</summary><div class="row" role="group" data-money-aria="Map phase"><button id="ph1" data-money-copy="Phase 1 · 27 lots" class="alt">Phase 1 · 27 lots</button>
+<button id="ph2" data-money-copy="Phase 2 · 151 units" class="alt">Phase 2 · 151 units</button>
+<button id="phA" data-money-copy="All" class="alt">All</button>
+</div></details></div>
+<main id="money" aria-labelledby="moneyTitle" hidden>
+ <header class="moneyHeader">
+  <div class="moneyInner moneyToolbar">
+   <button type="button" id="moneyBack" data-money-copy="Back to map">Back to map</button>
+   <div class="moneyBrand">Sagrado Corazón II · Peñuelas</div>
+   <div class="moneyToolbarActions">
+    <button type="button" id="moneyLanguage" lang="es">Español</button>
+    <button type="button" id="moneyPrint" data-money-copy="Print / PDF">Print / PDF</button>
+   </div>
+  </div>
+ </header>
+ <section class="moneyHero">
+  <div class="moneyInner">
+   <p class="moneyKicker" data-money-copy="PRIVATE PROJECT PLANNER">PRIVATE PROJECT PLANNER</p>
+   <h1 id="moneyTitle" tabindex="-1" data-money-copy="Money">Money</h1>
+   <p data-money-copy="Track the adopted financing and see how project assumptions change the outlook.">Track the adopted financing and see how project assumptions change the outlook.</p>
+   <div id="loanOut" class="moneyPeaks"></div>
+   <nav class="moneyJumps" data-money-aria="Money sections">
+    <button type="button" data-money-jump="moneyFunding" data-money-copy="Monthly funding">Monthly funding</button>
+    <button type="button" data-money-jump="moneyEconomics" data-money-copy="Phase economics">Phase economics</button>
+    <button type="button" data-money-jump="moneyScenarios" data-money-copy="Delays &amp; JV">Delays &amp; JV</button>
+    <button type="button" data-money-jump="moneySite" data-money-copy="Phase 2 site work">Phase 2 site work</button>
+   </nav>
+  </div>
+ </section>
+ <div class="moneyInner moneySections">
+  <section id="moneyFunding" class="moneySection" aria-labelledby="moneyFundingTitle">
+   <h2 id="moneyFundingTitle" tabindex="-1" data-money-copy="Monthly funding">Monthly funding</h2>
+   <p data-money-copy="Month-end amounts owed under the adopted bank schedules. The combined line adds both loans in the same month.">Month-end amounts owed under the adopted bank schedules. The combined line adds both loans in the same month.</p>
+   <div id="moneyFundingChart"></div>
+  </section>
+  <section id="moneyEconomics" class="moneySection" aria-labelledby="moneyEconomicsTitle">
+   <h2 id="moneyEconomicsTitle" tabindex="-1" data-money-copy="Phase economics">Phase economics</h2>
+   <p data-money-copy="Planning projections based on the sale prices and costs below. All amounts are in USD.">Planning projections based on the sale prices and costs below. All amounts are in USD.</p>
+   <div class="moneyControls" role="group" data-money-aria="Sale price scenario">
+    <button type="button" id="scD" data-money-copy="Downside −10%">Downside −10%</button>
+    <button type="button" id="scB" data-money-copy="Base">Base</button>
+    <button type="button" id="scU" data-money-copy="Upside +10%">Upside +10%</button>
+   </div>
+   <div id="mOut"></div>
+   <details class="moneyDetail">
+    <summary data-money-copy="Edit planning assumptions">Edit planning assumptions</summary>
 <table class="mt">
-<tr><td></td><td><b>Phase 1</b></td><td><b>Phase 2</b></td></tr>
-<tr><td>Homes</td><td><input type="number" id="m_h1" value="27"></td><td><input type="number" id="m_h2" value="151"></td></tr>
-<tr><td>Price / home</td><td><input type="number" id="m_price1" value="250000"></td><td><input type="number" id="m_price2" value="275000"></td></tr>
-<tr><td>Land (phase)</td><td><input type="number" id="m_land1" value="1998000"></td><td><input type="number" id="m_land2" value="3246500"></td></tr>
-<tr><td>Paper lot / lot</td><td><input type="number" id="m_paper1" value="0"></td><td><input type="number" id="m_paper2" value="26899.19"></td></tr>
-<tr><td>Pad / lot</td><td><input type="number" id="m_pad1" value="0"></td><td><input type="number" id="m_pad2" value="20500"></td></tr>
-<tr><td>Vertical / home</td><td><input type="number" id="m_vert1" value="100000"></td><td><input type="number" id="m_vert2" value="99337.75"></td></tr>
-<tr><td>Soft (phase)</td><td><input type="number" id="m_soft1" value="337500"></td><td><input type="number" id="m_soft2" value="350695"></td></tr>
+<thead><tr><th scope="col" data-money-copy="Input">Input</th><th scope="col" data-money-copy="Phase 1">Phase 1</th><th scope="col" data-money-copy="Phase 2">Phase 2</th></tr></thead>
+<tr><th scope="row" data-money-copy="Homes">Homes</th><td><input type="number" id="m_h1" value="27"></td><td><input type="number" id="m_h2" value="151"></td></tr>
+<tr><th scope="row" data-money-copy="Price / home">Price / home</th><td><input type="number" id="m_price1" value="250000"></td><td><input type="number" id="m_price2" value="275000"></td></tr>
+<tr><th scope="row" data-money-copy="Land (phase)">Land (phase)</th><td><input type="number" id="m_land1" value="1998000"></td><td><input type="number" id="m_land2" value="3246500"></td></tr>
+<tr><th scope="row" data-money-copy="Paper lot / lot">Paper lot / lot</th><td><input type="number" id="m_paper1" value="0"></td><td><input type="number" id="m_paper2" value="26899.19"></td></tr>
+<tr><th scope="row" data-money-copy="Pad / lot">Pad / lot</th><td><input type="number" id="m_pad1" value="0"></td><td><input type="number" id="m_pad2" value="20500"></td></tr>
+<tr><th scope="row" data-money-copy="Vertical / home">Vertical / home</th><td><input type="number" id="m_vert1" value="100000"></td><td><input type="number" id="m_vert2" value="99337.75"></td></tr>
+<tr><th scope="row" data-money-copy="Soft (phase)">Soft (phase)</th><td><input type="number" id="m_soft1" value="337500"></td><td><input type="number" id="m_soft2" value="350695"></td></tr>
 </table>
-<div id="mOut" style="margin-top:6px"></div>
-<div id="loanOut" style="margin-top:8px;border-top:1px solid #333;padding-top:6px"></div>
-<div id="scheduleOut"></div>
-<div id="siteEstimateOut" style="margin-top:8px;border-top:1px solid #333;padding-top:6px"></div>
-<div style="color:#9a9da1;margin-top:4px">Phase 1 = the one-pager basis ($74K/home deed allocation in Land, $12.5K/home in Soft), with the $100K TIPS build estimate in Vertical (owner, November 19, 2026; it replaces the one-pager's $125K turnkey). Phase 2 = its workbook. Phase-block cash exposure spends each phase's costs before its sales, phases in order. It is a screening figure, not a loan or equity requirement; the loan peaks come from the monthly workbooks. Phase 2's lots (1–151, west behind the school) are placed on the terrain; the Phase buttons dim the other phase's lots and hide its homes.</div>
-</div></div>
+    <p class="moneySource" data-money-copy="Phase 1 uses the owner’s November 19, 2026 assumptions for land, soft costs and the TIPS construction estimate. Phase 2 uses its workbook.">Phase 1 uses the owner’s November 19, 2026 assumptions for land, soft costs and the TIPS construction estimate. Phase 2 uses its workbook.</p>
+    <p id="moneyExposure"></p>
+   </details>
+  </section>
+  <section id="moneyScenarios" class="moneySection" aria-labelledby="moneyScenariosTitle">
+   <h2 id="moneyScenariosTitle" tabindex="-1" data-money-copy="Delays &amp; JV">Delays &amp; JV</h2>
+   <p data-money-copy="Compare the adopted phase schedule with a later start or closing batch. The JV uses a separate developer funding model.">Compare the adopted phase schedule with a later start or closing batch. The JV uses a separate developer funding model.</p>
+   <div id="scheduleOut"></div>
+  </section>
+  <section id="moneySite" class="moneySection" aria-labelledby="moneySiteTitle">
+   <h2 id="moneySiteTitle" tabindex="-1" data-money-copy="Phase 2 site work">Phase 2 site work</h2>
+   <div id="siteEstimateOut"></div>
+  </section>
+ </div>
+</main>
 <div id="readout">Click the terrain for elevation…</div>
 <div id="planKey" hidden role="img" aria-label="North arrow and scale bar"><svg viewBox="0 0 20 34" aria-hidden="true"><text x="10" y="10" text-anchor="middle">N</text><path d="M10 13 L17 33 L10 27 L3 33 Z"/></svg><div class="scaleBlock"><span id="planScaleLabel"></span><span id="planScaleBar"><i></i><i></i></span></div></div>
 <script>@@FILE:vendor/three.min.js@@</script>
@@ -124,4 +168,5 @@
 <script>@@FILE:src/lot-utilities.js@@</script>
 <script>@@FILE:src/viewer.js@@</script>
 <script>@@FILE:src/review.js@@</script>
-<script>@@FILE:src/registered-preview.js@@</script><script>@@FILE:src/kahlua-viewer.js@@</script></body></html>
+<script>@@FILE:src/registered-preview.js@@</script><script>@@FILE:src/kahlua-viewer.js@@</script>
+<script>@@FILE:src/money.js@@</script></body></html>

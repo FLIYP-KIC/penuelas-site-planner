@@ -65,7 +65,8 @@ class PublicViewerTests(unittest.TestCase):
                      'Cash_Flow_Projection', 'loanPanelHtml', 'siteEstimateMoneyHtml', 'tips_build_estimate',
                      'workbook_site_budget', 'profit_shown', 'loan_peak', 'anita6483@', 'mortgage', 'loan workbook', 'per-home profit', 'sale_price',
                      'phase_profit', 'source_pdf', 'monthly-schedule', 'scheduleRoll', 'adopted_balance',
-                     'both_loans', 'jv-proposal', 'bid-sheet', 'bid-prices', 'bid-form', 'bid-plan',
+                     'both_loans', 'jv-proposal', 'scheduleCombinedMonths', 'moneyFundingChart', 'moneyScenarioResult',
+                     'bid-sheet', 'bid-prices', 'bid-form', 'bid-plan', 'budget_minus_bid_sheet', 'pricing_handoff',
                      'interior-cutaway', 'floor-plan.png', 'kahlua.blend', 'data:application/', 'jerryfoley@', 'brentfoley@'):
             self.assertNotIn(text.casefold(), self.html.casefold(), text)
         self.assertNotRegex(self.html, r'@@[A-Z_]+@@')

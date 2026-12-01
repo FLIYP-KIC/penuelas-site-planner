@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');
 const scripts=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-assert.equal(scripts.length,17);
+assert.equal(scripts.length,18);
 scripts.forEach((s,i)=>{try{new vm.Script(s);}catch(e){throw new Error(`Script ${i}: ${e.message}`);}});
 const context={};vm.createContext(context);vm.runInContext(scripts[0],context);
 const T=context.THREE;

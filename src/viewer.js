@@ -250,44 +250,11 @@ function mfmt(x){ return "$"+Math.round(x).toLocaleString("en-US"); }
 const FINANCING=@@FILE:scripts/data/financing-workbooks.json@@, LOANS=loanSummary(FINANCING);
 /* Step 4 records shown read-only on the Money tab and in the Summary/PDF (step 5). */
 const SITE_ESTIMATE=@@FILE:scripts/data/site-estimate.json@@, PERMIT_REGISTER=@@FILE:scripts/data/permit-register.json@@;
-document.getElementById('siteEstimateOut').innerHTML=siteEstimateMoneyHtml(SITE_ESTIMATE, FINANCING.workbooks.phase2.file);
-document.getElementById("loanOut").innerHTML=loanPanelHtml(LOANS);
-/* Expansion step 4: the private monthly schedule. It reads its own record, so the loan peaks above never change. */
-const SCHEDULE=@@FILE:scripts/data/monthly-schedule.json@@, scheduleOut=document.getElementById('scheduleOut');
-const scheduleState={view:'phase1', batch:'', delay:1, build:SCHEDULE.jv.cases[SCHEDULE.jv.chosen.case].build_months};
-// macOS can hide scrollbars, so say when the month table scrolls sideways.
-function scheduleHints(){ scheduleOut.querySelectorAll('.scheduleScroll').forEach(function(el){ el.previousElementSibling.hidden=el.scrollWidth<=el.clientWidth; }); }
-const scheduleScroll=new ResizeObserver(scheduleHints);
-function drawSchedule(resultOnly){
-  if(resultOnly) scheduleOut.querySelector('[data-schedule-result]').innerHTML=scheduleResultHtml(SCHEDULE, scheduleState);
-  else scheduleOut.innerHTML=scheduleHtml(SCHEDULE, scheduleState);
-  scheduleScroll.disconnect(); scheduleOut.querySelectorAll('.scheduleScroll').forEach(function(el){ scheduleScroll.observe(el); });
-  scheduleHints();
-}
-scheduleOut.addEventListener('toggle', scheduleHints, true);
-scheduleOut.addEventListener('change', function(e){
-  const key=e.target.dataset.schedule; if(!key) return;
-  scheduleState[key]=key==='batch' ? e.target.value : parseInt(e.target.value, 10);
-  if(key==='batch') scheduleOut.querySelector('[data-schedule="delay"]').disabled=!e.target.value;
-  drawSchedule(true);
-});
-scheduleOut.addEventListener('click', function(e){
-  const view=e.target.closest('[data-schedule-view]'); if(!view) return;
-  scheduleState.view=view.dataset.scheduleView; scheduleState.batch='';
-  drawSchedule(); scheduleOut.querySelector('[data-schedule-view="'+scheduleState.view+'"]').focus();
-});
-drawSchedule();
+const SCHEDULE=@@FILE:scripts/data/monthly-schedule.json@@;
 function mcalc(){
-  let totS=0, totC=0, cum=0, peak=0, out="";
-  [1,2].forEach(function(i){
-    const h=mv("m_h"+i), s=h*mv("m_price"+i), c=mv("m_land"+i)+h*(mv("m_paper"+i)+mv("m_pad"+i)+mv("m_vert"+i))+mv("m_soft"+i);
-    const p=s-c; totS+=s; totC+=c; cum-=c; peak=Math.min(peak,cum); cum+=s;
-    out+="Phase "+i+": sales "+mfmt(s)+" · costs "+mfmt(c)+" · profit <b>"+mfmt(p)+"</b> ("+(s?(100*p/s).toFixed(1):"0")+"% margin)<br>";
-  });
-  out+="Total: sales "+mfmt(totS)+" · costs "+mfmt(totC)+" · profit <b>"+mfmt(totS-totC)+"</b><br>Phase-block cash exposure: "+mfmt(Math.abs(peak))+' <span class="noteText">(screening only, not a loan figure)</span>';
-  document.getElementById("mOut").innerHTML=out;
+  const figures=moneyVals();
   if(window.refreshScenarioLabels) window.refreshScenarioLabels();
-  const bb=document.getElementById("barOut"); if(bb){ bb.innerHTML="Sales <b>"+mfmt(totS)+"</b> · Profit <b>"+mfmt(totS-totC)+"</b> · Loan peak <b>"+mfmt(LOANS.both.amount)+"</b>"; bb.title=loanBarTitle(LOANS); }
+  window.refreshMoneyDashboard?.(figures);
 }
 document.querySelectorAll("#money input").forEach(function(el){ el.addEventListener("input", mcalc); });
 mcalc();
@@ -309,7 +276,26 @@ function seatMeasure(){
 }
 exEl.addEventListener('input', seatMeasure);
 document.getElementById('shot').onclick=function(){ const name=planMode?'sagrado-corazon-ii-plan.png':'sagrado-corazon-ii-view.png'; captureViewCanvas().toBlob(function(b){ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000); }); };
-function moneyVals(){ const r={}; [1,2].forEach(function(i){ const h=mv('m_h'+i), s=h*mv('m_price'+i), c=mv('m_land'+i)+h*(mv('m_paper'+i)+mv('m_pad'+i)+mv('m_vert'+i))+mv('m_soft'+i); r[i]={h:h, price:mv('m_price'+i), s:s, c:c, p:s-c}; }); let cum=0, peak=0; [1,2].forEach(function(i){ cum-=r[i].c; peak=Math.min(peak,cum); cum+=r[i].s; }); r.totS=r[1].s+r[2].s; r.totC=r[1].c+r[2].c; r.peak=Math.abs(peak); return r; }
+function moneyVals(){
+  const figures={};
+  for(const i of [1,2]){
+    const h=mv('m_h'+i), price=mv('m_price'+i);
+    const groups={ land:mv('m_land'+i), site:h*(mv('m_paper'+i)+mv('m_pad'+i)),
+      homes:h*mv('m_vert'+i), soft:mv('m_soft'+i) };
+    const s=h*price, c=Object.values(groups).reduce((sum,value)=>sum+value,0);
+    figures[i]={h,price,s,c,p:s-c,groups};
+  }
+  let cash=0, peak=0;
+  for(const i of [1,2]){
+    cash-=figures[i].c;
+    peak=Math.min(peak,cash);
+    cash+=figures[i].s;
+  }
+  figures.totS=figures[1].s+figures[2].s;
+  figures.totC=figures[1].c+figures[2].c;
+  figures.peak=Math.abs(peak);
+  return figures;
+}
 document.getElementById('msr').onclick=function(){ measureMode=!measureMode; this.textContent=measureMode?'Measuring… click 2 points':'Measure two points'; if(!measureMode){ mPts.length=0; mGroup.clear(); mSpheres.length=0; mLine=null; } };
 const matOvl=new THREE.MeshStandardMaterial({map:texOvl, roughness:1, metalness:0});
 let terrainMaterialFor = surface => ({elevation:utilMat, ground:groundMat, overlay:matOvl, satellite:mat})[surface];
@@ -535,22 +521,19 @@ applyVis();
 /* ===== Step 11: panel tabs — Overview / Money / Data, one page at a time ===== */
 (function(){
   const siteEls=['introBox','toolsRow','overviewLayerMode','exBox','markersBox'].map(function(id){ return document.getElementById(id); });
-  const moneyEl=document.getElementById('money');
   const dataEl=document.getElementById('sourcesBox');
-  const btns={site:document.getElementById('tabSite'), money:document.getElementById('tabMoney'), data:document.getElementById('tabData')};
+  const btns={site:document.getElementById('tabSite'), data:document.getElementById('tabData')};
   function ptab(name){
     siteEls.forEach(function(el){ if(el) el.hidden = name!=='site'; });
-    if(moneyEl) moneyEl.hidden = name!=='money';
     if(dataEl) dataEl.hidden = name!=='data';
     Object.keys(btns).forEach(function(k){ if(btns[k]) btns[k].classList.toggle('on', k===name); });
   }
   btns.site.onclick=function(){ ptab('site'); };
-  btns.money.onclick=function(){ ptab('money'); };
   btns.data.onclick=function(){ ptab('data'); };
   ptab('site');
 })();
 
-(function loop(){ requestAnimationFrame(loop); controls.update(); if(planMode) syncPlanView(); renderer.render(scene,viewCamera()); })();
+(function loop(){ requestAnimationFrame(loop); if(document.body.classList.contains('moneyMode'))return; controls.update(); if(planMode) syncPlanView(); renderer.render(scene,viewCamera()); })();
 
 /* Step 12: keep visible prices synchronized with financial assumptions. */
 window.refreshScenarioLabels=function(){
