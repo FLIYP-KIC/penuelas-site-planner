@@ -587,7 +587,8 @@ function scheduleResultHtml(record, state) {
     head = '<p><b>Draft JV, ' + record.jv.homes + ' homes in ' + record.jv.batches.length + ' batches of '
       + record.jv.batches[0].homes + '.</b> Peak Developer funding <b>' + dollars(e.peak.amount) + '</b> in ' + monthLabel(e.peak.month)
       + ' with a ' + c.label + '. The 3- and 4-month builds differ by ' + dollars(record.jv.peak_difference) + '.</p>'
-      + '<p class="noteText">' + scheduleEscape(record.jv.status) + ' ' + scheduleEscape(record.jv.funding) + '</p>';
+      + '<p class="noteText">' + scheduleEscape(record.jv.status) + ' ' + scheduleEscape(record.jv.chosen.note) + ' '
+      + scheduleEscape(record.jv.funding) + '</p>';
   } else {
     const p = record.phases[state.view];
     head = '<p><b>' + scheduleEscape(p.name) + '.</b> Adopted loan peak <b>' + dollars(e.peak.amount) + '</b> in ' + monthLabel(e.peak.month)

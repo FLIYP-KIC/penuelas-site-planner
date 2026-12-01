@@ -18,9 +18,19 @@ The worksheet is named `Descripcion  site`. This estimate covers site developmen
 
 The earthwork subtotal includes Plan CES $3,380, clearing/grubbing $16,200, cut/fill $113,400, house pads $14,300, additional fill $16,900 and retention pond $45,000. The per-home benchmark for that section is $7,747.41.
 
+**With 27 pads, as the owner confirmed on November 30, 2026.** D11 and D12 count 26 house pads and 26 additional-fill units, but the owner says both should be 27. At the workbook's own rates, the 27th pad ($550) and additional fill ($650) add $1,200. The workbook itself is an original, so it stays as typed:
+
+| | As typed in the workbook | With 27 pads and fills |
+|---|---:|---:|
+| Earthwork subtotal (G14) | $209,180 | $210,380 |
+| Total original contract (D54) | $555,863 | **$557,063** |
+| Site development per home (D55) | $20,587.52 | $20,631.96 |
+
+The Phase 2 [site estimate](site-estimate.md) already counts one pad and one additional fill per home (151), so its figures do not change.
+
 ## Items to reconcile before financial integration
 
-- D11 and D12 allow for **26** pads and additional-fill units, while the project comprises 27 homes. Confirm the reason and whether another pad is required.
+- D11 and D12 allow for **26** pads and additional-fill units, while the project comprises 27 homes. **Resolved November 30, 2026:** the owner confirmed 27. The corrected total is above.
 - F3, F23, F41 and F42 contain prices around $0.000000001. Confirm materials, tapping and storm-pipe/excavation coverage. These near-zero entries should carry an explicit scope allowance when prices are supplied.
 - D9 lists 27 units with `ls` as the unit. Confirm whether this clearing allowance is per home, per lot or for another scope. Retain the original unit codes `pl` and `ml` until their intended measures are confirmed.
 - D10/F10 price cut/fill at $4,200 per home. The sheet gives no associated cubic metres. A defensible $/m³ rate requires the priced volumes, haul distance, soil assumptions and compaction factors.

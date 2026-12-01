@@ -1,5 +1,5 @@
 {
- "note": "Document review of permits and approvals, November 19, 2026. 'historical' entries say what a supplied document states. 'open' entries are requirements that no supplied document shows complete. 'owner' records the owner's own answers, which are not independent confirmation. 'verified' would record independently confirmed present-day status; nothing has been verified. Schedule dates come from scripts/data/financing-workbooks.json and the workbook draws. 'follow_up_by' names who follows up on an item; it stays blank until someone is named.",
+ "note": "Document review of permits and approvals, November 19, 2026. 'historical' entries say what a supplied document states. 'open' entries are requirements that no supplied document shows complete. 'owner' records the owner's own answers, which are not independent confirmation. 'verified' would record independently confirmed present-day status; nothing has been verified. Schedule dates come from scripts/data/financing-workbooks.json and the workbook draws. 'follow_up_by' names who follows up on an item. On November 30, 2026 the owner named the land owner / developer for every item.",
  "reviewed": "2026-11-19",
  "sources": {
   "engineer-letter": {
@@ -76,7 +76,7 @@
     }
    ],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "phase-1-pui",
@@ -105,7 +105,7 @@
     }
    ],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "phase-2-commencement",
@@ -137,7 +137,7 @@
     }
    ],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "phase-2-trees",
@@ -156,7 +156,7 @@
    },
    "owner": [],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "traffic-study",
@@ -175,7 +175,7 @@
    },
    "owner": [],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "endorsements",
@@ -193,7 +193,7 @@
    "schedule": {},
    "owner": [],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "kahlua-model",
@@ -233,7 +233,7 @@
     }
    ],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "lot-registration",
@@ -252,7 +252,7 @@
    },
    "owner": [],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   },
   {
    "id": "lot-count",
@@ -275,7 +275,7 @@
     }
    ],
    "verified": null,
-   "follow_up_by": ""
+   "follow_up_by": "Land owner / developer"
   }
  ]
 }

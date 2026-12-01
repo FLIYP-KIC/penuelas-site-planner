@@ -93,6 +93,15 @@ Anita can start modelling one house while the Calle 4 work proceeds. The first u
 
 ## 6. A bilingual public tour and direct lot links
 
+**December 1 integration handoff.** The private deliverables for steps 1–5 cover the 178 house-to-street profiles, lot utility and easement evidence, Phase 2 bid sheet, monthly schedule with the owner's November decisions, and drawing-scale Kahlua model. Open items include contractor rates, curb and utility measurements, permit evidence, drawing questions and physical device checks. [Bid sheet](bid-sheet.md) · [Utility evidence](lot-utility-evidence.md) · [Monthly schedule](monthly-schedule.md) · [Kahlua validation](kahlua-validation.md)
+
+**Delivery order for Step 6**
+
+1. Review the public baseline in [PR #23](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/23) against the integrated private data. Agree which lot fields, utility evidence and Kahlua exterior assets can ship. Preserve drawing and field uncertainty in the public descriptions. Use the existing public builder and its explicit field list.
+2. Implement **Share this lot** and **Español / English**. Start with lot 53. A link such as `#lot=53&lang=es` should select the house, frame it and open its card in Spanish. Keep the same lot on language change, reload and browser navigation. Give an invalid lot link a map and lot chooser.
+3. Create three camera stops at the PR-132 entrance, the 27 Phase 1 homes and the 151 Phase 2 lots. Add a drainage toggle for the Phase 1 basin and the two Phase 2 outfalls. Translate tour text, legends, evidence qualifiers and the printable lot summary. Include site photos when the owner provides dated images cleared for public use. A flood overlay is a later addition with its own map sources.
+4. Test the release package and the signed-out experience. Inspect HTML, embedded data, models, downloads and print output for private bid prices, funding and JV records, permit documents, source drawings and invite data. Verify the restricted viewer and its documents still require an authorized sign-in. Check both languages at 1440, 1024, 768 and 375 px and on an actual phone and laptop. Capture a shared lot opening, the tour, and the printed summary. Prepare the reviewed package for the existing public address.
+
 A visitor should be able to send someone a specific lot, open it in English or Spanish, and understand where it sits in the development. Build on the existing public site's camera, layer controls and printable summary. Review the physical features in the private viewer first, then bring approved material to the same public address. [Public viewer](https://sagrado-corazon-ii.ablazefrost7.chatgpt.site) · [Public build and sharing plan in PR 23](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/23)
 
 1. Add **Share this lot** and a language selector. Use the lot number in the link so it survives a new build. For example, a proposed link ending in `#lot=53&lang=es` would open lot 53 with Spanish labels. Preserve the selection when switching languages. An unknown lot should offer the site map and a way to choose another.

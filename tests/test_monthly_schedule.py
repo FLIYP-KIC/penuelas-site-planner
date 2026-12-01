@@ -72,7 +72,7 @@ class MonthlyScheduleTests(unittest.TestCase):
             self.assertEqual(m['actual'], item['verified']['date'] if item['verified'] else None)
             self.assertIsNone(m['actual'])
             self.assertEqual(m['follow_up_by'], item['follow_up_by'])
-            self.assertEqual(m['follow_up_by'], '')
+            self.assertEqual(m['follow_up_by'], 'Land owner / developer')
             self.assertEqual(m['follow_ups'], item['open'])
             self.assertEqual(m['source']['id'], item['historical'][0]['source'])
             self.assertTrue((ROOT / m['source']['file']).exists(), m['source']['file'])
@@ -129,6 +129,8 @@ class MonthlyScheduleTests(unittest.TestCase):
     def test_a_name_in_the_register_reaches_the_milestones_and_checks(self):
         register = json.loads(json.dumps(REGISTER))
         items = {item['id']: item for item in register['items']}
+        for item in register['items']:
+            item['follow_up_by'] = ''
         items['phase-2-commencement']['follow_up_by'] = '  Project manager '
         items['phase-1-pui']['follow_up_by'] = 'Permit consultant'
         found = {m['id']: m['follow_up_by'] for m in schedule.milestones(register, self.phases)}
@@ -227,8 +229,18 @@ class MonthlyScheduleTests(unittest.TestCase):
 
     def test_joint_venture_stays_apart_from_the_bank_model(self):
         self.assertNotIn('jv', self.phases)
-        self.assertIn('Not adopted', self.record['jv']['status'])
+        self.assertIn('Kept as a separate scenario beside the bank loan model, which stays adopted', self.record['jv']['status'])
         self.assertEqual(self.record['jv']['homes'], 27)
+
+    def test_the_owner_chose_the_three_month_build(self):
+        jv = self.record['jv']
+        self.assertEqual({k: jv['chosen'][k] for k in ('case', 'build_months', 'date')},
+                         {'case': 'workbook', 'build_months': 3, 'date': '2026-11-30'})
+        self.assertEqual(jv['cases']['workbook']['label'], '3-month build, chosen Nov 30, 2026')
+        self.assertEqual(jv['cases']['proposal']['label'], '4-month build, as the proposal states')
+        self.assertEqual(jv['cases'][jv['chosen']['case']]['events']['peak'], {'amount': 2520000.0, 'month': '2027-05'})
+        # The workbook is already saved at the chosen build time.
+        self.assertEqual(schedule.jv_inputs()[0]['build_months'], jv['chosen']['build_months'])
 
     def test_joint_venture_workbook_reproduces_its_saved_cash_flow(self):
         jv, saved = schedule.jv_inputs()

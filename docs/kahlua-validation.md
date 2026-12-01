@@ -10,7 +10,7 @@ The private planner places the drawing-based Kahlua exterior on all 178 recovere
 - [Exterior render](../models/kahlua/exterior.jpg) and [interior cutaway](../models/kahlua/interior-cutaway.jpg).
 - Build with `python scripts/build.py`, then open `dist/index.html` directly for the offline private planner. A local review server can serve `dist` with `python -m http.server 8785 --bind 127.0.0.1 --directory dist`; open `http://127.0.0.1:8785/`. No new hosted deployment was published.
 
-Before the initial geometry, the available local files and GitHub discussions were checked for a model handoff from Anita. None was found. Anita's bid sheet PR #31 and the public viewer PR #23 are separate; their branches were not edited. The repository remains private and this PR is unmerged.
+Before the initial geometry, the available local files and GitHub discussions were checked for a model handoff from Anita. None was found. Anita's bid sheet PR #31 and the public viewer PR #23 are separate; their branches were not edited. The model and review evidence are in the private repository.
 
 ## Drawing provenance
 
@@ -66,7 +66,7 @@ The revised footprint crosses mapped down-guy areas on ten lots. These are docum
 | 191 | DG-09 | 2.40 |
 | 203 | DG-10 | 1.81 |
 
-Placement, carport access, earthwork, lot sections, utility intersections and grading comparison were regenerated. Whole-lot cut/fill is unchanged because the lot boundaries and grading surface did not move: Phase 1 **2,203.3 / 11,989.7 m³**, Phase 2 **85,174.5 / 15,655.9 m³**, site **87,377.8 / 27,645.6 m³** (cut / fill). Sampling the new outline changes the generated pad values by at most 0.03 m. The site's estimate amounts are unchanged; only the earthwork provenance hash was refreshed. Anita's separate bid sheet should be regenerated against the final data when its branch is integrated.
+Placement, carport access, earthwork, lot sections, utility intersections and grading comparison were regenerated. Whole-lot cut/fill is unchanged because the lot boundaries and grading surface did not move: Phase 1 **2,203.3 / 11,989.7 m³**, Phase 2 **85,174.5 / 15,655.9 m³**, site **87,377.8 / 27,645.6 m³** (cut / fill). Sampling the new outline changes the generated pad values by at most 0.03 m. The site's estimate amounts are unchanged; only the earthwork provenance hash was refreshed. The December 1 integration regenerated the bid record against the merged estimate and verified the bid totals and contractor sheets.
 
 ## Browser and native verification
 
@@ -117,4 +117,4 @@ node --test tests/*.test.cjs
 
 The offline loader is the unmodified Three.js r128 `examples/js/loaders/GLTFLoader.js`, matching the bundled r128 viewer; its [MIT licence](../vendor/three-LICENSE.txt) is included. Blender exports one self-contained GLB in metres with Y up. [Three r128 source](https://github.com/mrdoob/three.js/blob/r128/examples/js/loaders/GLTFLoader.js) · [Blender glTF documentation](https://docs.blender.org/manual/en/4.0/addons/import_export/scene_gltf2.html)
 
-Remaining acceptance is physical laptop/phone performance, model-author resolution of the missing sheet/entry offset/area definitions/floor step/roof outlets/openings, and engineer/field review of flagged placement, access, utilities and levels. Concealed structure and services and manufacturer-specific fixtures are outside this review model. The PR stays draft and unmerged while those checks are open. No change to approval status or public publication is implied.
+Remaining acceptance is physical laptop/phone performance, model-author resolution of the missing sheet/entry offset/area definitions/floor step/roof outlets/openings, and engineer/field review of flagged placement, access, utilities and levels. Concealed structure and services and manufacturer-specific fixtures are outside this review model. The December 1 integration carries those checks forward for the project team. No change to approval status or public publication is implied.
