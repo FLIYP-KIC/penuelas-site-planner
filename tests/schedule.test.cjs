@@ -102,11 +102,12 @@ test('an outstanding permit keeps a visible follow-up beside a planned start', (
   assert.equal(summary[2], '<span class="scheduleFlag">⚑ Follow-up needed</span>');
   assert.ok(html.includes('class="scheduleFlagMark">⚑</text>'), 'The chart marks the month');
   assert.ok(html.includes('Phase 2 starts in Jan 2027. Which of its prerequisites are still open?'));
-  // Every milestone and the timing check name who follows up, blank until someone is named.
+  // Every milestone and the timing check name who follows up: the owner named the land owner / developer for every item.
   const shown = record.milestones.filter((m) => m.phase === 'phase2' || m.phase === 'both');
   assert.equal(shown.length, 8);
-  assert.equal((html.match(/Follow-up by: not yet named/g) || []).length, shown.length);
-  assert.equal((html.match(/Follow-up: not yet named/g) || []).length, 5, 'each open Phase 2 prerequisite');
+  assert.equal((html.match(/Follow-up by: Land owner \/ developer/g) || []).length, shown.length);
+  assert.equal((html.match(/Follow-up: Land owner \/ developer/g) || []).length, 5, 'each open Phase 2 prerequisite');
+  assert.ok(!html.includes('not yet named'));
 });
 
 test('every start delay the viewer offers matches the script', () => {
@@ -175,11 +176,15 @@ test('the schedule never changes the adopted figures', () => {
 });
 
 test('the block carries its private label and every control', () => {
-  const html = scheduleHtml(record, { view: 'jv', batch: '', delay: 1, build: 4 });
+  // The JV draft opens at the 3-month build the owner chose; the proposal's 4 months stays in the menu.
+  assert.equal(record.jv.chosen.case, 'workbook');
+  const html = scheduleHtml(record, { view: 'jv', batch: '', delay: 1, build: record.jv.cases[record.jv.chosen.case].build_months });
   assert.ok(html.includes('SCHEDULE · PRIVATE'));
-  assert.ok(html.includes('<option value="4" selected>4-month build, as the proposal states</option>'));
+  assert.ok(html.includes('<option value="3" selected>3-month build, chosen Nov 30, 2026</option>'));
+  assert.ok(html.includes('<option value="4">4-month build, as the proposal states</option>'));
+  assert.ok(html.includes('The owner chose the 3-month build on November 30, 2026'));
   assert.ok(html.includes('<select data-schedule="delay" disabled>'));
   assert.ok(html.includes('<option value="start">The start of work, Jan 2027</option><optgroup label="One batch">'));
   assert.ok(html.includes('aria-pressed="true">JV draft</button>'));
-  assert.ok(html.includes('Peak Developer funding <b>$2,685,000</b> in Jun 2027'));
+  assert.ok(html.includes('Peak Developer funding <b>$2,520,000</b> in May 2027'));
 });
