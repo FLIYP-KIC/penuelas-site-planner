@@ -101,7 +101,7 @@ def build(root=ROOT):
     read = lambda name: json.loads((root/name).read_text())
     plan = read('src/data/registered_candidates.json')
     meta = read('src/data/meta.json')
-    homes = {h['lot']: h for h in read('src/data/aligned_homes.json')['homes']}
+    homes = {h['lot']: h for h in read('src/data/kahlua_homes.json')['homes']}
     earthwork = {lot['lot']: lot for lot in read('src/data/aligned_earthwork.json')['lots']}
     source = read(SOURCE)
     if hashlib.sha256((root/source['source_pdf']).read_bytes()).hexdigest() != source['source_sha256']:
@@ -134,7 +134,7 @@ def build(root=ROOT):
         street = roads[home['street']]
         street_line = LineString([to_xy(*p, meta) for p in street['coordinates']])
         direction = front_direction(home['angle'])
-        start = (home['x']+direction[0]*FRONT, home['z']+direction[1]*FRONT)
+        start = tuple(home['carport_front'])
         on_lot = length_on_lot(start, direction, shape)
         if on_lot is None:
             raise ValueError(f'Lot {lot_id}: saved approach starts outside its lot.')
@@ -164,10 +164,11 @@ def build(root=ROOT):
                         'length_m': round(line.length, 4), 'samples': samples,
                         'earthwork': earthwork[lot_id],
                         'geometry_questions': [note['note'] for note in dimension_notes if note['lot'] == lot_id and note['status'] == 'confirm'],
-                        'home': {key: home[key] for key in ['orientation_offset_deg', 'side_clearance_m', 'front_allowance_m']},
+                        'home': {**{key: home[key] for key in ['orientation_offset_deg', 'outline_clearance_m', 'front_allowance_m', 'front_allowance_outside_m2']},
+                                 'access_status': home['access']['status']},
                         'street_match': street_match,
                         'map': {'home': survey([to_ll(*p, meta) for p in home['envelope']]), 'neighbours': neighbours}})
-    files = [SOURCE, 'src/data/registered_candidates.json', 'src/data/aligned_homes.json',
+    files = [SOURCE, 'src/data/registered_candidates.json', 'src/data/kahlua_homes.json',
              'src/data/aligned_earthwork.json', 'src/data/meta.json', GRADES_FILE,
              'terrain/usgs-3dep-1m-site.png', 'terrain/usgs-3dep-1m-site.json',
              'scripts/data/utility-sheet-registration.json', source['source_pdf'],

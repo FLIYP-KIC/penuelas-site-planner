@@ -4,7 +4,7 @@
  "sources": {
   "published_estimate": {
    "file": "scripts/data/site-estimate.json",
-   "sha256": "33d4199901c75536e37679517048d501e8ec155cf18bc5bb9d9e3b4f15d12f2a"
+   "sha256": "9fdde6be738b57815af7281d3a712b0ca971ca4573466b6c645b1724740f7f71"
   },
   "site_workbook": {
    "file": "inputs/CONSTRUCTION COST - SITE (1).xlsx",

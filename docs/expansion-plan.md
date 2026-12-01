@@ -74,6 +74,8 @@ Build a private calendar that answers “What is scheduled this month, what evid
 
 ## 5. A detailed Kahlua home from Blender or Unreal
 
+**November 27, 2026.** The private planner now places the Kahlua exterior on all 178 lots. The editable Blender model includes the three-bedroom floor plan and a roof-off scene. Remaining drawing and field checks are tracked in the [Kahlua model review](kahlua-model.md).
+
 Anita can start modelling one house while the Calle 4 work proceeds. The first useful review is a front view and an overhead view of that house on a real lot. The native Blender or Unreal project can stay with the model author. The viewer needs a lightweight export it can place repeatedly.
 
 **Drawing basis.** Both archived Kahlua PDFs contain six pages with title blocks numbered **2 through 7**. Start with the visible floor plan, elevations and roof dimensions. Note which revision you used and identify sheet 1 if it becomes available. Record enclosed floor area, covered carport area and gross area separately. The model approval describes reinforced concrete and block. Identify a TIPS version as proposed while its approval is outstanding. [Kahlua drawings](../inputs/Plano_-_Casa_Modelo_Kahlua.pdf) · [February 2023 drawing file](../source-docs/originals/Penuelas_plans/PLANO%20-%202023.02.08%20MODELO%20KAHLUA%20ACTUALIZADO.pdf) · [Model approval](../source-docs/kahlua-approval.pdf)
@@ -90,6 +92,15 @@ Anita can start modelling one house while the Calle 4 work proceeds. The first u
 **Acceptance.** Anita can compare the floor plan, front elevation and street-level view of the same house. A known length measures correctly in the browser, the carport faces the saved driveway, and the 30° rotation applies once on lot 53. Check all 178 placements, phase filters and the Homes switch. Record GLB size, time to first usable view and frame rate during the same orbit on a laptop and a phone, comparing each device with its current viewer baseline. Use the lightweight model for distant houses if the detailed version slows navigation.
 
 ## 6. A bilingual public tour and direct lot links
+
+**December 1 integration handoff.** The private deliverables for steps 1–5 cover the 178 house-to-street profiles, lot utility and easement evidence, Phase 2 bid sheet, monthly schedule with the owner's November decisions, and drawing-scale Kahlua model. Open items include contractor rates, curb and utility measurements, permit evidence, drawing questions and physical device checks. [Bid sheet](bid-sheet.md) · [Utility evidence](lot-utility-evidence.md) · [Monthly schedule](monthly-schedule.md) · [Kahlua validation](kahlua-validation.md)
+
+**Delivery order for Step 6**
+
+1. Review the public baseline in [PR #23](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/23) against the integrated private data. Agree which lot fields, utility evidence and Kahlua exterior assets can ship. Preserve drawing and field uncertainty in the public descriptions. Use the existing public builder and its explicit field list.
+2. Implement **Share this lot** and **Español / English**. Start with lot 53. A link such as `#lot=53&lang=es` should select the house, frame it and open its card in Spanish. Keep the same lot on language change, reload and browser navigation. Give an invalid lot link a map and lot chooser.
+3. Create three camera stops at the PR-132 entrance, the 27 Phase 1 homes and the 151 Phase 2 lots. Add a drainage toggle for the Phase 1 basin and the two Phase 2 outfalls. Translate tour text, legends, evidence qualifiers and the printable lot summary. Include site photos when the owner provides dated images cleared for public use. A flood overlay is a later addition with its own map sources.
+4. Test the release package and the signed-out experience. Inspect HTML, embedded data, models, downloads and print output for private bid prices, funding and JV records, permit documents, source drawings and invite data. Verify the restricted viewer and its documents still require an authorized sign-in. Check both languages at 1440, 1024, 768 and 375 px and on an actual phone and laptop. Capture a shared lot opening, the tour, and the printed summary. Prepare the reviewed package for the existing public address.
 
 A visitor should be able to send someone a specific lot, open it in English or Spanish, and understand where it sits in the development. Build on the existing public site's camera, layer controls and printable summary. Review the physical features in the private viewer first, then bring approved material to the same public address. [Public viewer](https://sagrado-corazon-ii.ablazefrost7.chatgpt.site) · [Public build and sharing plan in PR 23](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/23)
 

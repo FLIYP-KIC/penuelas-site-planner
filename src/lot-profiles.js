@@ -73,13 +73,14 @@ function lotProfileContent(data, record, print=false) {
    <div>Sheet 4 model pad<strong>${earthwork.pad_elevation_m.toFixed(2)} m</strong></div>
    <div>Driveway slope<strong class="profileNeeded">${profileSlopeText(record)}</strong></div></div>
   <p class="profileNote">The section follows the saved approach for ${record.length_m.toFixed(2)} m. Cut and fill cover the whole lot.</p>
+  ${record.home.access_status==='review'?'<p class="profileNeeded"><b>Plan access needs review:</b> the drawing-based carport approach does not clear the geometric driveway screen.</p>':''}
   <div class="profileFigures"><figure><div class="profileGraphic">${lotProfileMapSvg(record, data.map_geometry)}</div>
-   <figcaption>Grid north up · green home · magenta section. Home turn ${Math.abs(record.home.orientation_offset_deg)}° · side clearance ${record.home.side_clearance_m.toFixed(2)} m.</figcaption></figure>
+   <figcaption>Grid north up · green home · magenta section. Home turn ${Math.abs(record.home.orientation_offset_deg)}° · ${record.home.outline_clearance_m!==undefined?'nearest lot boundary':'side clearance'} ${(record.home.outline_clearance_m??record.home.side_clearance_m).toFixed(2)} m.</figcaption></figure>
    <figure><div class="profileGraphic profileChart">${lotProfileSvg(record)}</div>
    <figcaption><span class="groundKey">━━</span> Lidar ground · <span class="designKey">━━</span> Sheet 4 lot surface · <span class="gapKey">■</span> Street grade needed.</figcaption></figure></div>
   <div class="profileEvidence"><div><table class="profileTable"><caption>Section ${profileEscape(record.section_id)} · metres</caption>
    <thead><tr><th>Location</th><th>Distance</th><th>Lidar</th><th>Lot surface</th></tr></thead><tbody>${rows.join('')}</tbody></table>
-   <p class="profileNote">The model pad uses the lot surface at the home centre. Sheet 4 provides ${earthwork.label_count} grade label${earthwork.label_count===1?'':'s'} for this lot. Front allowance of ${record.home.front_allowance_m.toFixed(1)} m follows the owner's planning assumption.</p></div>
+   <p class="profileNote">The model pad uses the lot surface at the home centre. Sheet 4 provides ${earthwork.label_count} grade label${earthwork.label_count===1?'':'s'} for this lot. Front allowance of ${record.home.front_allowance_m.toFixed(1)} m follows the owner's planning assumption.${record.home.front_allowance_outside_m2>.01?' <b>3.5 m allowance needs review; the assumption has not been reduced.</b>':''}</p></div>
    <div>${stations}<p class="profileNote">${axisNote} Sheet ${page} supplies street-axis elevations. The driveway curb level needs a separate reading.</p></div></div>
   <div class="profileQuestion"><b>Field check.</b> ${profileEscape(drawing.curb_question)} *C marks the street trace. Record the actual curb location and horizontal run to the slab.${questions}</div>
   <p class="profileNote"><b>Sources.</b> Survey-aligned sheet 3 · sheet 4 SI101, February 2014 (Phase 1 levels revised March 2, 2016) · sheet 5 SI103 · sheet ${page} ${drawing.street_profiles[page]}, ${drawing.profile_revisions[page]}.

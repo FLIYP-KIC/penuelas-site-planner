@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 
-HOMES_FILE = 'src/data/aligned_homes.json'
+HOMES_FILE = 'src/data/kahlua_homes.json'
 PENDING = 'pending'
 READY = 'screening_estimate'
 TOTAL_TOLERANCE_M3 = 0.5  # room for rounding each lot's volume

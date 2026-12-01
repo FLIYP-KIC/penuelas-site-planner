@@ -1,5 +1,7 @@
 # Concept home overlay on the survey-aligned preview
 
+**Historical massing review.** Step 5 replaces this rectangular envelope in the active viewer with the drawing-based Kahlua. Saved positions and turns are retained, but front-allowance, driveway and nearest-boundary results change. Use the [current model review](kahlua-model.md) and [Step 5 validation](kahlua-validation.md) for current results. The results below describe the earlier `aligned_homes.json` massing record, which remains reproducible.
+
 The viewer opens with 178 concept Kahlua massing models fitted to the recovered lots. Homes toggles them without switching layout. The plan overlay, phase filters, lot inspection and vertical exaggeration work with this layer.
 
 The existing body, roof and carport meshes are reused at new positions and rotations. The placement check uses an 8.14 × 17.04 m rectangle covering roof overhang and the carport. Every envelope is contained by its own lot. No pair overlaps by more than 0.01 m². The footprint check uses the same metre-coordinate frame as the viewer.

@@ -1,0 +1,274 @@
+{
+  "host": "Mac mini Mac16,10 / Apple M4 / 16 GB / macOS 26.5.2",
+  "phone": "Viewport/touch/DPR emulation on the same Mac; no physical phone or laptop tested; no CPU/network throttling",
+  "samples": [
+    {
+      "profile": "desktop",
+      "version": "baseline",
+      "run": 1,
+      "firstUsableMs": 389.90000009536743,
+      "orbit": {
+        "elapsedMs": 6016.5,
+        "frames": 361,
+        "fps": 60.00166209590294,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.799999999999955,
+        "drawCalls": 1809,
+        "triangles": 258303
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 1
+      },
+      "errors": []
+    },
+    {
+      "profile": "desktop",
+      "version": "current",
+      "run": 1,
+      "firstUsableMs": 387.40000009536743,
+      "orbit": {
+        "elapsedMs": 6016.400000000001,
+        "frames": 361,
+        "fps": 60.002659397646426,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.799999999999272,
+        "drawCalls": 577,
+        "triangles": 635663
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 1
+      },
+      "errors": []
+    },
+    {
+      "profile": "desktop",
+      "version": "current",
+      "run": 2,
+      "firstUsableMs": 405.7999997138977,
+      "orbit": {
+        "elapsedMs": 6016.5,
+        "frames": 361,
+        "fps": 60.00166209590294,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.700000000000728,
+        "drawCalls": 577,
+        "triangles": 635663
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 1
+      },
+      "errors": []
+    },
+    {
+      "profile": "desktop",
+      "version": "baseline",
+      "run": 2,
+      "firstUsableMs": 381.2000002861023,
+      "orbit": {
+        "elapsedMs": 6016.3,
+        "frames": 361,
+        "fps": 60.003656732543256,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.799999999999727,
+        "drawCalls": 1809,
+        "triangles": 258303
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 1
+      },
+      "errors": []
+    },
+    {
+      "profile": "desktop",
+      "version": "baseline",
+      "run": 3,
+      "firstUsableMs": 373.5,
+      "orbit": {
+        "elapsedMs": 6016.5,
+        "frames": 361,
+        "fps": 60.00166209590294,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.700000000000728,
+        "drawCalls": 1809,
+        "triangles": 258303
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 1
+      },
+      "errors": []
+    },
+    {
+      "profile": "desktop",
+      "version": "current",
+      "run": 3,
+      "firstUsableMs": 394.2000002861023,
+      "orbit": {
+        "elapsedMs": 6016.4,
+        "frames": 361,
+        "fps": 60.00265939764644,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.700000000000728,
+        "drawCalls": 577,
+        "triangles": 635663
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 1
+      },
+      "errors": []
+    },
+    {
+      "profile": "phone emulation",
+      "version": "baseline",
+      "run": 1,
+      "firstUsableMs": 381.80000019073486,
+      "orbit": {
+        "elapsedMs": 6016.4,
+        "frames": 361,
+        "fps": 60.00265939764644,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.700000000000728,
+        "drawCalls": 1752,
+        "triangles": 257477
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 2
+      },
+      "errors": []
+    },
+    {
+      "profile": "phone emulation",
+      "version": "current",
+      "run": 1,
+      "firstUsableMs": 398.59999990463257,
+      "orbit": {
+        "elapsedMs": 6016.4,
+        "frames": 361,
+        "fps": 60.00265939764644,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.799999999999727,
+        "drawCalls": 571,
+        "triangles": 635449
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 2
+      },
+      "errors": []
+    },
+    {
+      "profile": "phone emulation",
+      "version": "current",
+      "run": 2,
+      "firstUsableMs": 390.40000009536743,
+      "orbit": {
+        "elapsedMs": 6016.5,
+        "frames": 361,
+        "fps": 60.00166209590294,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.700000000000728,
+        "drawCalls": 571,
+        "triangles": 635449
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 2
+      },
+      "errors": []
+    },
+    {
+      "profile": "phone emulation",
+      "version": "baseline",
+      "run": 2,
+      "firstUsableMs": 381.59999990463257,
+      "orbit": {
+        "elapsedMs": 6016.4,
+        "frames": 361,
+        "fps": 60.00265939764644,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.700000000000728,
+        "drawCalls": 1752,
+        "triangles": 257477
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 2
+      },
+      "errors": []
+    },
+    {
+      "profile": "phone emulation",
+      "version": "baseline",
+      "run": 3,
+      "firstUsableMs": 372.7999997138977,
+      "orbit": {
+        "elapsedMs": 6016.400000000001,
+        "frames": 361,
+        "fps": 60.002659397646426,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.700000000000728,
+        "drawCalls": 1752,
+        "triangles": 257477
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 2
+      },
+      "errors": []
+    },
+    {
+      "profile": "phone emulation",
+      "version": "current",
+      "run": 3,
+      "firstUsableMs": 384,
+      "orbit": {
+        "elapsedMs": 6016.4,
+        "frames": 361,
+        "fps": 60.00265939764644,
+        "medianFrameMs": 16.699999999999818,
+        "p95FrameMs": 16.700000000000728,
+        "drawCalls": 571,
+        "triangles": 635449
+      },
+      "info": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+        "pixelRatio": 2
+      },
+      "errors": []
+    }
+  ],
+  "recorded_date": "2026-11-27",
+  "baseline_commit": "193b0a67ea4c69b841fe604c90aecfb74e21b05a",
+  "model_commit": "d64ee4b1db6ed151c14fb597584f71ba9ad5b7c1",
+  "method": "Three fresh contexts per build/profile; alternate build order; same local server, initial view and six-second aerial orbit. First usable waits for terrain image, >=3 renderer frames and detailed asset when applicable. Phone is emulated, not physical.",
+  "builds": {
+    "baseline": {
+      "html_bytes": 21603655,
+      "sha256": "e50489682a40e1cd754f134d85d9ba926ae4e950b66526ff667c2aa0297e3524"
+    },
+    "current": {
+      "html_bytes": 22336749,
+      "sha256": "023e44a6ec7361537059f1233a427c1bb490ea01ef60f111c2709aa59c5a013d"
+    }
+  },
+  "glb_bytes": 122188,
+  "glb_sha256": "af270994fb55929a099e4e553018cfc70ced5785ea908d348f734537e7c3af68"
+}

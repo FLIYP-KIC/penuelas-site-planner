@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "units": "metres",
+  "drawing": "A101 (2/7), A102 (3/7); SEPT 2021, visible revisions 10/JUN/22 and 22/JUN/22",
+  "construction": "Reinforced concrete and block. TIPS is proposed, not represented as approved.",
+  "origin": {
+    "drawing_x_ft": 14.416666666666666,
+    "drawing_x_sign": -1,
+    "front_z_m": -8.51,
+    "finished_floor_m": 0,
+    "carport_floor_m": -0.1524
+  },
+  "roof_outline_ft": [
+    [
+      0,
+      0
+    ],
+    [
+      25.25,
+      0
+    ],
+    [
+      25.25,
+      31
+    ],
+    [
+      31.333333333333332,
+      31
+    ],
+    [
+      31.333333333333332,
+      54.5
+    ],
+    [
+      12.416666666666666,
+      54.5
+    ],
+    [
+      12.416666666666666,
+      51
+    ],
+    [
+      0,
+      51
+    ]
+  ],
+  "slab_outline_ft": [
+    [
+      0,
+      0
+    ],
+    [
+      25.25,
+      0
+    ],
+    [
+      25.25,
+      31
+    ],
+    [
+      31.333333333333332,
+      31
+    ],
+    [
+      31.333333333333332,
+      54.5
+    ],
+    [
+      12.416666666666666,
+      54.5
+    ],
+    [
+      12.416666666666666,
+      50
+    ],
+    [
+      0,
+      50
+    ]
+  ],
+  "enclosed_outline_ft": [
+    [
+      0,
+      0
+    ],
+    [
+      25.25,
+      0
+    ],
+    [
+      25.25,
+      34.5
+    ],
+    [
+      12.833333333333334,
+      34.5
+    ],
+    [
+      12.833333333333334,
+      45
+    ],
+    [
+      0,
+      45
+    ]
+  ],
+  "entrance_blade_ft": [
+    [
+      -2.5,
+      45.5
+    ],
+    [
+      12.833333333333334,
+      45.5
+    ],
+    [
+      12.833333333333334,
+      46
+    ],
+    [
+      -2.5,
+      46
+    ]
+  ],
+  "entrance_wing_ft": [
+    [
+      -2.5,
+      44.5
+    ],
+    [
+      0,
+      44.5
+    ],
+    [
+      0,
+      45
+    ],
+    [
+      -2.5,
+      45
+    ]
+  ],
+  "check_dimension": {
+    "label": "A101 rear outside wall: 25 ft 3 in",
+    "metres": 7.6962,
+    "a": [
+      4.3942,
+      0,
+      8.1016
+    ],
+    "b": [
+      -3.3020000000000005,
+      0,
+      8.1016
+    ]
+  },
+  "carport_front_local_m": [
+    -2.2733000000000003,
+    -0.1524,
+    -8.51
+  ],
+  "carport_outer_width_m": 5.7658000000000005,
+  "carport_clear_width_m": 5.5118,
+  "roof_envelope_m": [
+    9.5504,
+    16.6116
+  ],
+  "total_envelope_m": [
+    10.312399999999998,
+    16.6116
+  ],
+  "materials": 7,
+  "notes": [
+    "Sheet 1 missing. No February 2023 revision entry visible.",
+    "Aluminum-and-glass doors follow A101. Colours and opaque glazing are visualization assumptions.",
+    "A102 roof has a +3 in ridge and ten labelled 0.00 in edge points. Cricket lines follow the plan; intermediate heights are interpolated. Concealed drainage routing is unverified.",
+    "A101 porch floor ends at 50 ft, A102 roof at 51 ft: the 1 ft overhang is retained.",
+    "Five-inch walls and blade columns are schematic; reinforcement is not modelled.",
+    "A101 entry wing is at drawing depth 44.5\u201345 ft; A102 upper band is at 45.5\u201346 ft. The 1 ft (0.3048 m) offset needs confirmation. Both projections are included in fit checks.",
+    "Confirm floor/carport step, roof edge, entrance blade projection and opening schedule."
+  ]
+}

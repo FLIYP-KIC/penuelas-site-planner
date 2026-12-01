@@ -35,12 +35,15 @@
     "@@FILE:src/registered-preview.js@@": "src/registered-preview.js",
     "@@FILE:src/data/registered_candidates.json@@": "src/data/registered_candidates.json",
     "@@FILE:scripts/data/sheet3-lot-review.json@@": "scripts/data/sheet3-lot-review.json",
-    "@@FILE:src/data/aligned_homes.json@@": "src/data/aligned_homes.json",
     "@@FILE:src/data/aligned_earthwork.json@@": "src/data/aligned_earthwork.json",
     "@@FILE:src/data/sheet4_comparison.json@@": "src/data/sheet4_comparison.json",
     "@@FILE:src/lot-profiles.js@@": "src/lot-profiles.js",
     "@@FILE:src/profile-viewer.js@@": "src/profile-viewer.js",
-    "@@FILE:src/data/lot_profiles.json@@": "src/data/lot_profiles.json"
+    "@@FILE:src/data/lot_profiles.json@@": "src/data/lot_profiles.json",
+    "@@FILE:vendor/GLTFLoader.js@@": "vendor/GLTFLoader.js",
+    "@@FILE:src/kahlua-viewer.js@@": "src/kahlua-viewer.js",
+    "@@FILE:models/kahlua/model.json@@": "models/kahlua/model.json",
+    "@@FILE:src/data/kahlua_homes.json@@": "src/data/kahlua_homes.json"
   },
   "binary": {
     "@@BASE64:4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319@@": "assets/embedded/4390acc1b9a3e07815a341552d0e493db6e368e38396165f1f7632973f37a319.jpg",
@@ -77,6 +80,9 @@
     "@@BASE64:ef0bd53a83c4d01453554c2eea0d6351c5de9690330342d898b415fe3c4ac4c1@@": "assets/embedded/ef0bd53a83c4d01453554c2eea0d6351c5de9690330342d898b415fe3c4ac4c1.jpg",
     "@@BASE64:70c033ce3cf7a5367038b88313144321e8e1b16f7a8f707d98b3d22410925d03@@": "assets/embedded/70c033ce3cf7a5367038b88313144321e8e1b16f7a8f707d98b3d22410925d03.jpg",
     "@@BASE64:052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029@@": "assets/embedded/052b7f50221711fda6115640098be65eed77d7f1fc96d999be821316de14d029.bin",
-    "@@BASE64:sheet3-aligned-ink@@": "assets/aligned/sheet3-ink.png"
+    "@@BASE64:sheet3-aligned-ink@@": "assets/aligned/sheet3-ink.png",
+    "@@BASE64:kahlua-glb@@": "models/kahlua/kahlua.glb",
+    "@@BASE64:kahlua-floor@@": "models/kahlua/floor-plan.png",
+    "@@BASE64:kahlua-cutaway@@": "models/kahlua/interior-cutaway.jpg"
   }
 }

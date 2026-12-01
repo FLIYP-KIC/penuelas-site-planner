@@ -95,6 +95,10 @@ function lotEarthworkReadout(earthwork, lot) {
 /** @returns {string} one or two sentences describing the home's position on its lot */
 function homePlacementNote(home) {
   if (home.status !== 'placed') return 'Home placement needs review. No fitting envelope was found.';
+  if ('outline_clearance_m' in home) {
+    const position = `Drawing-based home faces ${escapeHtml(home.street)}. Roof/entry clearance to the nearest lot boundary: ${home.outline_clearance_m.toFixed(2)} m. ${home.front_allowance_outside_m2 > .01 ? 'The 3.5 m front allowance needs review.' : 'The 3.5 m planning allowance fits.'}`;
+    return position + (home.frontage_review ? ` Saved turn from frontage: ${Math.abs(home.orientation_offset_deg)}°. Engineer review remains open.` : '');
+  }
   const allowance = home.front_allowance_m ? `a ${home.front_allowance_m} m front allowance` : 'no front allowance';
   const position = `Concept home faces ${escapeHtml(home.street)} with ${allowance}, ${home.side_clearance_m.toFixed(2)} m from its nearest side lot line.`;
   if (!home.frontage_review) return position;
@@ -160,14 +164,15 @@ function summaryFigures(model) {
 
 function placementSection(model) {
   const { homes } = model;
-  const oneLane = homes.access.full_width_conflict;
+  const oneLane = homes.access.full_width_conflict.filter(lot => !homes.access.review.includes(lot));
   const review = homes.access.review;
   const tight = homes.sideClearanceUnder1m;
   const clearance = tight.length
-    ? `. Homes under 1 m from a side lot line: ${tight.map(escapeHtml).join(', ')}.`
+    ? `. Homes ${homes.drawingBased ? 'with outline clearance under 1 m' : 'under 1 m from a side lot line'}: ${tight.map(escapeHtml).join(', ')}.`
     : ' and keeps at least 1 m from its side lot lines.';
   return `<h2>Home placement and driveway access</h2><ul>
-<li>Each concept home faces its street frontage, stays inside its lot${clearance}</li>
+<li>Each home outline stays inside its lot${clearance}</li>
+${homes.frontAllowanceReview?.length ? `<li>The 3.5 m front allowance needs review on lots ${homes.frontAllowanceReview.join(', ')}.</li>` : ''}
 <li>${homes.access.clear} of ${homes.placed} driveways reach their street in a geometric screening with a ${homes.laneWidthM.toFixed(1)} m lane. ${review.length ? `Lots needing review: ${review.map(escapeHtml).join(', ')}.` : 'None needs review.'}</li>
 ${oneLane.length ? `<li>Lots ${oneLane.map(escapeHtml).join(' and ')} fit one lane. A driveway as wide as the carport would cross a neighboring lot near the street.</li>` : ''}
 ${homes.orientationReview.length ? `<li>Lot ${homes.orientationReview.map(escapeHtml).join(', ')} is a wedge lot whose home is turned from its frontage. The engineer should confirm the orientation.</li>` : ''}</ul>`;
@@ -220,7 +225,7 @@ function lotRows(model) {
       ? `<td>${twoDecimals(record.pad_elevation_m)}</td><td>${twoDecimals(record.existing_ground_m)}</td><td>${twoDecimals(record.pad_elevation_m - record.existing_ground_m)}</td><td>${wholeNumber(record.cut_m3)}</td><td>${wholeNumber(record.fill_m3)}</td>`
       : '<td>n/c</td><td>n/c</td><td>n/c</td><td>n/c</td><td>n/c</td>';
     const label = drivewayLabel(lot.access);
-    return `<tr><td>${escapeHtml(lot.lot)}${lot.review ? ' *' : ''}</td><td>${escapeHtml(lot.phase)}</td><td>${escapeHtml(lot.block)}</td><td>${twoDecimals(lot.printedM2)}</td><td>${twoDecimals(lot.recoveredM2)}</td><td class="text">${escapeHtml(lot.street ?? 'None')}</td><td>${lot.sideClearanceM?.toFixed(2) ?? 'n/a'}</td><td${label === 'Clear' ? '' : ' class="review"'}>${label}</td>${cells}</tr>`;
+    return `<tr><td>${escapeHtml(lot.lot)}${lot.review ? ' *' : ''}</td><td>${escapeHtml(lot.phase)}</td><td>${escapeHtml(lot.block)}</td><td>${twoDecimals(lot.printedM2)}</td><td>${twoDecimals(lot.recoveredM2)}</td><td class="text">${escapeHtml(lot.street ?? 'None')}</td><td>${(lot.outlineClearanceM??lot.sideClearanceM)?.toFixed(2) ?? 'n/a'}</td><td${label === 'Clear' ? '' : ' class="review"'}>${label}</td>${cells}</tr>`;
   }).join('');
 }
 
@@ -230,7 +235,7 @@ function accuracySection(model) {
 <li>All positions come from the engineer's drawings and are not field verified. Sheet 3 agrees with the survey coordinates to ${model.registration.checkRmsCm.toFixed(1)} cm RMS at ${model.registration.checkPoints} check corners. That measures agreement between documents, not accuracy on the ground.</li>
 <li>The ${model.homes.frontAllowanceM} m front allowance is the owner's planning assumption and not a verified legal setback. Side and rear setbacks and building coverage have not been checked against a source rule.</li>
 <li>The driveway check is geometric. It uses an assumed ${model.homes.laneWidthM.toFixed(1)} m lane and traced street centerlines, because the supplied drawings give no driveway rule. Driveway slopes are not checked.</li>
-<li>Homes are concept massing of the Casa Modelo Kahlua. This summary is not a construction or staking document.</li>
+<li>Homes are a drawing-based exterior study of Casa Modelo Kahlua in concrete and block. Any TIPS variant is proposed. This summary is not a construction or staking document.</li>
 <li>The plan is north-up: up is true north, about 0.09° from the grid north of EPSG:32161. Its scale bar is true for horizontal distances to within 0.04%. Satellite imagery is about 1 m per pixel.</li>
 ${confirm}</ul>`;
 }
@@ -393,6 +398,6 @@ function alignedSummaryHtml(model) {
 <header><div class="kicker">Site planning summary · ${escapeHtml(model.generatedOn)}</div><h1>Urb. Sagrado Corazón II</h1><div>Peñuelas, Puerto Rico · 178 proposed homes on the lots recovered from the engineer's sheet 3</div></header>
 <section class="lead"><img src="${escapeHtml(model.image)}" alt="North-up plan of the site with the layers shown in the viewer, a north arrow and scale bar"><p class="note">North-up plan of the whole parcel. Layers as shown in the viewer when this summary was made.</p><div class="figures">${summaryFigures(model)}</div></section>
 ${placementSection(model)}${earthworkSection(model.earthwork)}${sheet4Section(model.sheet4)}${sewerSection(model.sewer)}${moneySection(model.money)}${siteEstimateSection(model.siteEstimate, model.siteBudgetFile)}${permitTimingSection(model.permits)}${accuracySection(model)}
-<h2>All lots</h2><table><thead><tr><th>Lot</th><th>Ph</th><th>Block</th><th>Printed m²</th><th>Recovered m²</th><th class="text">Street</th><th>Side m</th><th>Driveway</th><th>Pad m</th><th>Existing m</th><th>Change m</th><th>Cut m³</th><th>Fill m³</th></tr></thead><tbody>${lotRows(model)}</tbody></table>
-<p>* Geometry or orientation review. n/c: not calculated.</p></body></html>`;
+<h2>All lots</h2><table><thead><tr><th>Lot</th><th>Ph</th><th>Block</th><th>Printed m²</th><th>Recovered m²</th><th class="text">Street</th><th>${model.homes.drawingBased?'Nearest boundary m':'Side m'}</th><th>Driveway</th><th>Pad m</th><th>Existing m</th><th>Change m</th><th>Cut m³</th><th>Fill m³</th></tr></thead><tbody>${lotRows(model)}</tbody></table>
+<p>* Geometry, orientation, allowance, access or mapped easement review. n/c: not calculated.</p></body></html>`;
 }
