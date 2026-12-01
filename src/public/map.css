@@ -99,7 +99,7 @@ body.dataOpen #lotcard { display:none!important; }
   #lotcard { max-height:35dvh; }
 }
 @media print {
-  @page { margin:12mm; }
+  @page { margin:12mm; background:white; }
   html, body { color-scheme:light; background:#fff!important; color:#111; margin:0; }
   #planDrawer, #sheetBody article { border-radius:0; }
   #planDrawer .drawerHeader { position:static; }
