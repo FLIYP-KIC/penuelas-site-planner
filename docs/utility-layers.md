@@ -202,5 +202,5 @@ For lots **27, 86, 87, 188, 189, 192 and 193**, the map shows the service arrow 
 
 1. Ask the engineer about Registro "A", the 31.58 m run from Poceto 18 to 19, and whether Phase 2's two outfalls need detention.
 2. Read the sewer profile sheets for diameters and to confirm the drop manholes and the `.1924` labels.
-3. Add the supported sheet 18 water features to the map and confirm the shared feed allocation.
-4. Review the remaining secondary feeder stretches and seven unconfirmed service endpoints on sheet 27, then read the easements on sheet 30.
+3. Confirm the shared water feed allocation. The private viewer maps sheet 18 within its supported western area and lists the shared approach separately. [Lot utility evidence](lot-utility-evidence.md)
+4. Resolve the seven partial service endpoints and ambiguous feeder stretches on sheet 27 when additional circuit evidence is available. Sheet 30's easements and the P6 entrance hatch are in the private review. [Drawing decisions](lot-utility-evidence.md#decisions-for-private-review)

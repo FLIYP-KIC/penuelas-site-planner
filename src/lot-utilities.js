@@ -49,10 +49,15 @@ function utilityLotHtml(record, lot) {
   const sewerService = sewer.service
     ? `<p><b>Drawn connection</b> · service lateral joins ${escapeHtml(sewer.service.main)}.</p>`
     : '<p>Lot service lateral unconfirmed in this drawing review.</p>';
+  const basin = storm.catchment;
+  const stormEvidence = basin
+    ? `<p><b>Drawn catchment ${escapeHtml(basin.id)}</b> drains to inlet ${escapeHtml(basin.inlet)}, then inlet ${escapeHtml(basin.next_inlet)} and the ${escapeHtml(basin.outfall)}. The design street centerline falls ${basin.street_grade_pct}% toward ${escapeHtml(basin.downhill_toward)}. The exact path from the driveway along the curb needs field elevations.</p>
+${utilitySheetButton(pages.catchments, 'Drainage catchments')}${utilitySheetButton(pages.street_profile, 'Calle 4 street profile')}`
+    : '<p>Individual lot drainage path unconfirmed.</p>';
   const waterService = water.service?.status === 'drawn'
     ? `<p><b>Drawn connection</b> · service stroke joins the 4-inch main at ${escapeHtml(water.service.main)}.</p>`
     : water.service?.status === 'partial'
-      ? `<p><b>Partial drawing trace</b> · service stroke reaches the ${escapeHtml(water.service.main)}. Supply through the fitting is unconfirmed.</p>`
+      ? `<p><b>Partial drawing trace</b> · service stroke reaches the ${escapeHtml(water.service.fitting || water.service.main)}. ${water.service.fitting ? 'A planned takeoff for this lot is likely. ' : ''}Supply through the fitting is unconfirmed.</p>`
       : '<p>Lot service connection unconfirmed in this drawing review.</p>';
   const waterCoverage = {
     matched: 'West section · frontage inside the matched area.',
@@ -72,7 +77,7 @@ ${power.secondary_feeder_nearby ? nearbyUtility(power.secondary_feeder_nearby, '
 ${utilitySheetButton(pages.secondary, 'Secondary electrical')}
 <p><b>Primary overhead</b></p>${nearbyUtility(power.primary_nearby, 'primary line', limit)}${utilitySheetButton(pages.primary, 'Primary electrical')}
 <h4>Sanitary sewer</h4>${sewerService}${nearbyUtility(sewer.nearby, 'sewer main', limit)}${utilitySheetButton(pages.sewer, 'Sanitary sewer')}
-<h4>Storm drainage</h4>${nearbyUtility(storm.nearby, 'storm pipe or structure', limit)}<p>Individual lot drainage path unconfirmed.</p>${utilitySheetButton(pages.storm, 'Storm drainage')}
+<h4>Storm drainage</h4>${nearbyUtility(storm.nearby, 'storm pipe or structure', limit)}${stormEvidence}${utilitySheetButton(pages.storm, 'Storm drainage')}
 <h4>Potable water</h4>${waterService}<p>${waterCoverage}</p>
 ${['matched', 'partial'].includes(water.coverage) ? nearbyUtility(water.nearby, 'registered water main', limit) : ''}
 ${utilitySheetButton(pages.water, 'Potable water')}
@@ -87,11 +92,11 @@ function utilityDataHtml(record) {
 <h4>Electrical easements</h4>
 <p>${record.easement_sheet}, ${record.easement_date} · ${summary.easement_areas} outlined areas and ${summary.easement_alignments} alignment with width unconfirmed. Registered through sheet 3 (${record.crs}), ${record.easement_registration_rms_pt.toFixed(3)} pt RMS drawing agreement.</p>
 <p>${summary.lots_with_easements} lots overlap mapped easements. Concept screening checks the home envelope and the 3 m driveway lane from the carport to the lot line and street axis. Recorded references and field checks are pending.</p>
-<div class="reviewActions">${utilitySheetButton(pages.easements, 'Electrical easements')}${utilitySheetButton(pages.electrical_legend, 'Electrical legend')}</div>
+<div class="reviewActions">${utilitySheetButton(pages.easements, 'Electrical easements')}${utilitySheetButton(pages.electrical_legend, 'Electrical legend')}${utilitySheetButton(pages.primary, 'Pole P6 on the primary plan')}</div>
 <details><summary>Sheet 30 features</summary><ul>${features}</ul></details>
 <h4>Potable water coverage</h4>
 <p>PS102, February 2014 · map shows ${water.mapped_main_m.toLocaleString('en-US')} m of 4-inch main and ${summary.mapped_hydrants} hydrants within the matched west area. The east section and unmatched west edges need alignment review.</p>
-<p><b>${water.shared_approach.length_m.toFixed(1)} m · Shared PR-132 approach</b><br>Quantity from sheet 18 for both sections. The approach lies outside the mapped fit. Phase allocation and tapping scope are open.</p>
+<p><b>${water.shared_approach.length_m.toFixed(1)} m · Shared PR-132 approach</b><br>Quantity from sheet 18 for both sections, outside the mapped fit. ${escapeHtml(water.shared_approach.connection_detail)} Tapping scope and phase allocation are open.</p>
 ${utilitySheetButton(pages.water, 'Potable water')}</details>`;
 }
 

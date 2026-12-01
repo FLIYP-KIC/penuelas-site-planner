@@ -61,8 +61,8 @@ def easements(paths, project):
     features = [
         ('T-01', '38 kV right-of-way', 'Line 37300', 'shown existing', 30.48, None,
          '100 ft on sheet 28. Map follows the visible outer edges on sheet 30.', [1289, 1300, 2490, 2491], transmission),
-        ('E-01', 'Entrance hatch fragment', 'East of the 38 kV right-of-way near lot 152', 'type unconfirmed', None, None,
-         'Hatch and direction visible. Full limits and width need confirmation.', [2180, 2181, 2194, 2195], entrance),
+        ('E-01', 'Entrance hatch fragment', 'Beside pole P6 near lot 152', 'type unconfirmed', None, None,
+         'Sheets 26 and 27 put P6 at the tip of this triangular hatch on sheet 30. Sheet 28 uses similar hatching for two rights-of-way. Its purpose, width and full limits remain open.', [2180, 2181, 2194, 2195], entrance),
     ]
     for number, (seq, location) in enumerate(DOWN_GUYS, 1):
         kind, quad = paths[seq]['items'][0]
@@ -115,7 +115,8 @@ def water_map(water, hull, project):
     return ({'mains': mains, 'hydrants': hydrants, 'coverage_boundary': map_points(project(p) for p in exterior(hull)),
              'mapped_main_m': round(sum(line.length for _, line in nearby), 1),
              'shared_approach': {'name': shared['name'], 'length_m': round(shared['main_m'], 1),
-                                 'source_paths': shared['source_paths'], 'coverage': 'outside_fit'}},
+                                 'source_paths': shared['source_paths'], 'coverage': 'outside_fit',
+                                 'connection_detail': 'PS102 marks the connection point and labels a 4-inch valve and a 4 × 4 × 4-inch tee on the approach.'}},
             nearby, source_lines)
 
 
@@ -285,11 +286,12 @@ def build(root=ROOT):
     water_main_paths = {p for route in water['phase2']['main_routes'] for p in route['source_paths']}
     water_services = lot_laterals(water_lateral_lines(sheet18, water_main_paths, hull), water_mains,
                                  polygons, project[WATER_PAGE], .65)
-    # The tips and fitting are read on PS102 itself, beyond the match hull. Lot 54's stroke
-    # reaches the far side of the end fitting. Its common supply cannot be read through that symbol.
+    # PS102 shows both tips beyond the match hull. Its legend identifies the D-shaped
+    # symbol as a drilled cap. Lot 54's service meets the rounded side of the symbol.
     water_services.update({
         53: {'source_paths': [305, 299], 'main': 'Calle 4 turnaround', 'status': 'drawn'},
-        54: {'source_paths': [304, 300, 301, 302], 'main': 'Calle 4 end fitting', 'status': 'partial'},
+        54: {'source_paths': [304, 300, 301, 302], 'main': 'Calle 4 end fitting', 'status': 'partial',
+             'fitting': '4-inch drilled cast-iron cap'},
     })
     sewer_services = lot_laterals(sewer_lateral_lines(drawings[SEWER_PAGE]), sewer_mains,
                                  polygons, project[SEWER_PAGE], .85)
@@ -321,13 +323,20 @@ def build(root=ROOT):
                       'nearby': closest(lot, water_ground) if water_coverage in ('matched', 'partial') else None},
             'field_observations': [],
         }
+        if number in (53, 54):
+            # SI401 encloses the turnaround in 7A. Sheets 5 and 7 identify the
+            # street centreline stations and finished grade, independently of the curb.
+            lots[str(number)]['storm']['catchment'] = {
+                'id': '7A', 'inlet': '7A', 'next_inlet': '7', 'outfall': 'western outfall at PR-132',
+                'street_grade_pct': 2.25, 'downhill_toward': 'Calle 1',
+            }
     if set(map(int, lots)) != set(polygons) or set(map(int, lots)) != set(services) or len(lots) != 178:
         raise ValueError('Utility evidence must cover all 178 recovered project lots')
     return {**source, 'crs': 'EPSG:32161', 'map_coordinates': 'WGS 84 [latitude, longitude]',
             'nearby_limit_m': NEARBY_M, 'easement_sheet': 'ES105',
             'easement_date': 'September 2013', 'easement_registration_rms_pt': easement_fit['rms_pt'],
             'source_pages': {'easements': 30, 'electrical_legend': 28, 'primary': 26, 'secondary': 27,
-                             'sewer': 17, 'storm': 12, 'water': 18},
+                             'sewer': 17, 'storm': 12, 'catchments': 11, 'street_profile': 7, 'water': 18},
             'easements': [feature for _, feature in features], 'water': water_display, 'lots': lots,
             'summary': {'lots': len(lots), 'easement_areas': sum(f['width_m'] is not None for _, f in features),
                         'easement_alignments': sum(f['width_m'] is None for _, f in features),

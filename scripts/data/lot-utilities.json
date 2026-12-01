@@ -14,6 +14,8 @@
   "secondary": 27,
   "sewer": 17,
   "storm": 12,
+  "catchments": 11,
+  "street_profile": 7,
   "water": 18
  },
  "easements": [
@@ -62,11 +64,11 @@
   {
    "id": "E-01",
    "name": "Entrance hatch fragment",
-   "location": "East of the 38 kV right-of-way near lot 152",
+   "location": "Beside pole P6 near lot 152",
    "plan_status": "type unconfirmed",
    "width_m": null,
    "length_m": null,
-   "width_basis": "Hatch and direction visible. Full limits and width need confirmation.",
+   "width_basis": "Sheets 26 and 27 put P6 at the tip of this triangular hatch on sheet 30. Sheet 28 uses similar hatching for two rights-of-way. Its purpose, width and full limits remain open.",
    "source_paths": [
     2180,
     2181,
@@ -947,7 +949,8 @@
     420,
     424
    ],
-   "coverage": "outside_fit"
+   "coverage": "outside_fit",
+   "connection_detail": "PS102 marks the connection point and labels a 4-inch valve and a 4 × 4 × 4-inch tee on the approach."
   }
  },
  "lots": {
@@ -5248,7 +5251,15 @@
     }
    },
    "storm": {
-    "nearby": null
+    "nearby": null,
+    "catchment": {
+     "id": "7A",
+     "inlet": "7A",
+     "next_inlet": "7",
+     "outfall": "western outfall at PR-132",
+     "street_grade_pct": 2.25,
+     "downhill_toward": "Calle 1"
+    }
    },
    "water": {
     "coverage": "outside",
@@ -5329,7 +5340,15 @@
     }
    },
    "storm": {
-    "nearby": null
+    "nearby": null,
+    "catchment": {
+     "id": "7A",
+     "inlet": "7A",
+     "next_inlet": "7",
+     "outfall": "western outfall at PR-132",
+     "street_grade_pct": 2.25,
+     "downhill_toward": "Calle 1"
+    }
    },
    "water": {
     "coverage": "outside",
@@ -5341,7 +5360,8 @@
       302
      ],
      "main": "Calle 4 end fitting",
-     "status": "partial"
+     "status": "partial",
+     "fitting": "4-inch drilled cast-iron cap"
     },
     "nearby": null
    },
