@@ -8,12 +8,26 @@ const vm = require('node:vm');
 const context = vm.createContext({});
 vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../src/loans.js'), 'utf8'), context);
 const { scheduleDelay, scheduleStartDelay, jvStartDelay, scheduleBothLoans, jvRoll, jvEvents, jvDelay, scheduleSeries, scheduleMoves, scheduleFlags, scheduleHtml,
-  scheduleResultHtml, addMonths, signedDollars, axisDollars, loanSummary } = context;
+  scheduleResultHtml, addMonths, signedDollars, axisDollars, loanSummary, scheduleCombinedMonths } = context;
 const read = (file) => JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8'));
 const record = read('scripts/data/monthly-schedule.json');
 const financing = read('scripts/data/financing-workbooks.json');
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.006, `${msg}: ${a} against ${b}`);
 const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test('combined chart aligns the two recorded loans and excludes cash after repayment', () => {
+  const rows = scheduleCombinedMonths(record.phases.phase1.months, record.phases.phase2.months);
+  const peak = rows.reduce((best, row) => row.amounts[2] > best.amounts[2] ? row : best);
+  const expected = financing.combined.loans_outstanding_peak_adopted;
+  assert.equal(peak.month, expected.month);
+  near(peak.amounts[2], expected.amount, 'dashboard peak');
+  assert.equal(rows[0].month, '2026-12');
+  assert.equal(rows.at(-1).month, '2029-06');
+  const repay = record.phases.phase1.months.find(row => row.balance < 0);
+  const point = rows.find(row => row.month === repay.month);
+  assert.equal(point.amounts[0], 0);
+  assert.equal(point.amounts[2], point.amounts[1]);
+});
 
 test('month and money helpers', () => {
   assert.equal(addMonths('2027-11', 3), '2028-02');

@@ -1,0 +1,120 @@
+/* Private finance dashboard. The map stays mounted behind the page. */
+body.moneyMode #bottombar { display: none; }
+#money {
+  --ink: #182d28;
+  --muted: #50665c;
+  --surface: #fff;
+  --rule: #d4ded7;
+  --accent: #1c624e;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  color-scheme: light;
+  background: #eef3ef;
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+#money *, #money *::before, #money *::after { box-sizing: border-box; }
+#money .moneyInner { width: min(100%, 1260px); margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3.25rem); }
+#money .moneyHeader { position: sticky; top: 0; z-index: 2; background: #102c24; color: #f2faf5; border-bottom: 1px solid #ffffff30; }
+#money .moneyToolbar { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; padding-block: .65rem; }
+#money .moneyBrand { font-weight: 650; margin-right: auto; }
+#money .moneyToolbarActions, #money .moneyControls, #money .moneyJumps { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+#money button, #money select { font: inherit; font-size: .875rem; min-height: 2.5rem; padding: .42em .8em; }
+#money button { background: var(--surface); color: var(--ink); border: 1px solid #82988c; border-radius: .55rem; }
+#money button:hover, #money button[aria-pressed="true"] { color: #fff; background: var(--accent); }
+#money button:focus-visible, #money select:focus-visible, #money a:focus-visible, #money summary:focus-visible { outline: 3px solid #0088a3; outline-offset: 2px; }
+#money .moneyHeader button, #money .moneyJumps button { color: #f2faf5; background: #214c3f; border-color: #71978b; }
+#money .moneyHeader button:hover, #money .moneyJumps button:hover { background: #39765f; }
+#money .moneyHero { background: #16392e; color: #f2faf5; }
+#money .moneyHero .moneyInner { padding-block: clamp(1.1rem, 3vw, 2.4rem); }
+#money .moneyHero p { max-width: 56ch; color: #dceee5; }
+#money .moneyKicker { margin: 0 0 .3rem; letter-spacing: .11em; font-size: .75rem; font-weight: 700; }
+#money h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 720; line-height: 1; margin: 0; letter-spacing: -.055em; }
+#money h2 { font-size: clamp(1.4rem, 2.4vw, 1.95rem); line-height: 1.2; margin: 0; letter-spacing: -.035em; }
+#money h3 { font-size: 1.025rem; margin: .8rem 0 .4rem; }
+#money .moneyPeaks, #money .moneyGrid { display: grid; gap: .75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1rem 0; }
+#money .moneyPeak { border: 1px solid #51746a; background: #21493b; border-radius: .75rem; padding: .75rem 1rem; }
+#money .moneyPeak:first-child { background: #e1f2e6; color: #153c2d; border-color: #e1f2e6; }
+#money .moneyPeak span, #money .moneyPeak small { display: block; font-size: .875rem; }
+#money .moneyPeak strong { display: block; font-size: clamp(1.5rem, 3vw, 2.5rem); font-variant-numeric: tabular-nums; line-height: 1.2; letter-spacing: -.045em; margin-block: .2rem; }
+#money .moneyPeaksDetails { margin-bottom: .85rem; color: #dceee5; font-size: .875rem; }
+#money .moneyJumps { margin-top: 1rem; }
+#money .moneySections { display: grid; gap: 1.15rem; padding-block: 1rem 2.5rem; }
+#money .moneySection { background: var(--surface); border: 1px solid var(--rule); border-radius: 1rem; min-width: 0; padding: clamp(.85rem, 3vw, 1.75rem); scroll-margin-top: 8rem; }
+#money .moneySection > p, #money .moneySource { color: var(--muted); }
+#money .moneySource { display: block; font-size: .86rem; }
+#money summary { cursor: pointer; font-weight: 640; }
+#money .moneyDetail { border-top: 1px solid var(--rule); margin-top: .8rem; padding-block: .65rem .15rem; }
+#money input, #money select { width: 100%; min-width: 0; max-width: 100%; background: #fff; color: var(--ink); border: 1px solid #81998b; border-radius: .4rem; }
+#money input { padding: .35rem; font-size: 1rem; }
+#money label { font-size: .875rem; }
+#money .moneyScroll { overflow-x: auto; margin-block: .55rem; }
+#money table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+#money th, #money td { padding: .45rem .5rem; border-bottom: 1px solid var(--rule); text-align: right; }
+#money th:first-child, #money td:first-child { text-align: left; }
+#money thead th { background: #edf3ef; }
+#money .mt { table-layout: fixed; }
+#money .mt th:first-child { width: 40%; }
+#money .moneyFigure { margin: 1rem 0 0; min-width: 0; }
+#money .moneyLegends, #money .moneyValues { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; font-size: .875rem; }
+#money .moneyLegends span, #money .moneyValues span { display: inline-flex; align-items: center; gap: .38rem; }
+#money .moneyValues { min-height: 2.4rem; margin: .45rem 0; }
+#money .moneyValues strong { font-variant-numeric: tabular-nums; }
+#money .moneyDot { width: .7rem; height: .7rem; border-radius: .2rem; flex: none; background: var(--series); }
+#money .moneyCanvas { display: block; width: 100%; height: clamp(200px, 30vw, 290px); margin: .4rem 0; touch-action: pan-y; }
+#money .moneyFigure select { width: auto; margin-left: .35rem; vertical-align: middle; }
+#money .moneySummaryCard { padding: .65rem .8rem; border: 1px solid var(--rule); border-radius: .55rem; min-width: 0; }
+#money .moneySummaryCard strong { display: block; font-size: 1.12rem; }
+#money .moneySummaryCard span, #money .moneySummaryCard small { display: block; font-size: .875rem; }
+#money .moneyBars { display: grid; gap: .55rem; margin-block: .7rem; }
+#money .moneyBarRow { display: grid; grid-template-columns: minmax(5.5rem, .9fr) minmax(3rem, 2fr) auto; gap: .55rem; align-items: center; font-size: .875rem; }
+#money .moneyTrack { background: #edf2ee; height: .75rem; border-radius: .4rem; position: relative; }
+#money .moneyBar { background: var(--series); position: absolute; height: 100%; border-radius: .25rem; }
+#money .moneyMarker { position: absolute; top: -.25rem; height: 1.25rem; width: .16rem; background: #182d28; }
+#money .moneyNotice { border-left: .24rem solid #9d6d21; background: #faf4e7; padding: .65rem .85rem; margin-block: .8rem; }
+#money .moneyNotice ul { margin: .35rem 0; padding-left: 1.15rem; }
+#money .moneyWarn { color: #784811; }
+#money .moneyScenarioInputs { margin-top: .65rem; }
+#money .moneyScenarioInputs label { min-width: 9rem; max-width: 100%; }
+#money .moneyScenarioInputs select { display: block; margin-top: .2rem; }
+#money .moneyPrintScenario { display: none; }
+#panel .mapPhaseFilter { margin-top: .75rem; }
+@media (max-width: 700px) {
+  #money .moneyPeaks { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #money .moneyPeak:first-child { grid-column: 1 / -1; }
+  #money .moneyGrid { grid-template-columns: repeat(auto-fit,minmax(8rem,1fr)); }
+}
+@media (max-width: 500px) {
+  #money .moneyBrand { order: -1; width: 100%; font-size: .9rem; }
+  #money .moneyToolbarActions { margin-left: auto; }
+  #money .moneyBarRow { gap: .35rem; font-size: .8rem; }
+  #money .moneySection { scroll-margin-top: 7.5rem; }
+}
+@media print {
+  body.moneyMode, html:has(body.moneyMode) { height: auto; overflow: visible; color-scheme: light; background: #fff; }
+  body.moneyMode > :not(#money) { display: none !important; }
+  body.moneyMode #money { position: static; overflow: visible; background: #fff; color: #111; font-size: .86rem; }
+  body.moneyMode #money .moneyHeader { position: static; background: #fff; color: #111; }
+  body.moneyMode #money .moneyHeader button, body.moneyMode #money .moneyJumps,
+  body.moneyMode #money .moneyControls, body.moneyMode #money .moneyFigure label { display: none; }
+  body.moneyMode #money .moneyHero, body.moneyMode #money .moneyPeak,
+  body.moneyMode #money .moneyHero p, body.moneyMode #money .moneyPeaksDetails { background: #fff; color: #111; }
+  body.moneyMode #money .moneyHero .moneyInner { padding-block: 0 .5rem; }
+  body.moneyMode #money .moneyInner { padding-inline: 0; }
+  body.moneyMode #money h1 { font-size: 2.2rem; }
+  body.moneyMode #money h2 { font-size: 1.35rem; }
+  body.moneyMode #money .moneyPeaks, body.moneyMode #money .moneyGrid { margin-block: .55rem; }
+  body.moneyMode #money .moneySections { display: block; }
+  body.moneyMode #money .moneySection { margin-bottom: .8rem; padding: .8rem; }
+  body.moneyMode #money .moneyFigure, body.moneyMode #money .moneyGrid,
+  body.moneyMode #money .moneyHero, body.moneyMode #money .moneyNotice { break-inside: avoid; }
+  body.moneyMode #money h2, body.moneyMode #money h3 { break-after: avoid; }
+  body.moneyMode #money .moneyCanvas { height: 150px; }
+  body.moneyMode #money .moneyPrintScenario { display: block; font-weight: 650; }
+}

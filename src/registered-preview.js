@@ -278,7 +278,7 @@ document.getElementById('openElectricalData').onclick = () => {
 };
 previewSwitch.addEventListener('change',changePreview);
 document.addEventListener('change',syncCandidateLots);
-['tabSite','tabMoney','tabData'].forEach(id=>document.getElementById(id).addEventListener('click',()=>document.body.classList.toggle('dataOrMoney',id!=='tabSite')));
+['tabSite','tabData'].forEach(id=>document.getElementById(id).addEventListener('click',()=>document.body.classList.toggle('dataOrMoney',id!=='tabSite')));
 // The review link opens both electrical systems in a north-up plan view.
 if(location.hash==='#electrical'){
  document.getElementById('reviewPrimaryPower').checked=true;

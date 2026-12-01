@@ -220,14 +220,17 @@ class BidSheetTests(unittest.TestCase):
         for owner_rate in ('7.9899', '3400', '4200'):
             self.assertNotIn(owner_rate, form_text)
 
-    def test_pricing_stays_out_of_the_viewer_and_public_builds(self):
+    def test_only_the_private_dashboard_can_read_the_bid_record(self):
         self.assertEqual(self.record['privacy'], 'private bid sheet')
-        for name in ('scripts/build.py', 'src/build-manifest.json', 'src/index.html', 'scripts/build_public.py'):
-            path = ROOT / name
-            if path.exists():
-                text = path.read_text(encoding='utf-8')
-                for private in ('bid-sheet', 'bid-prices', 'bid-form', 'bid-plan'):
-                    self.assertNotIn(private, text, name)
+        manifest = json.loads((ROOT / 'src/build-manifest.json').read_text(encoding='utf-8'))
+        record = bid_sheet.RECORD
+        self.assertIn(record, manifest['fragments'].values())
+        self.assertIn(f'@@FILE:{record}@@', (ROOT / 'src/money.js').read_text(encoding='utf-8'))
+        for name in ('src/build-manifest.json', 'src/index.html', 'src/money.js', 'scripts/build_public.py'):
+            text = (ROOT / name).read_text(encoding='utf-8')
+            for private in ('bid-prices', 'bid-form', 'bid-plan'):
+                self.assertNotIn(private, text, name)
+        self.assertNotIn(record, (ROOT / 'scripts/build_public.py').read_text(encoding='utf-8'))
 
     def test_check_notices_a_changed_amount(self):
         saved = json.loads((ROOT / bid_sheet.RECORD).read_text(encoding='utf-8'))
