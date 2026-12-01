@@ -8,7 +8,7 @@ Built November 26, 2026 for step 4 of the [six-step expansion plan](https://gith
 |---|---|
 | The adopted loan models in `scripts/financing_workbooks.py`, with the November 12 and 19 decisions | Each month's draws, interest, closings and balances |
 | `scripts/data/permit-register.json`, the document review of November 19, 2026 | Milestones, follow-ups and the two timing checks |
-| `Penuelas_27_Homes_JV_Model.xlsx` and the November 18, 2026 JV proposal | The draft joint venture, as a separate scenario |
+| `Penuelas_27_Homes_JV_Model.xlsx` and the November 18, 2026 JV proposal | The draft joint venture, as a separate scenario at the 3-month build the owner chose on November 30, 2026 |
 
 ## Each month, for each phase
 
@@ -28,7 +28,7 @@ Most owed on both loans at once: **$9,643,087 in June 2027**, as in the financin
 
 Each register item becomes one milestone with its phase, planned month, what it is needed for, what must be in hand, the follow-ups, who follows up and the source document. Status is **historical** (a supplied document only), **owner-reported** (with the date of the owner's answer) or **verified** (with the date it was confirmed). Nothing has been independently verified, so no milestone has an actual date.
 
-**Naming who follows up.** Each item in `scripts/data/permit-register.json` has a `follow_up_by` entry, blank until someone is named. To assign an item, type the name there, for example `"follow_up_by": "Project manager"`, then run `python scripts/monthly_schedule.py` and rebuild. The name appears on that milestone, on the timing check and beside each open Phase 2 prerequisite it covers. A blank entry shows "not yet named".
+**Who follows up.** On November 30, 2026 the owner named the **land owner / developer** for every item. The name is in each item's `follow_up_by` entry in `scripts/data/permit-register.json`, and it shows on each milestone, on the timing checks and beside each open Phase 2 prerequisite. To hand an item to someone else, change the name there, then run `python scripts/monthly_schedule.py` and rebuild. A blank entry would show "not yet named".
 
 | Item | Phase | Planned month | Needed for | Status |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ Every item still has open follow-ups. The script refuses to run if a register da
 
 ## Timing checks
 
-**1. The Phase 1 PUI expires before Phase 1 work ends.** The April 20, 2025 permit summary gives June 22, 2027. The adopted Phase 1 model draws home construction through October 2027 and site work through July 2027. After June 2027 the loan still draws $795,125 for construction and $69,045 for site work, and all 27 homes close after the expiry. The draft JV would build the same homes through September 2027 (3-month build) or October 2027 (4-month build). A PUI renewal, or written confirmation that work begun before expiry may continue, is needed.
+**1. The Phase 1 PUI expires before Phase 1 work ends.** The April 20, 2025 permit summary gives June 22, 2027. The adopted Phase 1 model draws home construction through October 2027 and site work through July 2027. After June 2027 the loan still draws $795,125 for construction and $69,045 for site work, and all 27 homes close after the expiry. The draft JV, at the 3-month build the owner chose, would build the same homes through September 2027 (October 2027 at the proposal's 4 months). A PUI renewal, or written confirmation that work begun before expiry may continue, is needed.
 
 **2. Phase 2 starts in January 2027 with five prerequisites open.** None of these is evidenced:
 
@@ -98,16 +98,16 @@ Choose a batch and a delay of 1 to 6 months on the Money tab. A batch is one mon
 
 ## The draft joint venture
 
-The JV proposal of November 18, 2026 is a draft for discussion and is not adopted. It funds the same 27 Phase 1 homes differently. The Developer funds land, development and construction draws, and the Builder puts in no capital. It is kept apart from the bank loan model, and its figures come before the Developer's own financing cost. Homes start in three batches of nine, in March, May and July 2027.
+The JV proposal of November 18, 2026 is a draft for discussion. On November 30, 2026 the owner decided to keep it as a separate scenario beside the bank loan model, which stays adopted with its $250,000 sale price, and chose the 3-month build. It funds the same 27 Phase 1 homes differently. The Developer funds land, development and construction draws, and the Builder puts in no capital. It is kept apart from the bank loan model, and its figures come before the Developer's own financing cost. Homes start in three batches of nine, in March, May and July 2027.
 
 | Build time | Peak Developer funding | Last construction | Closings | Profit | Profit ÷ peak |
 |---|---:|---|---|---:|---:|
-| 3 months, as the JV workbook is saved | **$2,520,000, May 2027** | Sep 2027 | Jun, Aug, Oct 2027 | $1,284,000 | 51% |
+| 3 months, chosen Nov 30, 2026, as the JV workbook is saved | **$2,520,000, May 2027** | Sep 2027 | Jun, Aug, Oct 2027 | $1,284,000 | 51% |
 | 4 months, as the proposal states | **$2,685,000, June 2027** | Oct 2027 | Jul, Sep, Nov 2027 | $1,284,000 | 48% |
 
-The 4-month build needs **$165,000 more** at its peak. The JV workbook reproduces its saved cash flow exactly at 3 months. Setting its `Inputs!B27` to 4 would bring it into line with the proposal.
+**The owner chose 3 months.** That needs **$165,000 less** at its peak than the 4-month build, and the last home closes in October 2027 rather than November. The JV workbook is already saved at 3 months and reproduces its cash flow exactly. The proposal's text still says four months and gives $2,685,000 in June 2027, so it should be updated to $2,520,000 in May 2027 before it is shared again. The Money tab's JV draft opens at 3 months, and the 4-month build stays in its menu for comparison.
 
-A JV delay moves one batch's start, construction and closing together. At the 4-month build, delaying the March batch by one month raises the peak to $3,180,000 in July 2027. Delaying the July batch by one or two months leaves the peak unchanged and moves the last closing to December 2027 or January 2028.
+A JV delay moves one batch's start, construction and closing together. At the 3-month build, delaying the March batch by one month raises the peak to $2,850,000 in June 2027 (+$330,000). Delaying the May batch by one month lowers it to $2,190,000. Delaying the July batch by one or two months leaves the peak unchanged and moves the last closing to November or December 2027.
 
 ## On the Money tab
 
@@ -116,14 +116,15 @@ The Schedule block sits below the loan peaks. Phase 1, Phase 2 and JV draft each
 - A month timeline: draws as columns and the amount owed as a line on one dollar axis, with homes closing and permit follow-ups (⚑) marked below. Hovering a month shows its figures. With a delay, the delayed line is drawn in orange beside the adopted one in blue.
 - A delay menu: nothing, the start of work, or one batch, by 1 to 6 months.
 - What moved, in words: the start, the peak, both loans at once, interest, closings, construction end, each milestone whose needed-by month moves, and the PUI. The permit marks on the timeline move with the milestones.
-- The timing checks and each milestone, with its follow-up mark visible in the closed summary line.
+- The timing checks and each milestone, with its follow-up mark visible in the closed summary line and who follows up.
+- The JV draft opens at the 3-month build the owner chose. Its menu also offers the proposal's 4-month build.
 - A month-by-month table, which also works as the accessible version of the chart.
 
 The loan peaks, the bottom bar and the Summary/PDF are unchanged.
 
 ## Open
 
-- Name who follows up on each item, in the register's `follow_up_by` entries.
+- Update the JV proposal's text to the 3-month build ($2,520,000 peak Developer funding in May 2027) before it is shared again.
 - Record dated evidence in the register as it arrives. A verified entry with a date becomes the milestone's actual date.
 - Confirm with the bank how a batch's construction draws are released, if it is not by the phase's completion percentage.
 - After [PR 23](https://github.com/FLIYP-KIC/penuelas-site-planner/pull/23) merges, add `monthly-schedule` to its public privacy test.
